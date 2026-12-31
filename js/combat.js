@@ -10,9 +10,9 @@ const famOf = a => a === P ? (P.wep ? ITEMS[P.wep.id].fam : null) : a.fam;
 const wItem = a => a === P ? IT(P.wep) : a.wItem;
 function power(a) {
   if (a.kind === 'mob') return a.dmg * (a.enr || 1); if (a !== P) return a.dmg;
-  const s = P.wep, F = FAM[ITEMS[s.id].fam]; return wepDmg(s) * (1 + .03 * (P.sk[F.skill].l - 1)) * (1 + buffSum('atk')) * (P.lowLvl ? .6 : 1);
+  const w = P.eq.weapon; return wepDmg(w) * (1 + (P.cls === 'melee' ? PT.hit * stat('str') : PT.fire * stat('fire'))) * (1 + buffSum('atk'));
 }
-const hasteOf = a => 1 + (a.rage > 0 ? .45 : 0) + (a === P ? affSum('haste') : 0);
+const hasteOf = a => 1 + (a.rage > 0 ? .45 : 0) + (a === P ? affSum('haste') + stat('spd') * PT.haste : 0);
 function weaponEffects(a, o) {
   if (a !== P) return o; const I = IT(P.wep) || {}; if (I.eff) o.eff = o.eff || I.eff; if (I.stun) o.stun = Math.max(o.stun || 0, I.stun); let l = (I.leech || 0) + affSum('leech') + buffSum('leech') + (P.rage > 0 ? 3 : 0); if (l) o.leech = l;
   if (affSum('burn') || buffSum('burn')) o.eff2 = 'burn'; else if (affSum('poison')) o.eff2 = 'poison'; else if (affSum('chill') || buffSum('chill')) o.eff2 = 'chill'; return o;
@@ -59,7 +59,7 @@ function die(b, a, ang = 0) {
   if (b.kind !== 'mob') return; if (b.thief) thiefDown(b); const s = b.sp; if (s) { const j = s.live.indexOf(b); if (j >= 0) s.live.splice(j, 1); s.back = s.back || []; s.back.push(G.clock + s.resp * (.8 + rnd() * .5)); }
   let tot = 0, me = 0; if (b.by) for (const [k, v] of b.by) { tot += v; if (k === P) me += v; } const share = tot ? me / tot : 0;
   if (share > .1) {
-    const F = P.wep && FAM[ITEMS[P.wep.id].fam], xp = b.xp * Math.min(1, share + .25), sk = F ? F.skill : 'melee'; addXP(sk, xp); addXP('vitality', xp * .45); G.stats.kills++; onKill(b); P.kills = P.kills || {}; P.kills[b.type] = (P.kills[b.type] || 0) + 1; dropLoot(b);
+    gainXP(b.xp * Math.min(1, share + .25)); G.stats.kills++; onKill(b); P.kills = P.kills || {}; P.kills[b.type] = (P.kills[b.type] || 0) + 1; dropLoot(b);
     if (b.boss) { G.stats.bosses[b.type] = (G.stats.bosses[b.type] || 0) + 1; bannerText(b.name, 'has fallen'); sfx('level'); shake(9); FX.flash = .7; FX.flashC = '#fff6d0'; for (let i = 0; i < 5; i++) later(i * .12, () => { ring(b.x, b.y, 6, 60 + i * 16, .6, '#fff3a8', 3); burst(b.x + rnd.range(-20, 20), b.y + rnd.range(-12, 12), 10, bloodOf(b), 22, 130, { up: 160, life: .9 }); }); chat('loot', `${P.name} has slain ${b.name}!`); saveGame(1); }
   }
   if (m.floor) { if (m.ladderKills && b.type === m.bossK) { revealLadder(b.x, b.y); const c = deco(m, 'chest', b.x / 16 + 2, b.y / 16, { r: 8, act: 'loot', tier: Math.min(4, Math.floor(m.floor / 7) + 1) }); } else if (!m.ladder && !m.actors.some(z => z.kind === 'mob')) revealLadder(b.x, b.y); }
@@ -121,7 +121,7 @@ function updateProjs(dt) {
 /* ---- basic attacks ---- */
 const colOf = I => I && I.glow ? (SLASHC[I.glow] ? I.glow : 'white') : I && I.tier === 4 ? 'fire' : I && I.tier === 3 ? 'ice' : 'white';
 function startAttack(a) {
-  const f = famOf(a), F = FAM[f]; if (!F || a.atk || a.act || a.roll > 0 || helpless(a)) return false; const dur = F.dur / hasteOf(a) * (a === P ? 1 : 1.15); a.swing = -(a.swing || 1);
+  const f = famOf(a), F = FAM[f]; if (!F || a.atk || a.act || a.roll > 0 || helpless(a) || a === P && P.drawT > 0) return false; const dur = F.dur / hasteOf(a) * (a === P ? 1 : 1.15); a.swing = -(a.swing || 1);
   a.atk = { fam: f, t: 0, dur, hitU: F.ranged ? .52 : F.thrust ? .4 : f === 'hammer' || f === 'axe' ? .46 : .34, ang: a.aim, dir: a.swing, arc: F.arc, kind: F.ranged ? (f === 'staff' ? 'cast' : 'shoot') : F.thrust ? 'thrust' : 'swing', done: 0 }; if (F.draw) { a.atk.draw = F.draw * dur / F.dur; a.atk.hitU = F.draw / F.dur; if (a === P) sfx('draw', a.x, a.y); } if (!F.ranged) later(dur * a.atk.hitU * .55, () => { if (!a.dead) sfx(F.two ? 'heavy' : 'swing', a.x, a.y, a === P ? 1 : .4); }); return true;
 }
 function strike(a) {
@@ -169,8 +169,8 @@ const SPEC = {
   chain(a) { act(a, .3, { pose: 'cast' }); sfx('zap', a.x, a.y); const S = new Set(); let x = a.x + Math.cos(a.aim) * 18, y = a.y + Math.sin(a.aim) * 14, T = nearestFoe(a, 90, a.x + Math.cos(a.aim) * 80, a.y + Math.sin(a.aim) * 80), m = 1.7; if (!T) { lightning(x, y - 12, x + Math.cos(a.aim) * 90, y + Math.sin(a.aim) * 90 - 8); return; } for (let i = 0; i < 6 && T; i++) { lightning(x, y - 10, T.x, T.y - 10); S.add(T); hit(a, T, m, { stun: .35, kb: 20 }); burst(T.x, T.y, 10, 'spark', 8, 90); x = T.x; y = T.y; m *= .86; T = nearestFoe(a, 76, x, y, S); } }
 };
 function special(a, slot) {
-  const F = FAM[famOf(a)]; if (!F || a.act || helpless(a) || a.roll > 0 || a.dead) return false; const k = F[slot], S = SPECIALS[k]; a.cd = a.cd || {}; if ((a.cd[k] || 0) > 0) return false;
-  if (a === P) { if (P.en < S.en) { hint('Not enough energy. Eat something.'); sfx('no'); return false; } P.en -= S.en; P.combat = 4; P.used = 1; } a.cd[k] = S.cd; if (a === P) P.cdm[k] = S.cd; const t = a === P ? [G.mouse.wx, G.mouse.wy] : a.tgt ? [a.tgt.x, a.tgt.y] : [a.x + Math.cos(a.aim) * 60, a.y + Math.sin(a.aim) * 60]; SPEC[k](a, t[0], t[1]); return true;
+  const F = FAM[famOf(a)]; if (!F || a.act || helpless(a) || a.roll > 0 || a.dead || a === P && P.drawT > 0) return false; const k = F[slot], S = SPECIALS[k]; a.cd = a.cd || {}; if ((a.cd[k] || 0) > 0) return false;
+  const cd = S.cd * (a === P ? 1 - Math.min(.3, PT.ready * stat('int')) : 1); if (a === P) { const m = hasMana() ? 'mana' : 'en'; if (P[m] < S.en) { hint(m === 'mana' ? 'Not enough mana. Give it a moment.' : 'Not enough energy. Eat something.'); sfx('no'); return false; } P[m] -= S.en; train(m, S.en * (m === 'mana' ? .1 : .25)); train('int', 1); P.combat = 4; P.used = 1; } a.cd[k] = cd; if (a === P) P.cdm[k] = cd; const t = a === P ? [G.mouse.wx, G.mouse.wy] : a.tgt ? [a.tgt.x, a.tgt.y] : [a.x + Math.cos(a.aim) * 60, a.y + Math.sin(a.aim) * 60]; SPEC[k](a, t[0], t[1]); return true;
 }
 function updateAct(a, dt) { const k = a.act; if (!k) return; k.t += dt; if (k.tick) k.tick(a, dt, k); if (k.t >= k.dur && a.act === k) { a.act = null; if (k.done) k.done(a, k); } }
 function dodge(a, ang) { if (a.roll > 0 || a.rollCd > 0 || a.dead || helpless(a) || (a.act && a.act.leap)) return; a.atk = null; if (a.act && !a.act.spin) a.act = null; a.roll = .3; a.rollA = ang; a.rollCd = (FAM[famOf(a)] || {}).light ? .48 : .75; a.iv = Math.max(a.iv || 0, .28); sfx('roll', a.x, a.y); burst(a.x, a.y, 1, 'dust', 6, 40); }

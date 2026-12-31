@@ -24,8 +24,7 @@ const Vault = (() => {
   /* ---- on the account ---- */
   const squeeze = async t => { if (typeof CompressionStream === 'undefined') return null; const b = new Uint8Array(await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); let o = ''; for (let i = 0; i < b.length; i += 8192) o += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(o); };
   const unpack = async C => { if (C.s) return parse(JSON.stringify(C.s)); const b = Uint8Array.from(atob(C.z), c => c.charCodeAt(0)); return parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text()); };
-  const lvlOf = s => { const k = s.P.sk || {}, l = n => (k[n] && k[n].l) || 1; return Math.max(1, Math.round(Math.max(l('melee'), l('archery'), l('sorcery')) * .6 + l('vitality') * .4)); };
-  const about = s => ({ n: String(s.P.name).slice(0, 14), l: lvlOf(s), d: s.G.day, s: s.G.season, y: s.G.year, g: Math.round(s.P.gold), p: Math.round(s.play || 0), k: s.P.look, w: (s.P.inv.find(q => q && ITEMS[q.id] && ITEMS[q.id].type === 'weapon') || {}).id || 0, c: s.copy || 0 });
+  const about = s => ({ n: String(s.P.name).slice(0, 14), c: s.P.cls, l: s.P.lvl || 1, d: s.G.day, s: s.G.season, y: s.G.year, g: Math.round(s.P.gold), p: Math.round(s.play || 0), k: s.P.look, w: (s.P.eq.weapon || {}).id || 0, cp: s.copy || 0 });
   const pack = async (s, rev) => { const t = JSON.stringify(s), C = { v: 1, rev, t: s.t, m: about(s) }, z = await squeeze(t); if (z) C.z = z; else C.s = JSON.parse(t); return C; };
   const doc = f => V.db.doc(`data/users/${V.uid}/f-${f}`), live = () => V.state === 'ok';
   let miss = 0, busy = 0, timer = 0; const want = new Map(), last = {}, rush = new Set();

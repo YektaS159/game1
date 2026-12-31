@@ -297,6 +297,7 @@ const ICON_ART = {
   wool(p) { for (const [x, y] of [[-4, 2], [4, 2], [0, -3], [0, 4], [-5, -2], [5, -2]]) p.part(q => q.ell(x, y, 4.2, 3.8, R.white, { d: 1.2 })); },
   helm(p, d) { p.at(12, 34, 0, 1); const m = R[d.m] || R.steel; (HELMS[d.type] || HELMS.nasal)(p, 0, 0, m); },
   chest(p, d) { const m = R[d.m] || R.steel; p.part(q => { q.cap(-6, -4, -9, 2, 2.6, 2.2, m).cap(6, -4, 9, 2, 2.6, 2.2, m); }); p.part(q => q.poly([[-7, -8], [-3, -7], [3, -7], [7, -8], [6, 8], [-6, 8]], m, (x, y) => .8 - x * .05 - (y + 8) * .015)); p.rect(-6, 5, 12, 1, R.leather[1]).rect(-1, 5, 2, 1, R.gold[4]); if (d.tab) p.rect(-2, -5, 4, 10, R[d.tab][2]); },
+  shield(p, d) { const m = R[d.m] || R.steel; p.part(q => q.poly([[-8, -10], [8, -10], [8, 1], [0, 11], [-8, 1]], m, (x, y) => .8 - x * .04 - (y + 9) * .015)); p.rect(-1, -9, 2, 17, R.red[2]).rect(-7, -4, 14, 2, R.red[2]).rect(-2, -5, 4, 4, m[4]); },
   boots(p, d) { const m = R[d.m] || R.leather; for (const x of [-6, 2]) p.part(q => { q.cap(x, -5, x, 4, 2.6, 2.6, m); q.ell(x + 1.6, 6, 4, 2.4, m); }); p.rect(-9, -7, 6, 1, m[4]).rect(-1, -7, 6, 1, m[4]); },
   ring(p, c) { p.ell(0, 2, 6.4, 6.4, R.gold, { clip: (x, y) => x * x + y * y > 15 }); p.part(q => q.ell(0, -5, 3.2, 2.8, R[c || 'red'])); },
   amulet(p, c) { for (let i = 0; i < 9; i++) { const a = Math.PI * (1.1 + i / 8 * .8) ; p.dot(Math.cos(a) * 8, -1 + Math.sin(a) * 8, R.gold[3]); } p.line(-7, -2, 0, 4, R.gold[2]).line(7, -2, 0, 4, R.gold[2]); p.part(q => q.ell(0, 5, 3.8, 4, R[c || 'blue'])); },

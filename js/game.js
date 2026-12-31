@@ -8,34 +8,34 @@ const RAR = ['#e8dcc0', '#7fd06a', '#6ab4f0', '#c98af0', '#ffb03a'], RARN = ['',
 const QM = [0, .12, .26, .45, .1], QCROP = ['', 'Silver ', 'Gold '], QAGED = ['', 'Aged ', 'Old ', 'Vintage '];
 
 function newPlayer(o) {
-  P = { kind: 'player', team: 0, name: o.name || 'Wanderer', look: Object.assign({}, o.look), base: o.look, x: 64 * 16, y: 106 * 16, r: 6, vx: 0, vy: 0, kx: 0, ky: 0, aim: Math.PI / 2, view: 0, flip: false, hp: 60, en: 100, maxHp: 60, maxEn: 100, gold: 150, inv: new Array(36).fill(null), hot: 0, eq: { helm: null, chest: null, boots: null, ring: null }, sk: {}, cd: {}, cdm: {}, buffs: [], st: {}, quests: {}, done: {}, fr: {}, gift: {}, atk: null, roll: 0, rollCd: 0, inv0: 0, walk: 0, water: 24, combat: 0, wep: null, regen: 0, horse: 0 };
+  P = { kind: 'player', team: 0, name: o.name || 'Wanderer', look: Object.assign({}, o.look), base: o.look, cls: CLASSES[o.cls] ? o.cls : 'melee', lvl: 1, xp: 0, pts: 0, stat: {}, armed: 0, drawT: 0, mana: 0, maxMana: 0, x: 64 * 16, y: 106 * 16, r: 6, vx: 0, vy: 0, kx: 0, ky: 0, aim: Math.PI / 2, view: 0, flip: false, hp: 60, en: 100, maxHp: 60, maxEn: 100, gold: 150, inv: new Array(36).fill(null), hot: 0, eq: { weapon: null, shield: null, helm: null, chest: null, boots: null, cape: null, ring: null }, sk: {}, cd: {}, cdm: {}, buffs: [], st: {}, quests: {}, done: {}, fr: {}, gift: {}, atk: null, roll: 0, rollCd: 0, inv0: 0, walk: 0, water: 24, combat: 0, wep: null, regen: 0, horse: 0 };
   for (const k of Object.keys(SKILLS)) P.sk[k] = { l: 1, x: 0 };
-  const fam = o.weapon || 'sword'; [fam + '0', 'hoe0', 'can0', 'hatchet0', 'pick0', 'seed_turnip', 'bread'].forEach((id, i) => { P.inv[i] = { id, n: id === 'seed_turnip' ? 12 : id === 'bread' ? 4 : 1 }; });
-  P.inv[7] = { id: 'rod0', n: 1 }; recalc(); P.hp = P.maxHp; P.en = P.maxEn; return P;
+  P.stat = freshStats(P.cls); ['hoe0', 'can0', 'hatchet0', 'pick0', 'rod0', 'seed_turnip', 'bread'].forEach((id, i) => { P.inv[i] = { id, n: id === 'seed_turnip' ? 12 : id === 'bread' ? 4 : 1 }; });
+  const W = cls().wear; for (const k in W) P.eq[k] = { id: W[k], n: 1 }; recalc(); P.hp = P.maxHp; P.en = P.maxEn; P.mana = P.maxMana; return P;
 }
-const held = () => P.inv[P.hot];
+/* what is in hand: the drawn weapon, or whatever the task bar points at */
+const held = () => armed() ? P.eq.weapon : P.inv[P.hot];
 const IT = s => s && ITEMS[s.id];
 
 /* ---- derived stats ---- */
 const gearDef = s => { const i = IT(s); return i && i.def ? i.def * (1 + QM[s.q || 0]) * (1 + .1 * (s.up || 0)) : 0; };
 const wepDmg = s => { const i = IT(s); return i ? (i.dmg || 2) * (1 + QM[s.q || 0]) * (1 + .1 * (s.up || 0)) : 2; };
-const WORN = ['helm', 'chest', 'boots', 'cape', 'ring'];
-function affSum(k) { let v = 0; for (const s of [held(), ...WORN.map(w => P.eq[w])]) if (s && s.aff) for (const a of s.aff) if (a[0] === k) v += a[1]; return v; }
+const WORN = ['weapon', 'shield', 'helm', 'chest', 'boots', 'cape', 'ring'];
+function affSum(k) { let v = 0; for (const s of WORN.map(w => P.eq[w])) if (s && s.aff) for (const a of s.aff) if (a[0] === k) v += a[1]; return v; }
 function buffSum(k) { let v = 0; for (const b of P.buffs) if (b.d[k]) v += b.d[k]; return v; }
 function recalc() {
-  let hp = 53 + P.sk.vitality.l * 7 + (G.builds.house2 ? 40 : 0), en = 96 + P.sk.farming.l * 2 + P.sk.mining.l + P.sk.woodcutting.l + (G.builds.house2 ? 40 : 0), def = 0;
+  let hp = 56 + P.lvl * 4 + stat('def') * PT.hp + (G.builds.house2 ? 40 : 0), en = 90 + stat('en') * PT.en + (G.builds.house2 ? 40 : 0), def = stat('def') * PT.armour;
   const wn = {}; for (const k of WORN) { const i = IT(P.eq[k]); if (k !== 'ring') def += gearDef(P.eq[k]); if (i) for (const q of ['hp', 'spd', 'crit', 'thrift']) if (i[q]) wn[q] = (wn[q] || 0) + i[q]; } hp += (wn.hp || 0) + affSum('hp') + buffSum('hp'); def += buffSum('def');
   P.maxHp = Math.round(hp); P.maxEn = Math.round(en); P.def = Math.max(0, def); P.hp = Math.min(P.hp, P.maxHp); P.en = Math.min(P.en, P.maxEn);
-  P.spd = 94 * (1 + (wn.spd || 0) + buffSum('spd') + affSum('spd')); P.crit = .05 + (wn.crit || 0) + affSum('crit') + buffSum('crit'); P.thrift = wn.thrift || 0;
-  const b = Math.max(P.sk.melee.l, P.sk.archery.l, P.sk.sorcery.l); P.lvl = Math.max(1, Math.round(b * .6 + P.sk.vitality.l * .4));
-  const h = held(), hi = IT(h); P.wep = hi && hi.type === 'weapon' ? h : null;
+  P.maxMana = hasMana() ? Math.round(44 + stat('mana') * PT.mana) : 0; P.mana = Math.min(P.mana, P.maxMana); P.spd = 94 * (1 + (wn.spd || 0) + buffSum('spd') + affSum('spd') + stat('spd') * PT.walk); P.crit = .05 + (wn.crit || 0) + affSum('crit') + buffSum('crit') + stat('acc') * PT.crit; P.thrift = wn.thrift || 0;
+  P.wep = armed() ? P.eq.weapon : null;
   const L = Object.assign({}, P.base); for (const k of ['chest', 'boots', 'cape', 'helm']) { const i = IT(P.eq[k]); if (i && i.look) for (const q of Object.keys(i.look)) if (i.look[q]) L[q] = /R$/.test(q) ? (METAL[i.look[q]] || R[i.look[q]]) : i.look[q]; } if (P.eq.chest) { L.tabR = P.base.topR; L.apron = 0; }
   const key = JSON.stringify(['chest', 'boots', 'helm', 'cape'].map(k => P.eq[k] && P.eq[k].id)); if (key !== P.lookKey) { P.lookKey = key; L.id = 0; P.look = L; Bus.emit('look'); }
 }
 function addXP(k, n) {
   const s = P.sk[k]; if (!s || n <= 0) return; s.x += n; Bus.emit('xp', { k, n }); let up = 0;
   while (s.x >= xpFor(s.l) && s.l < 50) { s.x -= xpFor(s.l); s.l++; up = 1; }
-  if (up) { recalc(); if (k === 'vitality') P.hp = P.maxHp; sfx('level'); ring(P.x, P.y, 4, 46, .7, '#fff3a8', 3); burst(P.x, P.y, 10, 'gold', 34, 90, { up: 130, life: .9 }); toast(`${SKILLS[k].name} ${s.l}`, SKILLS[k].ic, 'Level up!'); chat('sys', `Your ${SKILLS[k].name} is now level ${s.l}.`); }
+  gainXP(n * .25); /* a farmer gets somewhere too */ if (up) { recalc(); sfx('level'); ring(P.x, P.y, 4, 46, .7, '#fff3a8', 3); burst(P.x, P.y, 10, 'gold', 34, 90, { up: 130, life: .9 }); toast(`${SKILLS[k].name} ${s.l}`, SKILLS[k].ic, 'Level up!'); chat('sys', `Your ${SKILLS[k].name} is now level ${s.l}.`); }
 }
 
 /* ---- the bag ---- */
@@ -55,7 +55,7 @@ const itemName = s => { const I = ITEMS[s.id]; return (I.type === 'crop' ? QCROP
 const itemVal = s => { const I = ITEMS[s.id]; return Math.max(1, Math.round(I.val * (I.type === 'crop' ? 1 + (s.q || 0) * .3 : 1 + QM[s.q || 0] * 2 + (s.up || 0) * .15))); };
 function gold(n, x, y) { P.gold += n; if (n > 0) G.stats.earned += n; if (x != null) floatText(x, y - 20, '+' + n, '#ffe27a', 1); Bus.emit('gold'); }
 const AFFIX = [['crit', .04, '+4% critical'], ['leech', 1, 'heals 1 on hit'], ['hp', 14, '+14 health'], ['spd', .05, '+5% move speed'], ['haste', .08, '+8% attack speed'], ['burn', 1, 'sets foes alight'], ['chill', 1, 'chills foes'], ['poison', 1, 'poisons foes']];
-function rollGear(tier, luck = 0) { const kinds = [...Object.keys(FAM), 'helm', 'chest', 'boots', 'helm', 'chest', 'boots'], k = rnd.pick(kinds), q = rnd() < .04 + luck * .06 ? 3 : rnd() < .16 + luck * .15 ? 2 : rnd() < .5 ? 1 : 0; return gearSlot(k + tier, q); }
+function rollGear(tier, luck = 0) { const kinds = [...cls().fams.slice(0, 4), ...cls().fams.slice(0, 2), 'helm', 'chest', 'boots', 'helm', 'chest', 'boots', ...(P.cls === 'melee' ? ['shield'] : [])], k = rnd.pick(kinds), q = rnd() < .04 + luck * .06 ? 3 : rnd() < .16 + luck * .15 ? 2 : rnd() < .5 ? 1 : 0; return gearSlot(k + tier, q); }
 function gearSlot(id, q) { const o = { id, n: 1 }; if (q) o.q = q; const w = ITEMS[id].type === 'weapon'; if (q >= 2) { o.aff = []; const pool = AFFIX.filter(a => w || !['leech', 'burn', 'chill', 'poison', 'haste'].includes(a[0])); for (let i = 0; i < q - 1; i++) { const a = rnd.pick(pool); if (!o.aff.some(z => z[0] === a[0])) o.aff.push([a[0], a[1]]); } } return o; }
 function dropItem(x, y, s, o = {}) { const a = rnd() * TAU; G.map.drops.push(Object.assign({ x, y, z: 6, vx: Math.cos(a) * 46, vy: Math.sin(a) * 34, vz: 110, s, t: 0 }, o)); }
 function eat(i) {
@@ -71,12 +71,11 @@ function bestFood() {
 function quickEat() { if (P.dead || G.fish) return; const i = bestFood(); if (i < 0) { hint(P.inv.some(s => s && ITEMS[s.id].eat) ? 'You are full and fighting fit.' : 'Nothing to eat. Cook something at a pot, or buy a meal at the Sleeping Boar.'); sfx('no'); return; } eat(i); }
 /* G: put on, or take in hand, the last thing you found that beats what you use */
 function gearGain(s) {
-  const I = IT(s); if (!I) return null; if (I.type === 'armor') { if (I.lvl > P.sk.vitality.l) return null; if (I.slot === 'ring' || I.slot === 'cape') return P.eq[I.slot] ? null : I.slot === 'ring' ? 'Nothing on that finger yet' : 'Nothing on your back yet'; const d = gearDef(s) - gearDef(P.eq[I.slot]); return d > .3 ? `+${d.toFixed(1)} armour` : null; }
-  if (I.type !== 'weapon') return null; const j = P.inv.findIndex((q, i) => i < 10 && q && q !== s && ITEMS[q.id].fam === I.fam); if (j < 0) return null; const d = wepDmg(s) / wepDmg(P.inv[j]) - 1; return d > .02 ? `+${Math.round(d * 100)}% damage` : null;
+  const I = IT(s); if (!I) return null; if (!canWield(I)) return null; if (I.type === 'armor') { if (I.lvl > P.lvl) return null; if (I.slot === 'ring' || I.slot === 'cape') return P.eq[I.slot] ? null : I.slot === 'ring' ? 'Nothing on that finger yet' : 'Nothing on your back yet'; const d = gearDef(s) - gearDef(P.eq[I.slot]); return d > .3 ? `+${d.toFixed(1)} armour` : null; }
+  if (I.type !== 'weapon' || I.lvl > P.lvl) return null; const w = P.eq.weapon; if (!w) return 'Your hands are empty'; if (IT(w).fam !== I.fam) return null; const d = wepDmg(s) / wepDmg(w) - 1; return d > .02 ? `+${Math.round(d * 100)}% damage` : null;
 }
 function equipBetter() {
-  const B = UI.better, i = B ? P.inv.indexOf(B.s) : -1; if (i < 0) return false; const s = P.inv[i], I = IT(s); UI.offer(null); if (I.type === 'armor') { wear(i); return true; }
-  const j = P.inv.findIndex((q, k) => k < 10 && q && q !== s && ITEMS[q.id].fam === I.fam); if (j < 0) return false; P.inv[i] = P.inv[j]; P.inv[j] = s; P.hot = j; P.atk = null; sfx('clang'); burst(P.x, P.y, 14, 'spark', 14, 80); recalc(); Bus.emit('inv'); return true;
+  const B = UI.better, i = B ? P.inv.indexOf(B.s) : -1; if (i < 0) return false; const s = P.inv[i], I = IT(s); UI.offer(null); wear(i); if (I.type === 'weapon') burst(P.x, P.y, 14, 'spark', 14, 80); return true;
 }
 const eatText = I => [[0, 'health'], [1, 'energy']].filter(([i]) => I.eat[i]).map(([i, w]) => `${I.eat[i] > 0 ? '+' : ''}${I.eat[i]} ${w}`).join(', ') || esc(I.desc || '');
 const buffText = b => Object.keys(b).filter(k => k !== 't').map(k => ({ atk: `+${Math.round(b.atk * 100)}% damage`, def: `${b.def > 0 ? '+' : ''}${b.def} armour`, spd: `+${Math.round(b.spd * 100)}% speed`, regen: `heals ${b.regen} a second`, fish: 'easier fishing', burn: 'attacks burn', chill: 'attacks chill', crit: `+${Math.round(b.crit * 100)}% critical`, leech: `heals ${b.leech} a hit`, hp: `+${b.hp} health`, undead: `+${Math.round(b.undead * 100)}% damage to the dead` }[k])).join(', ') + ` for ${Math.round(b.t / 60)} min`;
@@ -118,7 +117,7 @@ function useTool(I) {
 const canMax = I => 24 + I.tier * 16;
 function pickUp(p) { G.map.remove(p); giveItem(p.placed); if (MACH[p.pk]) machSpill(p); else if (p.store) for (const s of p.store) if (s) dropItem(p.x, p.y, s); sfx('crumble'); burst(p.x, p.y, 4, 'wood', 8); }
 function chop(p, d) {
-  p.shake = .25; p.hp -= d; sfx('chop', p.x, p.y); const bare = p.kind === 'dead' || p.kind === 'char'; if (p.k === 'tree' && !bare) burst(p.x, p.y, 46, G.season === 2 ? 'fire' : G.season === 3 ? 'snow' : 'leaf', 6, 40, { grav: 60, life: 1 }); burst(p.x, p.y, 8, p.k === 'bush' || p.k === 'weed' ? 'leaf' : 'wood', 6, 60);
+  p.shake = .25; p.hp -= d * (1 + PT.tool * stat('str')); train('str', .6); sfx('chop', p.x, p.y); const bare = p.kind === 'dead' || p.kind === 'char'; if (p.k === 'tree' && !bare) burst(p.x, p.y, 46, G.season === 2 ? 'fire' : G.season === 3 ? 'snow' : 'leaf', 6, 40, { grav: 60, life: 1 }); burst(p.x, p.y, 8, p.k === 'bush' || p.k === 'weed' ? 'leaf' : 'wood', 6, 60);
   if (p.hp > 0) return;
   if (p.k === 'tree') { p.fall = .001; p.fdir = P.x < p.x ? 1 : -1; p.solid = 0; sfx('timber', p.x, p.y); later(.75, () => { G.world && p.map.remove(p); shake(3, p.x, p.y); sfx('slam', p.x, p.y, .5); const n = rnd.int(4, 6) + Math.floor(P.sk.woodcutting.l / 6), x = p.x + p.fdir * 34; for (let i = 0; i < n; i++) dropItem(x + (rnd() - .5) * 40, p.y + (rnd() - .5) * 8, { id: 'wood', n: 1 }); if (rnd() < .22) dropItem(x, p.y, { id: 'sapling', n: 1 }); if (p.kind === 'pine' && rnd() < .06) dropItem(x, p.y, { id: 'hardwood', n: 1 }); burst(x, p.y, 4, 'dust', 16, 80); addXP('woodcutting', 14); if (p.map === G.world && !inFarm(p.x >> 4, p.y >> 4)) G.regrow.push({ d: absDay() + 3, k: 'tree', a: [p.kind, p.x, p.y, p.v] }); else G.gone.push([p.x, p.y]); }); }
   else { p.map.remove(p); if (p.k === 'log') { for (let i = 0; i < rnd.int(1, 3); i++) dropItem(p.x, p.y, { id: 'hardwood', n: 1 }); for (let i = 0; i < 3; i++) dropItem(p.x, p.y, { id: 'wood', n: 1 }); addXP('woodcutting', 22); if (p.map === G.world) G.regrow.push({ d: absDay() + 3, k: 'log', a: [p.x, p.y] }); } else smashed(p); }
@@ -130,7 +129,7 @@ function smashed(p) {
   if (inFarm(p.x >> 4, p.y >> 4)) G.gone.push([p.x, p.y]); else if (p.map === G.world) G.regrow.push({ d: absDay() + 2, k: p.k, a: p.k === 'crate' ? [p.x, p.y, 'crate'] : [p.x, p.y, p.v] });
 }
 function mine(p, d) {
-  if (p.k === 'crate') { p.map.remove(p); return smashed(p); } p.shake = .2; p.hp -= d; sfx('mine', p.x, p.y); burst(p.x, p.y, 8, p.ore === 'ember' ? 'fire' : p.ore === 'moon' ? 'ice' : 'stone', 6, 80); part(p.x, p.y, 9, 0, 0, 60, .2, '#fff', 2); if (p.hp > 0) return;
+  if (p.k === 'crate') { p.map.remove(p); return smashed(p); } p.shake = .2; p.hp -= d * (1 + PT.tool * stat('str')); train('str', .8); sfx('mine', p.x, p.y); burst(p.x, p.y, 8, p.ore === 'ember' ? 'fire' : p.ore === 'moon' ? 'ice' : 'stone', 6, 80); part(p.x, p.y, 9, 0, 0, 60, .2, '#fff', 2); if (p.hp > 0) return;
   p.map.remove(p); sfx('crumble', p.x, p.y); burst(p.x, p.y, 6, 'stone', 16, 90); const l = P.sk.mining.l, more = rnd() < l * .02 ? 1 : 0;
   if (p.ore) { const id = { copper: 'ore_copper', iron: 'ore_iron', moon: 'ore_moon', ember: 'ore_ember', coal: 'coal', gold: 'ore_moon' }[p.ore], n = rnd.int(1, 2) + p.size + more; if (p.ore === 'gem') dropItem(p.x, p.y, { id: rnd.pick(['amethyst', 'amethyst', 'sapphire', 'ruby']), n: 1 }); else for (let i = 0; i < n; i++) dropItem(p.x, p.y, { id, n: 1 }); addXP('mining', { copper: 12, coal: 10, iron: 20, moon: 38, ember: 70, gem: 30 }[p.ore] || 12); } else { for (let i = 0; i < 1 + p.size + more; i++) dropItem(p.x, p.y, { id: 'stone', n: 1 }); if (rnd() < .08) dropItem(p.x, p.y, { id: 'coal', n: 1 }); addXP('mining', 5 + p.size * 2); }
   if (p.map.ladderRock === p) revealLadder(p.x, p.y); if (p.map === G.world) inFarm(p.x >> 4, p.y >> 4) ? G.gone.push([p.x, p.y]) : G.regrow.push({ d: absDay() + 3, k: 'rock', a: [p.x, p.y, p.size, p.ore, p.pal] });
@@ -192,11 +191,11 @@ const questAvail = npc => Object.keys(QUESTS).filter(k => QUESTS[k].by === npc &
 function startQuest(id) { P.quests[id] = { p: QUESTS[id].goal.map(() => 0) }; sfx('quest'); toast(QUESTS[id].name, ['scroll'], 'New quest'); questTick(id); }
 function questTick(id) { Bus.emit('quest'); if (questReady(id) && !P.quests[id].told) { P.quests[id].told = 1; sfx('quest'); toast(QUESTS[id].name, ['scroll'], QUESTS[id].by === 'board' ? 'Claim it at the notice board' : 'Return to ' + NPCS[QUESTS[id].by].name.split(' ').pop()); } }
 function finishQuest(id) {
-  const q = QUESTS[id]; for (const g of q.goal) if (g[0] === 'have') takeItem(g[1], g[2]); delete P.quests[id]; P.done[id] = 1; const r = q.rew; if (r.gold) gold(r.gold, P.x, P.y); if (r.wep) { const w = myArm() + r.wep[0], o = gearSlot(w, r.wep[1]); o.up = r.wep[2]; if (giveItem(w, 1, o) > 0) dropItem(P.x, P.y, o); } for (const [k, n] of r.animals || []) { for (let i = 0; i < n; i++) if (G.animals.filter(a => a.k === k).length < ANIMALS[k].max) G.animals.push({ k, days: 0, fed: 1 }); refreshAnimals(); } for (const [i, n] of r.items || []) if (giveItem(i, n) > 0) dropItem(P.x, P.y, { id: i, n }); for (const k of Object.keys(r.xp || {})) addXP(k === 'arms' ? FAM[myArm()].skill : k, r.xp[k]); if (q.order) bump('order'); P.fr[q.by] = Math.min(100, (P.fr[q.by] || 0) + 12); sfx('level'); burst(P.x, P.y, 14, 'gold', 24, 90, { up: 120 }); chat('sys', `Quest complete: ${q.name}.`); Bus.emit('quest'); saveGame(1);
+  const q = QUESTS[id]; for (const g of q.goal) if (g[0] === 'have') takeItem(g[1], g[2]); delete P.quests[id]; P.done[id] = 1; const r = q.rew; if (r.gold) gold(r.gold, P.x, P.y); if (r.wep) { const w = myArm() + r.wep[0], o = gearSlot(w, r.wep[1]); o.up = r.wep[2]; if (giveItem(w, 1, o) > 0) dropItem(P.x, P.y, o); } for (const [k, n] of r.animals || []) { for (let i = 0; i < n; i++) if (G.animals.filter(a => a.k === k).length < ANIMALS[k].max) G.animals.push({ k, days: 0, fed: 1 }); refreshAnimals(); } for (const [i, n] of r.items || []) if (giveItem(i, n) > 0) dropItem(P.x, P.y, { id: i, n }); for (const k of Object.keys(r.xp || {})) P.sk[k] ? addXP(k, r.xp[k]) : gainXP(r.xp[k]); train('int', 6); if (q.order) bump('order'); P.fr[q.by] = Math.min(100, (P.fr[q.by] || 0) + 12); sfx('level'); burst(P.x, P.y, 14, 'gold', 24, 90, { up: 120 }); chat('sys', `Quest complete: ${q.name}.`); Bus.emit('quest'); saveGame(1);
 }
 function onKill(m) { for (const id of Object.keys(P.quests)) QUESTS[id].goal.forEach((g, i) => { if ((g[0] === 'kill' || g[0] === 'boss') && g[1] === m.type && P.quests[id].p[i] < g[2]) { P.quests[id].p[i]++; questTick(id); } }); }
 function giveGift(npc) {
-  const s = held(), N = NPCS[npc]; if (!s || !['crop', 'food', 'mat', 'fish', 'weapon'].includes(ITEMS[s.id].type)) return 'Hold something you grew, cooked or found, then offer it.'; if (P.gift[npc]) return 'You already gave them something today.'; const lv = N.loves.includes(s.id) ? 3 : N.likes.includes(s.id) ? 2 : ITEMS[s.id].val < 10 ? 0 : 1; P.gift[npc] = 1; const nm = itemName(s).toLowerCase(); useSlot(P.hot); recalc(); P.fr[npc] = Math.min(100, (P.fr[npc] || 0) + [1, 4, 9, 18][lv] * (1 + (s.q || 0) * .25)); const a = G.map.actors.find(a => a.npc === npc); if (a) { burst(a.x, a.y, 26, lv > 1 ? 'purple' : 'heal', 8 + lv * 5, 40, { grav: -40 }); a.emo = [lv > 1 ? 'heart' : 'note', 2]; } sfx(lv > 1 ? 'chest' : 'pick'); UI.pleased = [3, 0, 1, 1][lv]; return [`"A ${nm}. How... thoughtful."`, `"A ${nm}? That's kind of you."`, `"Oh, I like these! Thank you."`, `"A ${nm}! How did you know? This is my favourite thing in the world!"`][lv];
+  const s = P.inv[P.hot], N = NPCS[npc]; if (!s || !['crop', 'food', 'mat', 'fish', 'weapon'].includes(ITEMS[s.id].type)) return 'Hold something you grew, cooked or found, then offer it.'; if (P.gift[npc]) return 'You already gave them something today.'; const lv = N.loves.includes(s.id) ? 3 : N.likes.includes(s.id) ? 2 : ITEMS[s.id].val < 10 ? 0 : 1; P.gift[npc] = 1; const nm = itemName(s).toLowerCase(); useSlot(P.hot); recalc(); P.fr[npc] = Math.min(100, (P.fr[npc] || 0) + [1, 4, 9, 18][lv] * (1 + (s.q || 0) * .25)); const a = G.map.actors.find(a => a.npc === npc); if (a) { burst(a.x, a.y, 26, lv > 1 ? 'purple' : 'heal', 8 + lv * 5, 40, { grav: -40 }); a.emo = [lv > 1 ? 'heart' : 'note', 2]; } sfx(lv > 1 ? 'chest' : 'pick'); UI.pleased = [3, 0, 1, 1][lv]; return [`"A ${nm}. How... thoughtful."`, `"A ${nm}? That's kind of you."`, `"Oh, I like these! Thank you."`, `"A ${nm}! How did you know? This is my favourite thing in the world!"`][lv];
 }
 const hearts = k => Math.floor((P.fr[k] || 0) / 10);
 
@@ -204,7 +203,7 @@ const hearts = k => Math.floor((P.fr[k] || 0) / 10);
 const canCraft = r => P.sk[r.sk].l >= r.lvl && Object.keys(r.need).every(k => countItem(k) >= r.need[k]);
 function craft(r) {
   if (!canCraft(r)) { sfx('no'); return false; } for (const k of Object.keys(r.need)) takeItem(k, r.need[k]); const I = ITEMS[r.out]; let o = {}; if (I.type === 'weapon' || (I.type === 'armor')) { const l = P.sk.smithing.l - r.lvl; const q = rnd() < .02 + l * .015 ? 3 : rnd() < .1 + l * .03 ? 2 : rnd() < .35 + l * .04 ? 1 : 0; o = gearSlot(r.out, q); }
-  if (giveItem(r.out, r.n || 1, o) > 0) dropItem(P.x, P.y, Object.assign({ id: r.out, n: r.n || 1 }, o)); addXP(r.sk, 8 + r.lvl * 5 + (I.type === 'weapon' ? 20 + I.tier * 30 : 0)); sfx(r.at === 'forge' ? 'anvil' : r.at === 'cook' ? 'fire' : 'chop'); burst(P.x, P.y, 14, r.at === 'forge' ? 'spark' : 'dust', 12, 80); bump('craft'); if (r.at === 'cook') bump('cook', r.n || 1); return true;
+  if (giveItem(r.out, r.n || 1, o) > 0) dropItem(P.x, P.y, Object.assign({ id: r.out, n: r.n || 1 }, o)); addXP(r.sk, 8 + r.lvl * 5 + (I.type === 'weapon' ? 20 + I.tier * 30 : 0)); train('int', 1.5); sfx(r.at === 'forge' ? 'anvil' : r.at === 'cook' ? 'fire' : 'chop'); burst(P.x, P.y, 14, r.at === 'forge' ? 'spark' : 'dust', 12, 80); bump('craft'); if (r.at === 'cook') bump('cook', r.n || 1); return true;
 }
 const upCost = s => { const I = IT(s), u = s.up || 0; return { gold: Math.round((40 + I.val * .35) * (u + 1)), bar: BARS[I.tier], n: 1 + Math.floor(u / 2) }; };
 function upgrade(s) { const c = upCost(s); if ((s.up || 0) >= 5 || P.gold < c.gold || countItem(c.bar) < c.n) { sfx('no'); return false; } gold(-c.gold); takeItem(c.bar, c.n); s.up = (s.up || 0) + 1; sfx('anvil'); burst(P.x, P.y, 14, 'spark', 26, 110); addXP('smithing', 20 + ITEMS[s.id].tier * 20); recalc(); Bus.emit('inv'); return true; }

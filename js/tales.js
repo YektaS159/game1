@@ -34,7 +34,7 @@ const goalNow = (id, i) => { const g = QUESTS[id].goal[i]; return g[0] === 'have
 /* something outside the quest list changed: a floor reached, a coop raised, a crop picked up */
 const questNudge = () => { for (const id of Object.keys(P.quests)) if (QUESTS[id].goal.some(g => g[0] === 'depth' || g[0] === 'built')) questTick(id); };
 /* the kind of weapon you fight with, even while you hold a hoe */
-const myArm = () => { const w = IT(P.wep) || IT(P.inv.slice(0, 10).find(s => s && ITEMS[s.id].type === 'weapon')); return w ? w.fam : 'sword'; };
+const myArm = () => { const w = IT(P.eq.weapon); return w ? w.fam : cls().fams[0]; };
 
 /* ---- word gets round when somebody new has work for you ---- */
 function newsTick() {

@@ -7,17 +7,17 @@ const TIERS = [
   { id: 'moon', name: 'Moonsilver', wood: 'Moonwood', m: 'moon', bm: 'moon', dmg: 29, def: 11, lvl: 21, val: 1700 },
   { id: 'ember', name: 'Emberforged', wood: 'Emberwood', m: 'ember', bm: 'ember', dmg: 43, def: 16, lvl: 30, val: 4200 }
 ];
-/* Weapon families. dur: seconds a swing takes, arc in radians, skill: which skill it trains */
+/* Weapon families. dur: seconds a swing takes, arc in radians. Which class carries which family stands in classes.js */
 const FAM = {
-  sword: { name: 'Arming Sword', skill: 'melee', mult: 1, dur: .36, reach: 32, arc: 2.1, kb: 90, two: 0, desc: 'Quick, honest arcs. Good at everything.', q: 'whirl', r: 'lunge' },
-  axe: { name: 'Battleaxe', skill: 'melee', mult: 1.75, dur: .6, reach: 33, arc: 2.4, kb: 130, two: 1, desc: 'Slow and savage. Leap in, stay angry.', q: 'leap', r: 'rage' },
-  halberd: { name: 'Halberd', skill: 'melee', mult: 1.3, dur: .5, reach: 46, arc: .7, kb: 120, two: 1, thrust: 1, desc: 'Reach for days. Keeps trouble at the far end of a pole.', q: 'sweep', r: 'charge' },
-  hammer: { name: 'Warhammer', skill: 'melee', mult: 2.15, dur: .76, reach: 30, arc: 1.9, kb: 230, two: 1, stun: .45, desc: 'Every blow staggers. Subtlety not included.', q: 'quake', r: 'hurl' },
-  dagger: { name: 'Twin Daggers', skill: 'melee', mult: .6, dur: .19, reach: 26, arc: 1.7, kb: 30, two: 0, crit: .14, dual: 1, light: 1, back: 1, desc: 'A flurry of small, rude cuts. A stab in the back is always critical, and you are ready to roll again sooner.', q: 'step', r: 'fan' },
-  flail: { name: 'Flail', skill: 'melee', mult: 1.4, dur: .66, reach: 42, arc: 4.6, kb: 120, two: 0, desc: 'An iron ball on a chain. Swings nearly all the way round.', q: 'storm', r: 'hook' },
-  bow: { name: 'Longbow', skill: 'archery', mult: 1.2, dur: .64, draw: .52, walk: .68, reach: 230, arc: 0, kb: 50, two: 1, ranged: 'arrow', spd: 400, desc: 'Hold for a full draw that goes clean through, let go early for a quick one. The further it flies, the harder it lands.', q: 'volley', r: 'split' },
-  crossbow: { name: 'Crossbow', skill: 'archery', mult: 2.05, dur: .92, reach: 220, arc: 0, kb: 130, two: 1, ranged: 'bolt', spd: 430, pierce: 1, desc: 'One heavy bolt that goes straight through.', q: 'powder', r: 'repeat' },
-  staff: { name: 'Hexstaff', skill: 'sorcery', mult: 1.28, dur: .52, reach: 180, arc: 0, kb: 60, two: 1, ranged: 'orb', spd: 250, splash: 23, desc: 'Bottled weather, cold fire and bad manners.', q: 'nova', r: 'chain' }
+  sword: { name: 'Arming Sword', mult: 1, dur: .36, reach: 32, arc: 2.1, kb: 90, two: 0, desc: 'Quick, honest arcs. Good at everything.', q: 'whirl', r: 'lunge' },
+  axe: { name: 'Battleaxe', mult: 1.75, dur: .6, reach: 33, arc: 2.4, kb: 130, two: 1, desc: 'Slow and savage. Leap in, stay angry.', q: 'leap', r: 'rage' },
+  halberd: { name: 'Halberd', mult: 1.3, dur: .5, reach: 46, arc: .7, kb: 120, two: 1, thrust: 1, desc: 'Reach for days. Keeps trouble at the far end of a pole.', q: 'sweep', r: 'charge' },
+  hammer: { name: 'Warhammer', mult: 2.15, dur: .76, reach: 30, arc: 1.9, kb: 230, two: 1, stun: .45, desc: 'Every blow staggers. Subtlety not included.', q: 'quake', r: 'hurl' },
+  dagger: { name: 'Twin Daggers', mult: .6, dur: .19, reach: 26, arc: 1.7, kb: 30, two: 0, crit: .14, dual: 1, light: 1, back: 1, desc: 'A flurry of small, rude cuts. A stab in the back is always critical, and you are ready to roll again sooner.', q: 'step', r: 'fan' },
+  flail: { name: 'Flail', mult: 1.4, dur: .66, reach: 42, arc: 4.6, kb: 120, two: 0, desc: 'An iron ball on a chain. Swings nearly all the way round.', q: 'storm', r: 'hook' },
+  bow: { name: 'Longbow', mult: 1.2, dur: .64, draw: .52, walk: .68, reach: 230, arc: 0, kb: 50, two: 1, ranged: 'arrow', spd: 400, desc: 'Hold for a full draw that goes clean through, let go early for a quick one. The further it flies, the harder it lands.', q: 'volley', r: 'split' },
+  crossbow: { name: 'Crossbow', mult: 2.05, dur: .92, reach: 220, arc: 0, kb: 130, two: 1, ranged: 'bolt', spd: 430, pierce: 1, desc: 'One heavy bolt that goes straight through.', q: 'powder', r: 'repeat' },
+  staff: { name: 'Hexstaff', mult: 1.28, dur: .52, reach: 180, arc: 0, kb: 60, two: 1, ranged: 'orb', spd: 250, splash: 23, desc: 'Bottled weather, cold fire and bad manners.', q: 'nova', r: 'chain' }
 };
 const SPECIALS = {
   whirl: { name: 'Whirl Cut', cd: 5, en: 10, desc: 'Spin and cut everything around you.', ic: ['held', { type: 'sword', m: 'steel' }] },
@@ -76,6 +76,8 @@ TIERS.forEach((t, i) => {
   const hs = ['kettle', 'nasal', 'great', 'plume', 'horned'][i];
   item('helm' + i, { name: t.name + ' ' + ['Kettle Hat', 'Nasal Helm', 'Great Helm', 'Plumed Helm', 'Wyrm Helm'][i], type: 'armor', slot: 'helm', tier: i, def: t.def, lvl: t.lvl, stack: 1, val: Math.round(t.val * .7), ic: ['helm', { type: hs, m: t.m }], look: { helm: hs, helmR: t.m } });
   item('chest' + i, { name: t.name + ' ' + ['Mail', 'Hauberk', 'Plate', 'Plate', 'Warplate'][i], type: 'armor', slot: 'chest', tier: i, def: Math.round(t.def * 1.6), lvl: t.lvl, stack: 1, val: t.val, ic: ['chest', { m: t.m, tab: 'red' }], look: { top: i < 2 ? 'mail' : 'plate', topR: t.m } });
+  /* block: the share of a blow that a raised shield stops */
+  item('shield' + i, { name: ['Copper Buckler', 'Iron Roundshield', 'Steel Heater', 'Moonsilver Kite Shield', 'Wyrmscale Shield'][i], type: 'armor', slot: 'shield', tier: i, def: Math.round(t.def * .5 * 10) / 10, block: .6 + i * .07, lvl: t.lvl, stack: 1, val: Math.round(t.val * .6), ic: ['shield', { m: t.m }], look: { shieldR: t.m }, desc: 'Hold it up to stop a blow. Needs a free hand.' });
   item('boots' + i, { name: t.name + ' Greaves', type: 'armor', slot: 'boots', tier: i, def: Math.round(t.def * .7), lvl: t.lvl, stack: 1, val: Math.round(t.val * .5), ic: ['boots', { m: t.m }], look: { bootR: t.m, legR: i > 1 ? t.m : null } });
 });
 /* One-of-a-kind weapons */
@@ -209,15 +211,14 @@ const RECIPES = [
 const BARS = ['bar_copper', 'bar_iron', 'bar_steel', 'bar_moon', 'bar_ember'], SMITHL = [1, 5, 9, 14, 20];
 TIERS.forEach((t, i) => {
   for (const f of Object.keys(FAM)) { const soft = f === 'bow' || f === 'staff', nd = {}; nd[BARS[i]] = soft ? 2 : 3; if (soft || f === 'crossbow') nd[i > 1 ? 'hardwood' : 'wood'] = i > 1 ? 4 : 12; else nd.wood = 5; if (f === 'staff') nd[['goo', 'silk', 'ecto', 'ecto', 'embers'][i]] = 2; if (i === 4) nd.embers = (nd.embers || 0) + 2; RECIPES.push({ out: f + i, at: 'forge', need: nd, sk: 'smithing', lvl: SMITHL[i] }); }
-  for (const [s, n] of [['helm', 3], ['chest', 5], ['boots', 2]]) { const nd = {}; nd[BARS[i]] = n; nd[i > 2 ? 'pelt' : 'hide'] = 2; RECIPES.push({ out: s + i, at: 'forge', need: nd, sk: 'smithing', lvl: SMITHL[i] }); }
+  for (const [s, n] of [['helm', 3], ['chest', 5], ['boots', 2], ['shield', 3]]) { const nd = {}; nd[BARS[i]] = n; nd[i > 2 ? 'pelt' : 'hide'] = 2; RECIPES.push({ out: s + i, at: 'forge', need: nd, sk: 'smithing', lvl: SMITHL[i] }); }
   if (i > 0 && i < 4) for (const k of ['hoe', 'can', 'hatchet', 'pick', 'rod']) { const nd = {}; nd[k + (i - 1)] = 1; nd[BARS[i]] = 3; RECIPES.push({ out: k + i, at: 'forge', need: nd, sk: 'smithing', lvl: SMITHL[i] }); }
 });
 
+/* trades: learned by doing, and no business of your class */
 const SKILLS = {
-  melee: { name: 'Melee', ic: ['held', { type: 'sword', m: 'steel' }], d: '+3% melee damage a level' }, archery: { name: 'Archery', ic: ['held', { type: 'bow', m: 'wood' }], d: '+3% bow damage a level' }, sorcery: { name: 'Sorcery', ic: ['held', { type: 'staff', m: 'steel', gem: 'ice' }], d: '+3% staff damage a level' }, vitality: { name: 'Vitality', ic: ['heart'], d: '+7 health a level' },
   farming: { name: 'Farming', ic: ['crop', 'turnip'], d: 'Better crops, less effort' }, woodcutting: { name: 'Woodcutting', ic: ['held', { type: 'hatchet', m: 'steel' }], d: 'Chop faster, more wood' }, mining: { name: 'Mining', ic: ['held', { type: 'pick', m: 'steel' }], d: 'Dig faster, more ore' }, fishing: { name: 'Fishing', ic: ['fish', 'blue'], d: 'Bigger fish, wider catch bar' }, cooking: { name: 'Cooking', ic: ['stew', 'orange'], d: 'Unlocks meals' }, smithing: { name: 'Smithing', ic: ['bar', 'iron'], d: 'Unlocks gear' }
 };
-const xpFor = l => Math.floor(30 * Math.pow(l, 1.75));
 
 /* People of Hearthmoor. x,y in tiles */
 const NPCS = {
