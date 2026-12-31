@@ -179,9 +179,9 @@ function skyTick(dt) {
 }
 /* drawn after the dark has been laid over everything, because that is the whole idea of a firework */
 function skyDraw(g, X, Y) {
-  const vain = Sky.sp.length || Sky.up.length; Sky.dim = clamp((Sky.dim || 0) + (vain && isDark() ? .03 : -.012), 0, 1); if (Sky.dim > 0) { g.globalAlpha = Sky.dim * .42; g.fillStyle = '#0c0826'; g.fillRect(0, 0, View.vw, View.vh); g.globalAlpha = 1; }
+  const vain = Sky.sp.length || Sky.up.length; Sky.dim = clamp((Sky.dim || 0) + (vain && isDark() ? .03 : -.012), 0, 1); if (Sky.dim > 0) { g.globalAlpha = Sky.dim * .28; g.fillStyle = '#0c0826'; g.fillRect(0, 0, View.vw, View.vh); g.globalAlpha = 1; }
   for (const r of Sky.up) { const x = Math.round(r.x - X), y = Math.round(r.y - Y - r.z); g.fillStyle = '#fff6b0'; g.fillRect(x - 1, y - 1, 2, 3); for (let i = 1; i < 9; i++) { g.globalAlpha = 1 - i / 9; g.fillStyle = i < 3 ? '#ffd23c' : '#ff9a3c'; g.fillRect(x + Math.round(Math.sin(r.t * 40 + i)), y + i * 3, 1, 2); } g.globalAlpha = 1; }
-  if (Sky.glow) { const q = Sky.glow, l = lightSprite(96, 'white'); g.globalCompositeOperation = 'lighter'; if (!reduceMotion) { g.globalAlpha = Math.max(0, q.t - .2) * .24; g.fillStyle = q.c; g.fillRect(0, 0, View.vw, View.vh); } g.globalAlpha = Math.min(.6, q.t * .8); g.drawImage(l, Math.round(q.x - X - l.width / 2), Math.round(q.y - Y - l.height / 2)); g.globalCompositeOperation = 'source-over'; }
+  if (Sky.glow) { const q = Sky.glow, l = lightSprite(96, 'white'); g.globalCompositeOperation = 'lighter'; if (!reduceMotion) { g.globalAlpha = Math.max(0, q.t - .2) * .32; g.fillStyle = q.c; g.fillRect(0, 0, View.vw, View.vh); } g.globalAlpha = Math.min(.6, q.t * .8); g.drawImage(l, Math.round(q.x - X - l.width / 2), Math.round(q.y - Y - l.height / 2)); g.globalCompositeOperation = 'source-over'; }
   for (const s of Sky.sp) { const u = s.t / s.life; if (u > .72 && Math.floor(s.t * 24) & 1) continue; const w = u < .45 ? s.w : u < .8 ? Math.max(1, s.w - 1) : 1, o = w >> 1; for (let k = 3; k >= 0; k--) { g.globalAlpha = (1 - u * u) * (k ? .5 / k : 1); g.fillStyle = !k && u < .14 ? '#ffffff' : s.c; const d = k * .045, z = k ? Math.max(1, w - 1) : w; g.fillRect(Math.round(s.x - s.vx * d - X) - o, Math.round(s.y - Y - s.z + s.vz * d) - o, z, z); } } g.globalAlpha = 1;
 }
 
