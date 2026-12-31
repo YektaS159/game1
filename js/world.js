@@ -156,9 +156,10 @@ function decorate(map, g, cx, cy) {
     const t = map.tile(tx, ty), h = hash2(tx, ty, 21), h2 = hash2(tx, ty, 22), v = Math.floor(h2 * 9); let k = null;
     if (t === T.GRASS) k = h < .3 ? 'tuft' : h > .94 ? 'flower' : null; else if (t === T.FOREST) k = h < .24 ? 'ftuft' : h < .34 ? 'fern' : h > .9 ? 'leaf' : null; else if (t === T.DGRASS) k = h < .25 ? 'dtuft' : h > .97 ? 'bone' : null;
     else if (t === T.DIRT) k = h < .07 ? 'pebble' : null; else if (t === T.MUD) k = h < .12 ? 'puddle' : h < .2 ? 'dtuft' : null; else if (t === T.SNOW) k = h < .1 ? 'drift' : h < .14 ? 'pebble' : null; else if (t === T.CAVE) k = h < .1 ? 'pebble' : h < .16 ? 'crack' : h > .985 ? 'bone' : null; else if (t === T.SAND) k = h < .05 ? 'shell' : h < .1 ? 'pebble' : null; else if (t === T.WATER && map.region(tx * 16, ty * 16) === 'swamp') k = h < .22 ? 'lily' : null; else if (t === T.ASH) k = h < .08 ? 'pebble' : h > .98 ? 'bone' : null; else if (t === T.SLAB) k = h < .05 ? 'pebble' : h > .98 ? 'bone' : null;
-    if (map.soil.has(ty * map.w + tx)) k = null;
+    if (map.soil.has(ty * map.w + tx) || map.id === 'world' && t === T.SAND && tx >= RING.x0 && tx < RING.x1 && ty >= RING.y0 && ty < RING.y1) k = null;
     if (k) g.drawImage(stamp(k, v, sea), (tx - cx * CH) * 16 + Math.floor(h2 * 10) - 4, (ty - cy * CH) * 16 + Math.floor(hash2(tx, ty, 23) * 8) - 2);
   }
+  if (map.id === 'world') listsGround(g, cx, cy);
 }
 /* animated liquid tiles */
 const liquid = { water: [], lava: [], swamp: [] };
@@ -296,9 +297,10 @@ function genWorld() {
     else if (q < tr + .062 && (k === 'forest' || k === 'swamp')) m.add({ id: propId++, k: 'mush', x, y, spr: () => mushroom(v % 3, v % 2 ? 'red' : 'purple'), r: 0, solid: 0 });
     else if (q < tr + .06 && k === 'frost') deco(m, 'crystal', x / 16, y / 16, { r: 6, light: [0, -12, 30, 'ice'] });
   }
+  buildLists(m);
   /* mobs */
   const sp = (t, x, y, rad, n, o) => m.spawns.push(Object.assign({ t, x: x * 16, y: y * 16, rad: rad * 16, n, live: [], timer: 0, resp: 26 }, o));
-  sp('rat', 92, 142, 8, 6); sp('rat', 118, 142, 7, 5); sp('rat', 78, 96, 6, 4); sp('slime', 110, 156, 8, 5); sp('slime', 78, 156, 8, 5); sp('slime', 120, 80, 6, 4); sp('boar', 86, 154, 8, 3); sp('boar', 146, 92, 6, 3); sp('boar', 62, 134, 6, 2);
+  sp('rat', 92, 142, 8, 6); sp('rat', 90, 163, 6, 5); sp('rat', 78, 96, 6, 4); sp('slime', 111, 163, 6, 5); sp('slime', 78, 156, 8, 5); sp('slime', 120, 80, 6, 4); sp('boar', 86, 154, 8, 3); sp('boar', 146, 92, 6, 3); sp('boar', 62, 134, 6, 2);
   sp('goblin', 143, 79, 5, 5); sp('gobarch', 143, 76, 6, 3); sp('goblin', 150, 68, 5, 3); sp('bat', 104, 72, 6, 4); sp('bat', 118, 68, 6, 3); sp('wolf', 26, 96, 8, 4); sp('wolf', 18, 112, 8, 4); sp('wolf', 30, 120, 7, 3); sp('spider', 24, 78, 7, 5); sp('spider', 32, 62, 7, 4); sp('bear', 12, 104, 6, 2); sp('bear', 26, 146, 7, 2);
   sp('bandit', 150, 122, 5, 4); sp('cutthroat', 152, 118, 5, 2); sp('bandit', 144, 134, 5, 3); sp('crab', 84, 176, 7, 5); sp('crab', 116, 176, 6, 4); sp('corsair', 56, 172, 6, 5); sp('corsair', 46, 176, 5, 3);
   sp('skeleton', 166, 108, 7, 5); sp('skeleton', 186, 112, 7, 5); sp('skelarch', 176, 116, 7, 3); sp('ghost', 190, 96, 7, 4); sp('ghost', 166, 90, 7, 3); sp('hollow', 178, 100, 6, 3); sp('ooze', 164, 154, 8, 5); sp('ooze', 182, 164, 8, 4); sp('witch', 176, 150, 7, 3); sp('witch', 170, 172, 6, 2); sp('ogre', 188, 150, 7, 2); sp('ogre', 160, 168, 6, 2);

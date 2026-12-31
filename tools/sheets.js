@@ -65,3 +65,13 @@ SHEETS.straw = function (cv, s) {
   for (const i of [['sheaf'], ['strawcrown'], ['crow'], ['held', { type: 'scythe', m: 'steel' }], ['held', { type: 'scythe', m: 'gold', g: 'red' }]]) it.push(iconSprite(i));
   for (const v of [0, 1, 2]) it.push(body({ skinR: R.skinA, hair: 'short', hairR: R.brown, top: 'tunic', topR: R.green, legR: R.brown, helm: 'strawcrown' }, v, 0, 2)); this.grid(cv, s, it, 760, 3);
 };
+SHEETS.lists = function (cv, s) {
+  const it = [], G = (a, f) => beast('goose', { key: 'b', boss: 1 }, a, f); it.push(G('i', 0), G('i', 1), G('w', 1), G('w', 3), G('a', 0), G('a', 1), '\n');
+  for (const k of ['gosling', 'petgoose', 'dummy']) for (const [a, f] of [['i', 0], ['w', 1], ['w', 3], ['a', 0], ['a', 1]]) it.push(beast(k, null, a, f)); it.push(beast('powder', null, 'i', 0), beast('powder', { key: 'l', lit: 1 }, 'i', 1), '\n');
+  const D = { key: 'dr', drape: [R.red, R.gold] }, O = { key: 'os', k: 1.2, boss: 1, drape: [R.blue, R.yellow], barded: 1, R: R.white, mane: R.grey }; for (const [a, f] of [['i', 0], ['w', 1], ['w', 2]]) it.push(beast('horse', D, a, f), beast('horse', O, a, f)); it.push('\n');
+  const nan = { skinR: R.skinD, hair: 'bun', hairR: R.orange, top: 'dress', topR: R.teal, apron: 1, helm: 'cook', k: 1.55 }, osb = { skinR: R.skinA, top: 'plate', topR: R.steel, legR: R.steel, bootR: R.steel, helm: 'joust', tabR: R.blue, tab2R: R.yellow, capeR: R.blue, k: 1.25 }, osb2 = Object.assign({}, osb, { helm: 'none', hair: 'bald', beard: 'big', beardR: R.white, id: 0 }), vic = { skinR: R.skinC, hair: 'short', hairR: R.brown, top: 'tunic', topR: R.green, legR: R.brown, helm: 'laurel', capeR: R.red };
+  for (const l of [nan, osb, osb2, vic]) for (const v of [0, 1, 2]) it.push(body(l, v, 0, 2)); for (const m of ['steel', 'moon']) for (const a of [0, -.78, 2.4]) it.push(heldSprite({ type: 'cleaver', m, g: 'red', k: 1.5 }, a)); it.push('\n', lanceSpr(0), lanceSpr(-.6));
+  for (const k of ['ham', 'loaf', 'cabbage', 'rose', 'links']) for (const a of [0, .8]) it.push(projSprite(k, a)); for (const k of ['laurel', 'caparison', 'gooseegg', 'rose', 'ham', 'links', 'ticket', 'petgoose']) it.push(iconSprite([k])); it.push('\n');
+  it.push(PAVS.prize(), PAVS.leech(), propSprite('listsign'), propSprite('goldgoose'), propSprite('champflag'), gatePost('red'), gatePost('blue')); for (let i = 0; i < 4; i++) it.push(pennant(i, 'blue')); it.push(brazierSpr(0), brazierSpr(1), '\n'); for (let i = 0; i < 5; i++) it.push(railH(i)); for (let i = 0; i < 5; i++) it.push(railV(i)); for (let i = 0; i < 3; i++) it.push(gateV(i)); this.grid(cv, s, it, 860, 3);
+};
+SHEETS.stand = function (cv, s) { this.grid(cv, s, [standBack(), '\n', standFront(), '\n', standRoof(), '\n', standRise(), portcullis()], 400, 3); };
