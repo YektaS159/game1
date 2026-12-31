@@ -1,0 +1,6 @@
+/* node /tmp/art/view.js out.png zoom "expression that gives a list of canvases" [bg] [files…] */
+const { chromium } = require('playwright'), fs = require('fs'); const [,, out, zoom = '8', expr, bg = '#77bf4e', ...files] = process.argv;
+(async () => { const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: 1400, height: 900 } }); pg.on('pageerror', e => console.log('ERR', e.message)); pg.on('console', m => console.log(m.text()));
+  await pg.setContent(`<body style="margin:0;background:${bg}"><script>${['/home/user/game1/js/core.js', '/home/user/game1/js/pix.js', ...files].map(f => fs.readFileSync(f, 'utf8').replace(/^'use strict';/, '')).join('\n')}</script></body>`);
+  const box = await pg.evaluate(([expr, z]) => { const L = eval(expr).flat(9); document.body.style.cssText += ';display:flex;flex-wrap:wrap;gap:' + z * 3 + 'px;padding:' + z * 2 + 'px;align-items:flex-end;width:max-content;max-width:1360px'; for (const c of L) { c.style.cssText = `width:${c.width * z}px;height:${c.height * z}px;image-rendering:pixelated`; document.body.append(c); } const r = document.body.getBoundingClientRect(); return [r.width, r.height]; }, [expr, +zoom]);
+  await pg.setViewportSize({ width: Math.ceil(Math.min(1400, box[0])), height: Math.ceil(Math.min(2000, box[1])) }); await pg.screenshot({ path: out }); await b.close(); })();

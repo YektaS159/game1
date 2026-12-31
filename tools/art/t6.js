@@ -1,0 +1,1 @@
+function shots() { const a = home2(), b = gate2(); hudS(a.getContext('2d'), a.width, a.height, { face: pix(MAGE, K), wep: STAFF, off: null, mana: 1 }); hudS(b.getContext('2d'), b.width, b.height, { face: pix(KNIGHT, K), wep: SWORD, off: SHIELD }); return [a, b, lineup()]; }
