@@ -24,9 +24,9 @@ function affSum(k) { let v = 0; for (const s of [held(), ...WORN.map(w => P.eq[w
 function buffSum(k) { let v = 0; for (const b of P.buffs) if (b.d[k]) v += b.d[k]; return v; }
 function recalc() {
   let hp = 53 + P.sk.vitality.l * 7 + (G.builds.house2 ? 40 : 0), en = 96 + P.sk.farming.l * 2 + P.sk.mining.l + P.sk.woodcutting.l + (G.builds.house2 ? 40 : 0), def = 0;
-  const wn = {}; for (const k of WORN) { const i = IT(P.eq[k]); if (k !== 'ring') def += gearDef(P.eq[k]); if (i) for (const q of ['hp', 'spd', 'crit', 'thrift']) if (i[q]) wn[q] = (wn[q] || 0) + i[q]; } hp += (wn.hp || 0) + affSum('hp') + buffSum('hp'); def += buffSum('def');
+  const wn = {}; for (const k of WORN) { const i = IT(P.eq[k]); if (k !== 'ring') def += gearDef(P.eq[k]); if (i) for (const q of ['hp', 'spd', 'crit', 'thrift', 'gather']) if (i[q]) wn[q] = (wn[q] || 0) + i[q]; } hp += (wn.hp || 0) + affSum('hp') + buffSum('hp'); def += buffSum('def');
   P.maxHp = Math.round(hp); P.maxEn = Math.round(en); P.def = Math.max(0, def); P.hp = Math.min(P.hp, P.maxHp); P.en = Math.min(P.en, P.maxEn);
-  P.spd = 94 * (1 + (wn.spd || 0) + buffSum('spd') + affSum('spd')); P.crit = .05 + (wn.crit || 0) + affSum('crit') + buffSum('crit'); P.thrift = wn.thrift || 0;
+  P.spd = 94 * (1 + (wn.spd || 0) + buffSum('spd') + affSum('spd')); P.crit = .05 + (wn.crit || 0) + affSum('crit') + buffSum('crit'); P.thrift = wn.thrift || 0; P.gather = wn.gather || 0;
   const b = Math.max(P.sk.melee.l, P.sk.archery.l, P.sk.sorcery.l); P.lvl = Math.max(1, Math.round(b * .6 + P.sk.vitality.l * .4));
   const h = held(), hi = IT(h); P.wep = hi && hi.type === 'weapon' ? h : null;
   const L = Object.assign({}, P.base); for (const k of ['chest', 'boots', 'cape', 'helm']) { const i = IT(P.eq[k]); if (i && i.look) for (const q of Object.keys(i.look)) if (i.look[q]) L[q] = /R$/.test(q) ? (METAL[i.look[q]] || R[i.look[q]]) : i.look[q]; } if (P.eq.chest) { L.tabR = P.base.topR; L.apron = 0; }
@@ -46,7 +46,7 @@ function giveItem(id, n = 1, o = {}) {
   for (let i = 0; i < P.inv.length && left > 0; i++) if (!P.inv[i]) { const k = Math.min(left, I.stack); P.inv[i] = Object.assign({ id, n: k }, o.q ? { q: o.q } : 0, o.aff ? { aff: o.aff } : 0, o.up ? { up: o.up } : 0); left -= k; if (I.type === 'weapon' || I.type === 'armor') UI.offer(P.inv[i]); }
   if (left < n && !o.quiet) { toast((n - left > 1 ? (n - left) + ' ' : '') + itemName({ id, q: o.q }), I, null, o.q && I.type !== 'crop' ? RAR[o.q] : I.uniq ? RAR[4] : null); } Bus.emit('inv'); return left;
 }
-const ANYOF = { any_fish: { name: 'Any fish', ic: ['fish', 'blue'], is: i => i.type === 'fish' }, any_drink: { name: 'Any bottle', ic: ['bottle', 'crimson'], is: i => i.id.startsWith('wine_') }, any_jar: { name: 'Any jar', ic: ['jar', 'red'], is: i => i.id.startsWith('jar_') }, any_smoked: { name: 'Any smoked fish', ic: ['smoked', 'orange'], is: i => i.id.startsWith('smoked_') } };
+const ANYOF = { any_fish: { name: 'Any fish', ic: ['fish', 'blue'], is: i => i.type === 'fish' }, any_drink: { name: 'Any bottle', ic: ['bottle', 'crimson'], is: i => i.id.startsWith('wine_') }, any_jar: { name: 'Any jar', ic: ['jar', 'red'], is: i => i.id.startsWith('jar_') }, any_crop: { name: 'Any crop', ic: ['crop', 'carrot'], is: i => !!CROPS[i.id] }, any_smoked: { name: 'Any smoked fish', ic: ['smoked', 'orange'], is: i => i.id.startsWith('smoked_') } };
 const matches = (s, id) => s && (ANYOF[id] ? ANYOF[id].is(ITEMS[s.id]) : s.id === id);
 const countItem = id => P.inv.reduce((a, s) => a + (matches(s, id) ? s.n : 0), 0);
 function takeItem(id, n = 1) { for (let i = P.inv.length - 1; i >= 0 && n > 0; i--) if (matches(P.inv[i], id)) { const k = Math.min(n, P.inv[i].n); P.inv[i].n -= k; n -= k; if (P.inv[i].n <= 0) P.inv[i] = null; } recalc(); Bus.emit('inv'); return n <= 0; }
@@ -55,7 +55,8 @@ const itemName = s => { const I = ITEMS[s.id]; return (I.type === 'crop' ? QCROP
 const itemVal = s => { const I = ITEMS[s.id]; return Math.max(1, Math.round(I.val * (I.type === 'crop' ? 1 + (s.q || 0) * .3 : 1 + QM[s.q || 0] * 2 + (s.up || 0) * .15))); };
 function gold(n, x, y) { P.gold += n; if (n > 0) G.stats.earned += n; if (x != null) floatText(x, y - 20, '+' + n, '#ffe27a', 1); Bus.emit('gold'); }
 const AFFIX = [['crit', .04, '+4% critical'], ['leech', 1, 'heals 1 on hit'], ['hp', 14, '+14 health'], ['spd', .05, '+5% move speed'], ['haste', .08, '+8% attack speed'], ['burn', 1, 'sets foes alight'], ['chill', 1, 'chills foes'], ['poison', 1, 'poisons foes']];
-function rollGear(tier, luck = 0) { const kinds = [...Object.keys(FAM), 'helm', 'chest', 'boots', 'helm', 'chest', 'boots'], k = rnd.pick(kinds), q = rnd() < .04 + luck * .06 ? 3 : rnd() < .16 + luck * .15 ? 2 : rnd() < .5 ? 1 : 0; return gearSlot(k + tier, q); }
+const knows = k => !!G.stats.bosses[k];
+function rollGear(tier, luck = 0) { const kinds = [...ARMS, ...(knows('strawking') ? ['scythe'] : []), 'helm', 'chest', 'boots', 'helm', 'chest', 'boots'], k = rnd.pick(kinds), q = rnd() < .04 + luck * .06 ? 3 : rnd() < .16 + luck * .15 ? 2 : rnd() < .5 ? 1 : 0; return gearSlot(k + tier, q); }
 function gearSlot(id, q) { const o = { id, n: 1 }; if (q) o.q = q; const w = ITEMS[id].type === 'weapon'; if (q >= 2) { o.aff = []; const pool = AFFIX.filter(a => w || !['leech', 'burn', 'chill', 'poison', 'haste'].includes(a[0])); for (let i = 0; i < q - 1; i++) { const a = rnd.pick(pool); if (!o.aff.some(z => z[0] === a[0])) o.aff.push([a[0], a[1]]); } } return o; }
 function dropItem(x, y, s, o = {}) { const a = rnd() * TAU; G.map.drops.push(Object.assign({ x, y, z: 6, vx: Math.cos(a) * 46, vy: Math.sin(a) * 34, vz: 110, s, t: 0 }, o)); }
 function eat(i) {
@@ -143,7 +144,7 @@ const cropReady = c => c.a >= CROPS[c.id].days;
 const cropStage = c => cropReady(c) ? 4 : Math.min(3, Math.floor(c.a / CROPS[c.id].days * 4));
 function harvestAt(x, y) {
   const s = G.map === G.world && G.map.soil.get(tIdx(x, y)); if (!s || !s.c || !cropReady(s.c)) return false; const id = s.c.id, C = CROPS[id], l = P.sk.farming.l, q = rnd() < .02 + l * .008 + (s.f === 'fert' ? .16 : 0) ? 2 : rnd() < .06 + l * .014 + (s.f === 'fert' ? .3 : 0) ? 1 : 0;
-  const n = id === 'barley' || id === 'pea' ? rnd.int(1, 3) : 1 + (rnd() < .08 ? 1 : 0); if (giveItem(id, n, { q }) >= n) { hint('Your bag is full.'); return true; }
+  const n = id === 'barley' || id === 'pea' ? rnd.int(1, 3) : 1 + (rnd() < .08 + (P.gather || 0) ? 1 : 0); if (giveItem(id, n, { q }) >= n) { hint('Your bag is full.'); return true; }
   if (C.re) s.c.a = C.days - C.re; else { s.c = null; s.f = null; } sfx('harvest'); burst(x * 16 + 8, y * 16 + 10, 6, 'leaf', 9, 60); if (q) burst(x * 16 + 8, y * 16 + 6, 10, q > 1 ? 'gold' : 'ice', 10, 50); P.bob = .25; addXP('farming', 6 + C.val * .1); G.stats.harvest += n; bump('harvest', n); if (C.magic || C.val > 100) { G.today.crop = id; } return true;
 }
 const seasonSeeds = () => Object.keys(CROPS).filter(k => !CROPS[k].magic && CROPS[k].s.includes(SEASONS[G.season]));
@@ -158,7 +159,7 @@ function placeItem(s) {
 function addPlaced(k, x, y, o = {}) {
   const W = G.world; if (k === 'sapling') { const p = W.add({ id: propId++, k: 'sapling', x, y, age: o.age || 0, spr: () => iconSprite(['sapling']), r: 3, solid: 0, placed: 'sapling', pk: k }); return p; }
   if (MACH[k]) { const M = MACH[k], p = { id: propId++, k: 'placed', pk: k, x, y, solid: 1, placed: k, act: 'work', r: M.r, tall: M.box ? 1 : 0, store: o.store || (M.days ? { d: 0 } : null), over: machOver }; if (M.box) p.box = M.box; p.spr = () => { const st = machState(p); return machSprite(k, st, st === 1 && k !== 'hive' && k !== 'press' ? Math.floor(G.clock * 4 + x) % 4 : 0); }; return W.add(p); }
-  const D = { sprinkler: { spr: () => iconSprite(['sprinkler']), r: 4 }, sprinkler2: { spr: () => propSprite('sprinkler2'), r: 7 }, goldturnip: { spr: () => propSprite('goldturnip'), r: 7, light: [0, -20, 34, 'warm'] }, scarecrow: { spr: () => beast('scarecrow', null, 'i', Math.floor(G.clock * 1.4) % 2), r: 5 }, chest: { spr: () => propSprite('chest'), r: 7, act: 'store', store: o.store || new Array(24).fill(null) }, torch: { anim: torchSpr, r: 3, light: [0, -20, 66, 'fire'] }, fence: { spr: () => fence('h'), r: 6 } }[k];
+  const D = { sprinkler: { spr: () => iconSprite(['sprinkler']), r: 4 }, sprinkler2: { spr: () => propSprite('sprinkler2'), r: 7 }, goldturnip: { spr: () => propSprite('goldturnip'), r: 7, light: [0, -20, 34, 'warm'] }, scarecrow: { spr: () => beast('scarecrow', null, 'i', Math.floor(G.clock * 1.4) % 2), r: 5, act: 'crow' }, chest: { spr: () => propSprite('chest'), r: 7, act: 'store', store: o.store || new Array(24).fill(null) }, torch: { anim: torchSpr, r: 3, light: [0, -20, 66, 'fire'] }, fence: { spr: () => fence('h'), r: 6 } }[k];
   return W.add(Object.assign({ id: propId++, k: 'placed', pk: k, x, y, solid: 1, placed: k === 'fence' ? 'fencei' : k }, D));
 }
 
@@ -217,7 +218,7 @@ function ripeNear() {
 function interactTarget() {
   const m = G.map, tx = P.x + Math.cos(P.aim) * 12, ty = P.y + Math.sin(P.aim) * 10; let best = null, bd = 1e9; const tryIt = (o, d, k) => { if (d < bd) { bd = d; best = { k, o }; } };
   for (const a of m.actors) { if (a === P || a.dead) continue; if (a.kind === 'npc' || a.kind === 'bot' || a.kind === 'animal' || a.kind === 'peer') { const d = dist(a.x, a.y, P.x, P.y); if (d < 34) tryIt(a, d - (a.kind === 'npc' ? 14 : a.kind === 'animal' ? 4 : 0), a.kind); } }
-  m.near(P.x, P.y, 60, p => { if (!p.act) return; const d = p.box ? Math.hypot(Math.max(p.bb[0] - P.x, 0, P.x - p.bb[2]), Math.max(p.bb[1] - P.y, 0, P.y - p.bb[3])) + 4 : dist(p.x, p.y, P.x, P.y) - p.r; if (d < 22) tryIt(p, d + (p.act === 'pick' ? -10 : 0), 'prop'); });
+  m.near(P.x, P.y, 60, p => { if (!p.act || (ACTS[p.act] && ACTS[p.act].when && !ACTS[p.act].when(p))) return; const d = p.box ? Math.hypot(Math.max(p.bb[0] - P.x, 0, P.x - p.bb[2]), Math.max(p.bb[1] - P.y, 0, P.y - p.bb[3])) + 4 : dist(p.x, p.y, P.x, P.y) - p.r; if (d < 22) tryIt(p, d + (p.act === 'pick' ? -10 : 0), 'prop'); });
   if (m === G.world) { const c = ripeNear(); if (c) tryIt(c, -20, 'crop'); }
   return best;
 }

@@ -20,7 +20,7 @@ UI.machine = p => {
 /* ---- the notice board ---- */
 const FOES = { wolf: 'grey wolves', frostwolf: 'frost wolves', witch: 'bog witches', hollow: 'hollow knights-errant', bandit: 'highwaymen', skeleton: 'restless bones' };
 function bounties() {
-  const d = absDay(), r = RNG(G.seed + d * 97), out = [], K = Object.keys(MOBS).filter(k => !MOBS[k].boss && MOBS[k].lvl <= P.lvl + 3 && MOBS[k].lvl >= P.lvl - 9 && k !== 'skelguard');
+  const d = absDay(), r = RNG(G.seed + d * 97), out = [], K = Object.keys(MOBS).filter(k => !MOBS[k].boss && !MOBS[k].straw && MOBS[k].lvl <= P.lvl + 3 && MOBS[k].lvl >= P.lvl - 9 && k !== 'skelguard');
   for (let i = 0; i < 3; i++) {
     const id = `b${d}_${i}`, k = r.pick(K.length ? K : ['rat']), n = r.int(5, 10), c = r.pick(seasonSeeds()), m = MOBS[k]; out.push(id); if (QUESTS[id]) continue; /* a posted job never changes under you */
     if (i < 2) QUESTS[id] = { name: `Bounty: ${m.name}`, by: 'board', goal: [['kill', k, n, `Slay ${n} ${FOES[k] || m.name.toLowerCase() + 's'}`]], text: 'Posted by the Town Watch. Payment on return.', rew: { gold: r5(n * (5 + m.lvl * 3.2) + 15), items: m.lvl > 9 ? [['tonic', 1]] : [], xp: { vitality: n * (3 + m.lvl * 2) } } };

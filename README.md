@@ -9,8 +9,9 @@ Open `index.html` in any modern browser. There is nothing to install and no buil
 - A homestead to farm across four seasons, with animals, buildings, cooking, fishing and foraging.
 - Farm goods: casks, pickling crocks, hives, smokehouses, looms and cheese presses turn what you grow into drinks, jars, honey, smoked fish, cloth and cheese. Each one is worth more and gives its own fighting bonus.
 - Real-time fighting with nine weapon families: sword, battleaxe, halberd, warhammer, twin daggers, flail, bow, crossbow and staff. Each has two special moves.
-- A walled town, wild regions from level 1 to 32, a thirty-floor mine and nine scripted bosses.
-- Ten skills, 36 quests, daily castle orders and bounties, town raids, and computer-controlled adventurers who can join your party.
+- A walled town, wild regions from level 1 to 32, a thirty-floor mine and ten scripted bosses.
+- The Straw King, who walks your own fields on harvest night (day 7 of each season) or whenever you put a straw crown on a scarecrow after dark. He drops a tenth weapon family, the war scythe, which also harvests.
+- Ten skills, 38 quests, daily castle orders and bounties, town raids, and computer-controlled adventurers who can join your party.
 - Live multiplayer when the game runs as a Claude artifact: friends walk around in the same valley.
 - A guided first morning, and a full soundscape made in code.
 
@@ -44,6 +45,7 @@ Plain scripts in `js/`, loaded in order by `index.html`. They share one scope, s
 | `data`, `tales`, `goods` | Items, monsters, people and shops; quests; farm goods and castle orders |
 | `world`, `game`, `main` | The map, the rules of play, the main loop |
 | `combat`, `ai`, `fx`, `render` | Weapons, monsters and bosses, effects, drawing the frame |
+| `straw` | The Straw King: his art, his fight, his scythe and the nights he walks |
 | `audio`, `ambient` | Music, sound effects, and the living soundscape |
 | `net`, `friends` | Multiplayer, trading and parties |
 | `ui`, `market`, `guide`, `title` | Panels, the boards and stores, tips and arrows, the title screen |
@@ -54,9 +56,9 @@ Saves live in the browser under `hh.save.v1`. New versions must keep reading old
 
 These need Node and Playwright. They drive the real page with time sped up. Run them side by side, because each one opens its own browser.
 
-- `node tools/play.js farm,fight,town,panels,goods 1280 720` saves screenshots to `/tmp`.
-- `node tools/soak.js weapons,bosses,mobs,mine,farm,save,death,raid,fish,roam,bots,goods,quests` simulates every system.
-- `node tools/coop.js meet,walk,look,pack,camps,social,mine,drop,fall,boss,raid` joins several copies of the game on a pretend network.
+- `node tools/play.js farm,fight,town,panels,goods,straw 1280 720` saves screenshots to `/tmp`.
+- `node tools/soak.js weapons,bosses,mobs,mine,farm,save,death,raid,fish,roam,bots,goods,quests,straw` simulates every system.
+- `node tools/coop.js meet,walk,look,pack,camps,social,mine,drop,fall,boss,king,raid` joins several copies of the game on a pretend network.
 - `node tools/firstrun.js` plays the guided first morning from a new game.
 - `node tools/story.js sword 60` plays an hour of story and prints the pacing.
 - `node tools/phone.js 390 844` checks the phone layout.

@@ -22,10 +22,10 @@ function hit(a, b, mult, o = {}) {
   let d = power(a) * mult * (.9 + rnd() * .2), c = false; const F = FAM[famOf(a)]; const cc = a.kind === 'mob' ? 0 : (a.crit || .05) + (F && F.crit || 0) + (o.cc || 0) + (b.st && (b.st.freeze > 0 || b.st.stun > 0) ? .15 : 0);
   if (a === P && b.D && b.D.undead) d *= 1 + buffSum('undead'); if (o.crit || rnd() < cc) { d *= 1.85; c = true; } return hurt(b, d, a, weaponEffects(a, Object.assign({}, o, { crit: c })));
 }
-const bloodOf = b => b === P || b.kind === 'bot' ? 'blood' : ({ slime: 'goo', ooze: 'goo', skeleton: 'bone', skelarch: 'bone', skelguard: 'bone', ghost: 'soul', hollow: 'soul', sirhollow: 'soul', golem: 'stone', icegolem: 'ice', imp: 'fire', cinderking: 'fire', oldroot: 'leaf', silkmother: 'goo', ashwyrm: 'fire' }[b.type] || 'blood');
+const bloodOf = b => b === P || b.kind === 'bot' ? 'blood' : ({ slime: 'goo', ooze: 'goo', skeleton: 'bone', skelarch: 'bone', skelguard: 'bone', ghost: 'soul', hollow: 'soul', sirhollow: 'soul', golem: 'stone', icegolem: 'ice', imp: 'fire', cinderking: 'fire', oldroot: 'leaf', silkmother: 'goo', ashwyrm: 'fire', strawking: 'straw', strawman: 'straw', strawdoll: 'straw' }[b.type] || 'blood');
 function hurt(b, d, a, o = {}) {
   if (b.dead || b.iv > 0 || b.busy || b.team === 2 || b.kind === 'peer' || (b.puppet && (b.kind === 'bot' || (a !== P && !(a && a.party))))) return false; const raw = d; if (b === P && G.fish) G.fish = null;
-  const ar = b === P ? P.def : (b.armor || 0); d *= 30 / (30 + ar * 1.2); if (b === P && G.map.region(P.x, P.y) === 'town') d *= .5; d = Math.max(1, Math.round(d)); b.hp -= d; if (a && a.thief && b === P) b.hp = Math.max(6, b.hp); b.flash = .11; b.barT = 4;
+  const ar = b === P ? P.def : (b.armor || 0); d *= 30 / (30 + ar * 1.2); if (b.D && b.D.straw) { if (o.eff === 'burn' || o.eff2 === 'burn' || (o.dot && b.st.burn > 0)) d *= 1.6; if (b.guise && !o.dot) b.found = 1; if (b.weakT > G.clock) d *= 1.5; } if (b === P && G.map.region(P.x, P.y) === 'town') d *= .5; d = Math.max(1, Math.round(d)); b.hp -= d; if (a && a.thief && b === P) b.hp = Math.max(6, b.hp); b.flash = .11; b.barT = 4;
   const ang = o.ang ?? (a ? Math.atan2(b.y - a.y, b.x - a.x) : 0), kb = (o.kb ?? 90) / (b.mass || 1); if (kb) { b.kx += Math.cos(ang) * kb; b.ky += Math.sin(ang) * kb; } b.sq = .16;
   const mine = a === P || b === P; if (!o.dot) {
     if (dist(b.x, b.y, G.cam.x, G.cam.y) < 330) { spray(b.x, b.y, 9, ang, 1.5, bloodOf(b), mine ? 7 : 4, 110, { up: 90 }); if (mine) part(b.x - Math.cos(ang) * 3, b.y, 11, 0, 0, 0, .09, '#ffffff', 6, 0, { star: 1 }); }
@@ -59,7 +59,7 @@ function die(b, a, ang = 0) {
   if (b === P) return playerDies(a); const m = G.map; const i = m.actors.indexOf(b); if (i >= 0) m.actors.splice(i, 1);
   if (dist(b.x, b.y, G.cam.x, G.cam.y) < 340) { const s = b.sprite; if (s) shatter(s, b.x, b.y - (b.z || 0), b.flip, ang); part(b.x, b.y, 8, 0, 0, 14, .7, '#ffffff', 3, 0, { ghost: 1 }); sfx(b.boss ? 'boom' : 'slam', b.x, b.y, b.boss ? 1 : .3); if (b.kind === 'mob') beastSay(b, 'die'); }
   if (b.kind === 'bot') { chat('kill', `${b.name} was felled by ${a && a.name ? (a.boss ? '' : 'a ') + a.name : 'something'}.`); b.respawn = 14; G.bench.push(b); if (b.party) { hint(`${b.name} is down. They will walk back from the chapel.`); } return; }
-  if (b.kind !== 'mob') return; if (b.thief) thiefDown(b); const s = b.sp; if (s) { const j = s.live.indexOf(b); if (j >= 0) s.live.splice(j, 1); s.back = s.back || []; s.back.push(G.clock + s.resp * (.8 + rnd() * .5)); }
+  if (b.kind !== 'mob') return; if (b.D.fell) b.D.fell(b, a); if (b.D.toy) return; if (b.thief) thiefDown(b); const s = b.sp; if (s) { const j = s.live.indexOf(b); if (j >= 0) s.live.splice(j, 1); s.back = s.back || []; s.back.push(G.clock + s.resp * (.8 + rnd() * .5)); }
   let tot = 0, me = 0; if (b.by) for (const [k, v] of b.by) { tot += v; if (k === P || k.party) me += v; } let share = tot ? me / tot : 0; if (b.puppet) share = Math.min(1, (b.mine || 0) / b.maxHp); if (Net.crowd && !P.dead && dist(P.x, P.y, b.x, b.y) < 280) share = Math.max(share, .4);
   if (share > .1) {
     const F = P.wep && FAM[ITEMS[P.wep.id].fam], xp = b.xp * Math.min(1, share + (Net.crowd ? .45 : .25)), sk = F ? F.skill : 'melee'; addXP(sk, xp); addXP('vitality', xp * .45); G.stats.kills++; onKill(b); P.kills = P.kills || {}; P.kills[b.type] = (P.kills[b.type] || 0) + 1; dropLoot(b); if (b.ev && G.event && !G.event.far) G.event.left--;
@@ -68,7 +68,7 @@ function die(b, a, ang = 0) {
   if (m.floor) { if (m.ladderKills && b.type === m.bossK) { revealLadder(b.x, b.y); const c = deco(m, 'chest', b.x / 16 + 2, b.y / 16, { r: 8, act: 'loot', tier: Math.min(4, Math.floor(m.floor / 7) + 1) }); } else if (!m.ladder && !m.actors.some(z => z.kind === 'mob')) revealLadder(b.x, b.y); }
 }
 function dropLoot(b) {
-  const D = b.D, lv = b.lvl; if (D.gold) { const n = rnd.int(D.gold[0], D.gold[1]); if (n) dropGold(b.x, b.y, n * (1 + (lv - D.lvl) * .06)); }
+  const D = b.D, lv = b.lvl; if (D.spoils) D.spoils(b); if (D.gold) { const n = rnd.int(D.gold[0], D.gold[1]); if (n) dropGold(b.x, b.y, n * (1 + (lv - D.lvl) * .06)); }
   for (const [id, c, lo = 1, hi = lo] of D.drops || []) {
     if (rnd() > c * (b.elite ? 2 : 1)) continue; if (id.endsWith('_any')) { const t = ['copper', 'iron', 'steel', 'moon', 'ember'].indexOf(id.split('_')[0]); dropItem(b.x, b.y, rollGear(Math.max(0, t), b.boss ? .9 : b.elite ? .5 : 0), { shine: 1 }); continue; }
     const I = ITEMS[id]; if (!I) continue; let n = rnd.int(lo, hi); if (I.stack === 1 || n <= 3) for (let i = 0; i < n; i++) dropItem(b.x, b.y, I.type === 'weapon' ? gearSlot(id, rnd.int(1, 3)) : { id, n: 1 }, { shine: I.uniq || I.slot === 'ring' }); else { const k = Math.ceil(n / 4); while (n > 0) { dropItem(b.x, b.y, { id, n: Math.min(k, n) }); n -= k; } }
@@ -111,12 +111,12 @@ function updateProjs(dt) {
   const L = G.map.projs;
   for (let i = L.length - 1; i >= 0; i--) {
     const p = L[i]; p.t += dt; let gone = false;
-    if (p.home) { let T = p.tgt; if (!T || T.dead) T = p.tgt = nearestFoe(p.src.team === p.team ? p.src : p, 150, p.x, p.y); if (T) { const a = angLerp(p.ang, Math.atan2(T.y - p.y, T.x - p.x), Math.min(1, p.home * 2.6 * dt)); p.ang = a; p.vx = Math.cos(a) * p.spd; p.vy = Math.sin(a) * p.spd; } }
+    if (p.peck && p.hits && p.hits.size && (p.peckT = (p.peckT || 0) + dt) > .45) { p.hits.clear(); p.peckT = 0; } if (p.home) { let T = p.tgt; if (!T || T.dead) T = p.tgt = nearestFoe(p.src.team === p.team ? p.src : p, 150, p.x, p.y); if (T) { const a = angLerp(p.ang, Math.atan2(T.y - p.y, T.x - p.x), Math.min(1, p.home * 2.6 * dt)); p.ang = a; p.vx = Math.cos(a) * p.spd; p.vy = Math.sin(a) * p.spd; } }
     if (p.back && p.t > p.life * .5) { const a = Math.atan2(p.src.y - p.y, p.src.x - p.x); p.vx = Math.cos(a) * p.spd * 1.15; p.vy = Math.sin(a) * p.spd * 1.15; if (!p.ret) { p.ret = 1; p.hits = new Set(); } if (dist(p.x, p.y, p.src.x, p.src.y) < 12 || p.src.dead) { L.splice(i, 1); continue; } } if (p.spin) p.ang += p.spin * dt;
     p.x += p.vx * dt; p.y += p.vy * dt; if (p.trail && rnd() < .7) part(p.x, p.y, p.z, rnd.range(-8, 8), rnd.range(-8, 8), 4, .3, rnd.pick(PAL[p.trail]), 1 + (rnd() < .3 ? 1 : 0), 0);
     if (!p.back && p.t >= p.life) gone = true; const tx = p.x >> 4, ty = (p.y + 2) >> 4; if (HIGH[G.map.tile(tx, ty)]) { gone = true; burst(p.x, p.y, p.z, p.trail || 'stone', 4, 40); sfx('step', p.x, p.y, 2); }
     if (!gone && !p.ghost) { const q = G.map.near(p.x, p.y, 10, q => q.solid && (q.box ? p.x > q.bb[0] && p.x < q.bb[2] && p.y > q.bb[1] - 2 && p.y < q.bb[3] : (q.k === 'tree' || q.k === 'rock' && q.size > 1 || q.k === 'column') && Math.hypot(p.x - q.x, p.y - q.y + 2) < q.r)); if (q && q.k !== 'fence' && !p.back) { gone = true; q.shake = .15; burst(p.x, p.y, p.z, q.k === 'tree' ? 'wood' : 'stone', 4, 40); sfx('step', p.x, p.y, 2); } }
-    if (!gone) for (const b of G.map.actors) { if (b.dead || b.team === p.team || b.team > 1 || b.iv > 0) continue; if (Math.hypot(b.x - p.x, (b.y - p.y) / SQ) < p.r + b.r * .9 + 1) { if (p.hits && p.hits.has(b)) continue; if (p.splash) { gone = true; break; } if (p.on && p.src.kind !== 'peer') p.on(b, p); hit(p.src, b, p.mult, { eff: p.eff, stun: p.stun, kb: p.kb, ang: p.back ? undefined : p.ang, crit: p.crit }); if (p.pierce || p.back) { (p.hits = p.hits || new Set()).add(b); if (p.pierce > 0 && --p.pierce <= 0 && !p.back) { gone = true; break; } } else { gone = true; break; } } }
+    if (!gone) for (const b of G.map.actors) { if (b.dead || b.team === p.team || b.team > 1 || b.iv > 0) continue; if (Math.hypot(b.x - p.x, (b.y - p.y) / SQ) < p.r + b.r * .9 + 1) { if (p.hits && p.hits.has(b)) continue; if (p.splash) { gone = true; break; } if (p.on && p.src.kind !== 'peer') p.on(b, p); hit(p.src, b, p.mult, { eff: p.eff, stun: p.stun, kb: p.kb, ang: p.back ? undefined : p.ang, crit: p.crit }); if (p.peck) b.flash = Math.min(b.flash, .035); if (p.pierce || p.back) { (p.hits = p.hits || new Set()).add(b); if (p.pierce > 0 && --p.pierce <= 0 && !p.back) { gone = true; break; } } else { gone = true; break; } } }
     if (gone) { if (p.splash) { blast(p.src, p.x, p.y, p.splash, p.mult, { eff: p.eff, kb: p.kb }); if (p.boom) explode(p.src, p.x, p.y, p.splash, 0); else { ring(p.x, p.y - 8, 3, p.splash, .22, p.trail === 'fire' ? '#fbc13c' : p.trail === 'goo' ? '#a5e86a' : '#b5e6ee', 2); burst(p.x, p.y, p.z, p.trail || 'ice', 12, 80); sfx(p.trail === 'fire' ? 'fire' : 'ice', p.x, p.y, .6); } } if (p.end) p.end(p); L.splice(i, 1); }
   }
 }
@@ -136,10 +136,10 @@ function strike(a) {
   }
   const R0 = F.reach + len, arc = F.arc; if (F.thrust) spearFX(a, ang, R0, colOf(I)); else slash(a, ang, R0 + 4, Math.min(arc, 6.1), k.dir, colOf(I), f === 'dagger' ? .13 : .2); let any = 0;
   eachFoe(a, a.x, a.y, R0, b => { const d = dist(b.x, b.y, a.x, a.y), t = Math.atan2(b.y - a.y, b.x - a.x); if (Math.abs(angDiff(ang, t)) > arc / 2 + Math.atan2(b.r + 3, Math.max(8, d)) && d > b.r + 5) return; if (hit(a, b, 1, { kb: F.kb, ang: angLerp(ang, t, .5), stun: F.stun && rnd() < .6 ? F.stun : 0, stagger: F.two })) any++; });
-  if (a === P) { if (!any) cutPlants(a, ang, R0, arc); if (f === 'hammer') { burst(a.x + Math.cos(ang) * 22, a.y + Math.sin(ang) * 18, 1, 'dust', 8, 60); shake(1.6); } a.kx += Math.cos(ang) * 40; a.ky += Math.sin(ang) * 40; }
+  if (a === P) { if (F.reaps) reapArc(ang, R0, arc); if (!any || F.reaps) cutPlants(a, ang, R0, arc, F.reaps ? 14 : 4); if (f === 'hammer') { burst(a.x + Math.cos(ang) * 22, a.y + Math.sin(ang) * 18, 1, 'dust', 8, 60); shake(1.6); } a.kx += Math.cos(ang) * 40; a.ky += Math.sin(ang) * 40; }
 }
 function spearFX(a, ang, R0, col) { FX.slashes.push({ a, ang, thrust: 1, R: R0, col, t: 0, dur: .14, x: a.x, y: a.y - 9 }); }
-function cutPlants(a, ang, r, arc) { let n = 0; G.map.near(a.x + Math.cos(ang) * r * .5, a.y + Math.sin(ang) * r * .5, r * .7, p => { if (n < 4 && (p.k === 'weed' || p.k === 'crate' || p.k === 'bush') && dist(p.x, p.y, a.x, a.y) < r + 6 && Math.abs(angDiff(ang, Math.atan2(p.y - a.y, p.x - a.x))) < arc / 2 + .3) { n++; chop(p, p.k === 'bush' ? 8 : 20); } }); }
+function cutPlants(a, ang, r, arc, most = 4) { let n = 0; G.map.near(a.x + Math.cos(ang) * r * .5, a.y + Math.sin(ang) * r * .5, r * (most > 4 ? 1.1 : .7), p => { if (n < most && (p.k === 'weed' || p.k === 'crate' || p.k === 'bush') && dist(p.x, p.y, a.x, a.y) < r + 6 && Math.abs(angDiff(ang, Math.atan2(p.y - a.y, p.x - a.x))) < arc / 2 + .3) { n++; chop(p, p.k === 'bush' ? 8 : 20); } }); }
 function updateAttack(a, dt) {
   const k = a.atk; if (!k) return; k.t += dt; if (!k.done && k.t >= k.dur * k.hitU) { k.done = 1; if (k.fn) k.fn(a); else strike(a); } if (k.t >= k.dur) a.atk = null;
 }

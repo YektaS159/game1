@@ -17,8 +17,11 @@ const FAM = {
   flail: { name: 'Flail', skill: 'melee', mult: 1.4, dur: .66, reach: 42, arc: 4.6, kb: 120, two: 0, desc: 'An iron ball on a chain. Swings nearly all the way round.', q: 'storm', r: 'hook' },
   bow: { name: 'Longbow', skill: 'archery', mult: 1.2, dur: .5, reach: 200, arc: 0, kb: 50, two: 1, ranged: 'arrow', spd: 330, desc: 'Draw, loose, reposition. Never fight fair.', q: 'volley', r: 'split' },
   crossbow: { name: 'Crossbow', skill: 'archery', mult: 2.05, dur: .92, reach: 220, arc: 0, kb: 130, two: 1, ranged: 'bolt', spd: 430, pierce: 1, desc: 'One heavy bolt that goes straight through.', q: 'powder', r: 'repeat' },
-  staff: { name: 'Hexstaff', skill: 'sorcery', mult: 1.15, dur: .52, reach: 170, arc: 0, kb: 60, two: 1, ranged: 'orb', spd: 230, splash: 18, desc: 'Bottled weather, cold fire and bad manners.', q: 'nova', r: 'chain' }
+  staff: { name: 'Hexstaff', skill: 'sorcery', mult: 1.15, dur: .52, reach: 170, arc: 0, kb: 60, two: 1, ranged: 'orb', spd: 230, splash: 18, desc: 'Bottled weather, cold fire and bad manners.', q: 'nova', r: 'chain' },
+  scythe: { name: 'War Scythe', skill: 'melee', mult: 1.42, dur: .56, reach: 42, arc: 3.3, kb: 90, two: 1, reaps: 1, secret: 'strawking', desc: 'Wide, patient arcs. Brings in ripe crops and cuts down weeds as it swings.', q: 'reap', r: 'flock' }
 };
+/* the kinds anybody can start with; a secret kind has to be won from the boss it names */
+const ARMS = Object.keys(FAM).filter(f => !FAM[f].secret);
 const SPECIALS = {
   whirl: { name: 'Whirl Cut', cd: 5, en: 10, desc: 'Spin and cut everything around you.', ic: ['held', { type: 'sword', m: 'steel' }] },
   lunge: { name: 'Lunge', cd: 6, en: 10, desc: 'Dash forward, piercing all in your path.', ic: ['held', { type: 'spear', m: 'steel' }] },
@@ -37,7 +40,9 @@ const SPECIALS = {
   powder: { name: 'Powder Bolt', cd: 7, en: 13, desc: 'A bolt with a keg on the end.', ic: ['bomb'] },
   repeat: { name: 'Repeater', cd: 9, en: 14, desc: 'Six quick bolts in a row.', ic: ['held', { type: 'crossbow', m: 'steel' }] },
   nova: { name: 'Frost Nova', cd: 9, en: 15, desc: 'Freeze everything around you.', ic: ['shard', 'ice'] },
-  chain: { name: 'Chain Lightning', cd: 7, en: 14, desc: 'Lightning that leaps between foes.', ic: ['shard', 'yellow'] }
+  chain: { name: 'Chain Lightning', cd: 7, en: 14, desc: 'Lightning that leaps between foes.', ic: ['shard', 'yellow'] },
+  reap: { name: 'Harvest Home', cd: 7, en: 13, desc: 'A full circle. Heals you for each foe it cuts and takes in every ripe crop.', ic: ['sheaf'] },
+  flock: { name: 'Murder of Crows', cd: 9, en: 14, desc: 'Six crows hunt down whatever is nearest.', ic: ['crow'] }
 };
 
 /* days: growth time; re: regrow days; val: sale price; seed: seed price */
@@ -205,7 +210,7 @@ const RECIPES = [
 ];
 const BARS = ['bar_copper', 'bar_iron', 'bar_steel', 'bar_moon', 'bar_ember'], SMITHL = [1, 5, 9, 14, 20];
 TIERS.forEach((t, i) => {
-  for (const f of Object.keys(FAM)) { const soft = f === 'bow' || f === 'staff', nd = {}; nd[BARS[i]] = soft ? 2 : 3; if (soft || f === 'crossbow') nd[i > 1 ? 'hardwood' : 'wood'] = i > 1 ? 4 : 12; else nd.wood = 5; if (f === 'staff') nd[['goo', 'silk', 'ecto', 'ecto', 'embers'][i]] = 2; if (i === 4) nd.embers = (nd.embers || 0) + 2; RECIPES.push({ out: f + i, at: 'forge', need: nd, sk: 'smithing', lvl: SMITHL[i] }); }
+  for (const f of Object.keys(FAM)) { const soft = f === 'bow' || f === 'staff', nd = {}; nd[BARS[i]] = soft ? 2 : 3; if (soft || f === 'crossbow') nd[i > 1 ? 'hardwood' : 'wood'] = i > 1 ? 4 : 12; else nd.wood = 5; if (f === 'staff') nd[['goo', 'silk', 'ecto', 'ecto', 'embers'][i]] = 2; if (i === 4) nd.embers = (nd.embers || 0) + 2; RECIPES.push({ out: f + i, at: 'forge', need: nd, sk: 'smithing', lvl: SMITHL[i], when: FAM[f].secret }); }
   for (const [s, n] of [['helm', 3], ['chest', 5], ['boots', 2]]) { const nd = {}; nd[BARS[i]] = n; nd[i > 2 ? 'pelt' : 'hide'] = 2; RECIPES.push({ out: s + i, at: 'forge', need: nd, sk: 'smithing', lvl: SMITHL[i] }); }
   if (i > 0 && i < 4) for (const k of ['hoe', 'can', 'hatchet', 'pick', 'rod']) { const nd = {}; nd[k + (i - 1)] = 1; nd[BARS[i]] = 3; RECIPES.push({ out: k + i, at: 'forge', need: nd, sk: 'smithing', lvl: SMITHL[i] }); }
 });

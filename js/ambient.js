@@ -128,7 +128,7 @@ const VOX = {
   roar(k, v, f = 82) { const d = k === 'hurt' ? .22 : 1; glide('sawtooth', [[0, f], [d * .35, f * 1.7], [d, f * .6]], .26 * v, 0, null, [27, f * .25], [f * 7, 1]); hiss(d, .14 * v, 'bandpass', 700, 260, .8); }
 };
 const CRY = { rat: ['squeak', 2100], bat: ['squeak', 3300], boar: ['grunt', 118], slime: ['squelch', 330], goblin: ['yelp', 430], gobarch: ['yelp', 500], wolf: ['growl', 100], frostwolf: ['growl', 82], spider: ['hissy'], bear: ['roar', 74], bandit: ['man', 128], cutthroat: ['man', 158], corsair: ['man', 112], raider: ['man', 98], cultist: ['man', 142], crab: ['click'], skeleton: ['rattle', 1500], skelarch: ['rattle', 1750], skelguard: ['rattle', 1150], ghost: ['wail', 480], hollow: ['wail', 330], ooze: ['squelch', 210], witch: ['cackle', 470], ogre: ['grunt', 70], yeti: ['roar', 62], imp: ['cackle', 760], golem: ['grind', 52],
-  mossback: ['grunt', 66], silkmother: ['hissy'], grummok: ['yelp', 210], sirhollow: ['wail', 240], oldroot: ['grind', 44], jarl: ['man', 84], icegolem: ['grind', 40], cinderking: ['roar', 58], ashwyrm: ['roar', 46] };
+  mossback: ['grunt', 66], silkmother: ['hissy'], grummok: ['yelp', 210], sirhollow: ['wail', 240], oldroot: ['grind', 44], jarl: ['man', 84], icegolem: ['grind', 40], cinderking: ['roar', 58], ashwyrm: ['roar', 46], strawking: ['cackle', 205], strawman: ['rattle', 820], strawdoll: ['hissy'] };
 function beastSay(m, k) {
   const c = CRY[m.type]; if (!c || !Snd.ctx || !G.cam) return; const n = Snd.ctx.currentTime; if (k !== 'die' && n < Amb.cryT) return; const d = dist(m.x, m.y, G.cam.x, G.cam.y); let v = clamp(1.2 - d / 280, 0, 1) * (m.boss ? 1.25 : m.elite ? 1.1 : .8); if (v < .05) return; Amb.cryT = n + (k === 'see' ? .3 : .16);
   const f = c[1] ? c[1] * (m.elite ? .84 : 1) * R2(.94, 1.07) : undefined; Snd.out = Snd.pan && Snd.pan[clamp(Math.round((m.x - G.cam.x) / 220 * 2 + 2), 0, 4)]; VOX[c[0]](k, v, f); Snd.out = null;
@@ -146,5 +146,5 @@ function stepOn(tl, v = 1) {
 
 /* which tune fits: danger first, then night and winter, then the place */
 function songFor(reg, boss) {
-  if (boss) return 'boss'; if (G.map.floor) return 'mine'; const base = REG[reg] ? REG[reg].music : 'meadow', open = base === 'farm' || base === 'meadow' || base === 'town' || base === 'coast'; if (open && (G.time > 20.4 * 60 || G.time < 5.2 * 60)) return 'night'; if (G.season === 3 && (base === 'farm' || base === 'meadow')) return 'winter'; if (G.season === 2 && base === 'farm') return 'harvest'; return base;
+  if (boss) return boss.D.song || 'boss'; if (G.map.floor) return 'mine'; const base = REG[reg] ? REG[reg].music : 'meadow', open = base === 'farm' || base === 'meadow' || base === 'town' || base === 'coast'; if (open && (G.time > 20.4 * 60 || G.time < 5.2 * 60)) return 'night'; if (G.season === 3 && (base === 'farm' || base === 'meadow')) return 'winter'; if (G.season === 2 && base === 'farm') return 'harvest'; return base;
 }

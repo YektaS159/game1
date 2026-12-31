@@ -56,3 +56,12 @@ SHEETS.goods = function (cv, s) {
   const it = []; for (const k of Object.keys(MACH_ART)) { for (const [st, f] of [[0, 0], [1, 0], [1, 1], [1, 2], [2, 0]]) it.push(machSprite(k, st, f)); it.push('\n'); } it.push(propSprite('sprinkler2'), propSprite('goldturnip'), clocheSpr(), bubbleSpr(), '\n');
   for (const k of Object.keys(ITEMS)) if (/^(wine_|jar_|smoked_|honey|cape_|silkcloth|cloth|wheel|seal|cloche|sprinkler2|goldturnip|satchel)/.test(k) || MACH[k]) it.push(iconSprite(ITEMS[k].ic)); this.grid(cv, s, it, 300, 4);
 };
+SHEETS.straw = function (cv, s) {
+  const it = [], K = (o, a, f) => beast('strawking', o, a, f), L = { key: 'lit', lit: 1, boss: 1 }, N = { key: 'n', boss: 1 };
+  it.push(K(N, 'i', 0), K(N, 'i', 1), K(N, 'w', 1), K(N, 'w', 2), '\n', K(N, 'a', 0), K(N, 'a', 1), K(L, 'i', 0), K(L, 'a', 1), '\n');
+  for (const [a, f] of [['i', 0], ['i', 1], ['w', 1], ['w', 2], ['a', 0], ['a', 1]]) it.push(beast('strawman', null, a, f)); it.push(beast('scarecrow', null, 'i', 0), beast('scarecrow', { key: 'g', eye: R.fire[3] }, 'i', 1), '\n');
+  for (const k of ['bale', 'crow', 'crow2']) for (const a of [0, .8, 2.4]) it.push(projSprite(k, a));
+  for (const m of ['copper', 'iron', 'steel', 'moon', 'ember', 'gold']) for (const a of [0, -.78]) it.push(heldSprite({ type: 'scythe', m, g: 'gold' }, a)); it.push('\n');
+  for (const i of [['sheaf'], ['strawcrown'], ['crow'], ['held', { type: 'scythe', m: 'steel' }], ['held', { type: 'scythe', m: 'gold', g: 'red' }]]) it.push(iconSprite(i));
+  for (const v of [0, 1, 2]) it.push(body({ skinR: R.skinA, hair: 'short', hairR: R.brown, top: 'tunic', topR: R.green, legR: R.brown, helm: 'strawcrown' }, v, 0, 2)); this.grid(cv, s, it, 760, 3);
+};

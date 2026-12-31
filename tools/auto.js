@@ -1,7 +1,7 @@
 /* A simple autoplayer used by the headless tests: window.S inside the page. */
 const inject = () => {
   window.S = {
-    start(w, lvl, tier, extra) { UI.close(); startGame(null, { name: 'Tester', look: heroLook({ skin: 0, hair: 0, hairc: 0, beard: 0, cloth: 1, top: 0, hat: 0 }), weapon: w }); timers.length = 0; UI.close(); for (const k in P.sk) P.sk[k].l = lvl; P.inv[0] = { id: w + tier, n: 1, q: 1 }; for (const [s, id] of [['helm', 'helm'], ['chest', 'chest'], ['boots', 'boots']]) if (ITEMS[id + tier]) P.eq[s] = { id: id + tier, n: 1, q: 1 }; recalc(); P.hp = P.maxHp; P.en = P.maxEn; Input.k = {}; G.eventT = 9999; },
+    start(w, lvl, tier, extra) { UI.close(); startGame(null, { name: 'Tester', look: heroLook({ skin: 0, hair: 0, hairc: 0, beard: 0, cloth: 1, top: 0, hat: 0 }), weapon: w }); timers.length = 0; UI.close(); for (const k in P.sk) P.sk[k].l = lvl; P.inv[0] = { id: w + tier, n: 1, q: 1 }; for (const [s, id] of [['helm', 'helm'], ['chest', 'chest'], ['boots', 'boots']]) if (ITEMS[id + tier]) P.eq[s] = { id: id + tier, n: 1, q: 1 }; recalc(); P.hp = P.maxHp; P.en = P.maxEn; Input.k = {}; Input.jx = Input.jy = 0; Input.use = false; G.eventT = 9999; },
     move: [0, 0], foe: null, log: { hits: 0, lost: 0, dodge: 0 },
     drive(dt) { if (UI.modal && !P.dead) { UI.modal = null; }
       const m = nearestFoe(P, 420); this.foe = m; Input.use = false; Input.jx = Input.jy = 0; if (P.dead || !m) return; const rng = P.wep && FAM[IT(P.wep).fam].ranged, d = dist(m.x, m.y, P.x, P.y), s = toScreen(m.x, m.y - 6), q = View.dpr; Input.mx = s[0] / q; Input.my = s[1] / q; let a = Math.atan2(m.y - P.y, m.x - P.x), go = 0; const want = rng ? 95 : 18 + m.r;
