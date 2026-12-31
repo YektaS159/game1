@@ -6,7 +6,7 @@ const { spawn } = require('child_process'), fs = require('fs'), os = require('os
 const J = {}, add = (tool, parts) => { for (const p of parts) J[`${tool} ${p}`] = [`${tool}.js`, p]; };
 add('soak', ['save,farm,fish,death,odds', 'weapons,quests', 'mine,bosses', 'mobs', 'goods']);
 add('vault', ['follow,old,twins,lost', 'bad,many,big,tail', 'idler,rate,both']);
-Object.assign(J, { firstrun: ['firstrun.js'], 'phone up': ['phone.js', '390', '844'], 'phone side': ['phone.js', '844', '390'], play: ['play.js', 'panels,town'], story: ['story.js', 'axe', '75'] });
+Object.assign(J, { firstrun: ['firstrun.js'], pages: ['pages.js'], 'phone up': ['phone.js', '390', '844'], 'phone side': ['phone.js', '844', '390'], play: ['play.js', 'panels,town'], story: ['story.js', 'axe', '75'] });
 const ask = process.argv.slice(2), want = Object.keys(J).filter(k => !ask.length || ask.some(a => k.startsWith(a))), todo = [...want]; let failed = 0;
 const one = k => new Promise(done => {
   const t = Date.now(), p = spawn(process.execPath, [path.join(__dirname, J[k][0]), ...J[k].slice(1)], { cwd: path.join(__dirname, '..') }); let o = '', late = 0; const stop = setTimeout(() => { late = 1; p.kill(); }, 280000); p.stdout.on('data', d => o += d); p.stderr.on('data', d => o += d);
