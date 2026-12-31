@@ -95,3 +95,7 @@ SHEETS.abbot = function (cv, s) {
 };
 SHEETS.goblins = function (cv, s) { const it = []; for (const k of ['goblin', 'goblin2', 'goblin3', 'gobarch', 'gobarch2', 'gobchief']) { const l = Object.assign({}, LOOKS[k]); for (const [v, f] of [[0, 0], [0, 3], [1, 0], [1, 3], [1, 5], [2, 0], [2, 3]]) it.push(body(l, v, f, 2)); it.push('\n'); } this.grid(cv, s, it, 330, 3); };
 SHEETS.horse = function (cv, s) { const it = []; for (const o of [null, typeof BARDED !== 'undefined' ? BARDED : null, { key: 'grey', R: R.grey, mane: R.white, cloth: R.blue }, { key: 'bare', bare: 1, R: R.cream, mane: R.thatch }]) { for (const [a, f] of [['i', 0], ['i', 1], ['w', 0], ['w', 1], ['w', 2], ['w', 3]]) it.push(beast('horse', o, a, f)); it.push('\n'); } this.grid(cv, s, it, 510, 3); };
+SHEETS.brutes = function (cv, s) {
+  const it = []; for (const [k, o] of [['treant', { key: 'boss', k: 1.05, boss: 1, eye: R.red[4] }], ['imp', null], ['cinder', { boss: 1 }]]) { for (const [a, f] of [['i', 0], ['i', 1], ['w', 1], ['w', 3], ['a', 0], ['a', 1]]) it.push(beast(k, o, a, f)); it.push('\n'); }
+  for (const g of Object.keys(GULP)) for (const [a, f] of [['i', 0], ['w', 1], ['a', 1]]) it.push(beast('slime', { key: 'g' + g, in: g }, a, f)); it.push('\n'); for (const g of ['bone', 'boot', 'sword']) for (const [a, f] of [['i', 0], ['w', 1], ['a', 1]]) it.push(beast('slime', { key: 'b' + g, in: g, R: R.bog, k: 1.25 }, a, f)); this.grid(cv, s, it, 960, 2);
+};
