@@ -42,8 +42,8 @@ const OFFDAY = ['I am not here.', 'You may ask the sea. It is over there. It is 
 /* what they used to say, and could not say now with a straight face */
 const STALE = /^(I sleep in the armour|This one's called Thunder|If I did not call it in|My father was tide-reeve|It is never late|Do you sleep well)/;
 /* nobody says a thing twice until they have said everything. News first */
-const SAID = {};
+const SPOKEN = {};
 function everyday(k) {
-  const own = sawScene(k), off = k === 'perran' && reeveOff(), old = off ? OFFDAY : NPCS[k].talk.filter(t => !own || !STALE.test(t)), news = off ? [] : [...(own && AFTER[k] || []), ...HEARSAY.filter(q => q[1] === k && sawScene(q[0])).map(q => q[2])], was = SAID[k] || (SAID[k] = []), left = L => L.filter(t => !was.includes(t)); let A = left(news), B = left(old);
+  const own = sawScene(k), off = k === 'perran' && reeveOff(), old = off ? OFFDAY : NPCS[k].talk.filter(t => !own || !STALE.test(t)), news = off ? [] : [...(own && AFTER[k] || []), ...HEARSAY.filter(q => q[1] === k && sawScene(q[0])).map(q => q[2])], was = SPOKEN[k] || (SPOKEN[k] = []), left = L => L.filter(t => !was.includes(t)); let A = left(news), B = left(old);
   if (!A.length && !B.length) { was.splice(0, was.length - 1); A = left(news); B = left(old); } const L = A.length && (!B.length || rnd() < .65) ? A : B, t = L.length ? rnd.pick(L) : rnd.pick(NPCS[k].talk); was.push(t); return t;
 }

@@ -6,7 +6,7 @@ const { spawn } = require('child_process'), fs = require('fs'), os = require('os
 const J = {}, add = (tool, parts) => { for (const p of parts) J[`${tool} ${p}`] = [`${tool}.js`, p]; };
 add('soak', ['save,farm,fish,death,odds', 'weapons,quests', 'mine,bosses', 'mobs', 'straw,goods', 'bots,raid,roam', 'tourney', 'isle', 'lord,mass']);
 add('coop', ['meet,walk,pack,pals', 'camps,social,mine,drop', 'fall,king,raid', 'boss', 'crowd,look', 'ring', 'isle', 'lords']);
-add('vault', ['follow,old,twins,lost', 'bad,many,big,tail', 'idler,rate,both']); add('post', ['roll,perks,letters,nights', 'old,fame,parcel,rude']); add('pets', ['arrive,work,quiet,along,keep,pages']); add('fair', ['cheese,pole,siege,snow', 'idle,square', 'stall,pages']); add('moments', ['play/2.0,skip/2.0,stays', 'play/2.1,skip/2.1,book', 'phone,again']);
+add('vault', ['follow,old,twins,lost', 'bad,many,big,tail', 'idler,rate,both']); add('post', ['roll,perks,letters,nights', 'old,fame,parcel,rude']); add('pets', ['arrive,work,quiet,along,keep,pages']); add('fair', ['cheese,pole,siege,snow', 'idle,square', 'stall,pages']); add('moments', ['play/2.0,skip/2.0,stays', 'play/2.1,skip/2.1,book,words,hat', 'phone,again']);
 Object.assign(J, { firstrun: ['firstrun.js'], 'phone up': ['phone.js', '390', '844'], 'phone side': ['phone.js', '844', '390'], play: ['play.js', 'panels,town'], story: ['story.js', 'axe', '75'] });
 const ask = process.argv.slice(2), want = Object.keys(J).filter(k => !ask.length || ask.some(a => k.startsWith(a))), todo = [...want]; let failed = 0;
 const one = k => new Promise(done => {
