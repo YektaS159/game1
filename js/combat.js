@@ -29,7 +29,7 @@ function hurt(b, d, a, o = {}) {
   const ang = o.ang ?? (a ? Math.atan2(b.y - a.y, b.x - a.x) : 0), kb = (o.kb ?? 90) / (b.mass || 1); if (kb) { b.kx += Math.cos(ang) * kb; b.ky += Math.sin(ang) * kb; } b.sq = .16;
   const mine = a === P || b === P; if (!o.dot) {
     if (dist(b.x, b.y, G.cam.x, G.cam.y) < 330) { spray(b.x, b.y, 9, ang, 1.5, bloodOf(b), mine ? 7 : 4, 110, { up: 90 }); if (mine) part(b.x - Math.cos(ang) * 3, b.y, 11, 0, 0, 0, .09, '#ffffff', 6, 0, { star: 1 }); }
-    if (a === P) { hitstop(o.crit ? .07 : b.boss ? .035 : .028); sfx(o.crit ? 'crit' : b.armor > 3 ? 'clang' : 'hit', b.x, b.y); if (o.crit) shake(2.4); } else if (b === P) { sfx('hurt'); shake(3.4); FX.flash = .3; FX.flashC = '#c02034'; P.combat = 5; } else sfx('hit', b.x, b.y, .35);
+    if (a === P) { hitstop(o.crit ? .07 : b.boss ? .035 : .028); sfx(o.crit ? 'crit' : b.armor > 3 ? 'clang' : 'hit', b.x, b.y); if (o.crit) shake(2.4); } else if (b === P) { sfx('hurt'); if (P.hp > 0) VOXP('hurt'); shake(3.4); FX.flash = .3; FX.flashC = '#c02034'; P.combat = 5; } else sfx('hit', b.x, b.y, .35); if (b.kind === 'mob' && b.hp > 0 && rnd() < (o.crit ? .6 : .3)) beastSay(b, 'hurt');
   }
   if (a === P) { P.combat = 5; G.lastFoe = b; } if (mine || o.dot && b.kind === 'mob') floatText(b.x, b.y - (b.tall || 22), (o.crit ? '' : '') + d, b === P ? '#ff7a6a' : o.dot ? (o.col || '#a5e86a') : o.crit ? '#ffe27a' : '#ffffff', o.crit ? 2 : 1);
   if (o.leech && a && !a.dead) { a.hp = Math.min(a.maxHp, a.hp + o.leech); if (rnd() < .5) part(a.x, a.y, 16, 0, 0, 24, .4, '#a5e86a', 2, 0); }
@@ -57,7 +57,7 @@ function shatter(c, x, y, flip, ang) {
 function die(b, a, ang = 0) {
   if (b.dead) return; b.dead = 1; b.hp = 0; if (b.kind === 'mob') Net.fell(b, a, ang);
   if (b === P) return playerDies(a); const m = G.map; const i = m.actors.indexOf(b); if (i >= 0) m.actors.splice(i, 1);
-  if (dist(b.x, b.y, G.cam.x, G.cam.y) < 340) { const s = b.sprite; if (s) shatter(s, b.x, b.y - (b.z || 0), b.flip, ang); part(b.x, b.y, 8, 0, 0, 14, .7, '#ffffff', 3, 0, { ghost: 1 }); sfx(b.boss ? 'boom' : 'slam', b.x, b.y, b.boss ? 1 : .3); }
+  if (dist(b.x, b.y, G.cam.x, G.cam.y) < 340) { const s = b.sprite; if (s) shatter(s, b.x, b.y - (b.z || 0), b.flip, ang); part(b.x, b.y, 8, 0, 0, 14, .7, '#ffffff', 3, 0, { ghost: 1 }); sfx(b.boss ? 'boom' : 'slam', b.x, b.y, b.boss ? 1 : .3); if (b.kind === 'mob') beastSay(b, 'die'); }
   if (b.kind === 'bot') { chat('kill', `${b.name} was felled by ${a && a.name ? (a.boss ? '' : 'a ') + a.name : 'something'}.`); b.respawn = 14; G.bench.push(b); if (b.party) { hint(`${b.name} is down. They will walk back from the chapel.`); } return; }
   if (b.kind !== 'mob') return; if (b.thief) thiefDown(b); const s = b.sp; if (s) { const j = s.live.indexOf(b); if (j >= 0) s.live.splice(j, 1); s.back = s.back || []; s.back.push(G.clock + s.resp * (.8 + rnd() * .5)); }
   let tot = 0, me = 0; if (b.by) for (const [k, v] of b.by) { tot += v; if (k === P || k.party) me += v; } let share = tot ? me / tot : 0; if (b.puppet) share = Math.min(1, (b.mine || 0) / b.maxHp); if (Net.crowd && !P.dead && dist(P.x, P.y, b.x, b.y) < 280) share = Math.max(share, .4);
