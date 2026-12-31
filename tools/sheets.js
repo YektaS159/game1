@@ -52,3 +52,7 @@ SHEETS.icons = function (cv, s) {
   for (const k of Object.keys(ICON_ART)) if (!['held', 'seed', 'crop', 'ore', 'bar', 'helm', 'chest', 'boots', 'hat'].includes(k)) it.push(iconSprite([k])); it.push(iconSprite(['ore', 'copper']), iconSprite(['ore', 'moon']), iconSprite(['hat', { type: 'straw' }]));
   this.grid(cv, s, it, 380, 3, '#4a3a34');
 };
+SHEETS.goods = function (cv, s) {
+  const it = []; for (const k of Object.keys(MACH_ART)) { for (const [st, f] of [[0, 0], [1, 0], [1, 1], [1, 2], [2, 0]]) it.push(machSprite(k, st, f)); it.push('\n'); } it.push(propSprite('sprinkler2'), propSprite('goldturnip'), clocheSpr(), bubbleSpr(), '\n');
+  for (const k of Object.keys(ITEMS)) if (/^(wine_|jar_|smoked_|honey|cape_|silkcloth|cloth|wheel|seal|cloche|sprinkler2|goldturnip|satchel)/.test(k) || MACH[k]) it.push(iconSprite(ITEMS[k].ic)); this.grid(cv, s, it, 300, 4);
+};

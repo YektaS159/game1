@@ -50,6 +50,10 @@ const TIPS = {
   mine: { ic: ['held', { type: 'pick', m: 'iron' }], when: () => G.map.floor > 0, say: () => 'Break rocks to find the ladder down, or clear the floor. Deeper means richer.' },
   boss: { ic: ['heart', 'crimson'], when: () => G.map.actors.some(a => a.boss && !a.dead && dist(a.x, a.y, P.x, P.y) < 250), say: () => 'That is a boss. Eat first, watch for the red ground, and roll through it.' },
   raid: { ic: ['bomb'], when: () => !!G.event, say: () => 'A raid! Follow the orange arrow. Everyone who helps gets paid.' },
+  mach: { ic: ['prop', ['m_cask', .84]], when: () => !P.guide.mach && P.inv.some(s => s && MACH[s.id]), say: () => { const M = MACH[P.inv.find(s => s && MACH[s.id]).id]; return `Set the ${M.name.toLowerCase()} down on your land. ${M.d}`; }, slot: () => barSlot(I => MACH[I.id]) },
+  orders: { ic: ['seal'], when: () => P.quests.kitchen && G.map === G.world && dist(P.x, P.y, 100.4 * 16, 105.6 * 16) < 150, say: () => 'The castle posts orders on this notice board every morning. They pay in gold and in seals.' },
+  pair: { ic: ['bottle', 'crimson'], when: () => P.inv.some(s => s && ITEMS[s.id].drink && ITEMS[s.id].buff) && P.buffs.some(b => !ITEMS[b.id].drink), say: () => 'One meal and one drink work at a time. Pick the pair that suits the fight.' },
+  glass: { ic: ['cloche'], when: () => countItem('cloche') > 0 && inFarm(P.x >> 4, P.y >> 4), say: () => 'Set a glass cloche on tilled soil and anything will grow under it, even in winter. Marta stocks every seed now.', slot: () => barSlot(I => I.id === 'cloche') },
   rain: { ic: ['held', { type: 'can', m: 'copper' }], when: () => G.rain && G.map === G.world && G.time < 12 * 60, say: () => 'Rain waters your crops for you today.' }
 };
 
@@ -60,11 +64,12 @@ const nearestOf = (L, x = a => a.x, y = a => a.y) => { let b = null, bd = 1e9; f
 Guide.find = id => {
   const q = QUESTS[id], W = G.world; if (!q || !P.quests[id]) return null; const mine = { x: POI.mine[0] * 16, y: POI.mine[1] * 16, n: 'The Old Delve' }, field = { x: 62 * 16, y: 112 * 16, n: 'Your field', wide: 1 };
   if (questReady(id)) return q.by === 'board' ? { x: 100.4 * 16, y: 105.6 * 16, n: 'Notice board' } : { x: NPCS[q.by].x * 16, y: NPCS[q.by].y * 16, n: NPCS[q.by].name, npc: 1 };
-  const g = q.goal.find((g, i) => (g[0] === 'have' ? countItem(g[1]) : P.quests[id].p[i]) < g[2]); if (!g) return null; const k = g[1];
+  const g = q.goal.find((g, i) => goalNow(id, i) < g[2]); if (!g) return null; const k = g[1], who = n => ({ x: NPCS[n].x * 16, y: NPCS[n].y * 16, n: NPCS[n].name, npc: 1 }), prop = (act, n) => { const p = nearestOf(W.props.filter(p => p.act === act)); return p && { x: p.x, y: p.y, n }; };
+  if (g[0] === 'depth') return mine; if (g[0] === 'built') return who('bram'); if (k === 'order') return { x: 100.4 * 16, y: 105.6 * 16, n: 'Notice board' }; if (k === 'cook') return prop('cook', 'A cooking pot') || field;
   const camp = t => { const m = nearestOf(W.actors.filter(a => a.kind === 'mob' && a.type === t && !a.dead && dist(a.x, a.y, P.x, P.y) < 420)); if (m) return { x: m.x, y: m.y, n: MOBS[t].name, mob: 1 }; const s = nearestOf(W.spawns.filter(s => s.t === t)); return s ? { x: s.x, y: s.y, n: MOBS[t].name, wide: 1 } : mine; };
   if (g[0] === 'kill') return camp(k); if (g[0] === 'boss') return POI.boss[k] ? { x: POI.boss[k][0] * 16, y: POI.boss[k][1] * 16, n: MOBS[k].name, wide: 1 } : mine;
   if (g[0] === 'do') { if (k === 'fish') return { x: POI.pier[0] * 16, y: POI.pier[1] * 16, n: 'The pier', wide: 1 }; return field; }
-  if (g[0] === 'have') { if (k === 'wood') { const t = W.near(P.x, P.y, 320, p => p.k === 'tree'); return t ? { x: t.x, y: t.y, n: 'Trees', wide: 1 } : field; } if (/^ore|coal|stone/.test(k)) return mine; const f = nearestOf(W.props.filter(p => p.k === 'forage' && p.it === k)); if (f) return { x: f.x, y: f.y, n: ITEMS[k].name }; const m = Object.keys(MOBS).find(t => !MOBS[t].boss && (MOBS[t].drops || []).some(d => d[0] === k && d[1] >= .4)); if (m) return camp(m); return field; }
+  if (g[0] === 'have') { if (k === 'wood') { const t = W.near(P.x, P.y, 320, p => p.k === 'tree'); return t ? { x: t.x, y: t.y, n: 'Trees', wide: 1 } : field; } if (/^ore|coal|stone/.test(k)) return mine; if (k === 'goldcarp') return { x: 131 * 16, y: 118 * 16, n: 'The mill river', wide: 1 }; if (k === 'carrot' && !countItem('seed_carrot') && ![...W.soil.values()].some(s => s.c && s.c.id === 'carrot')) return who('marta'); const f = nearestOf(W.props.filter(p => p.k === 'forage' && p.it === k)); if (f) return { x: f.x, y: f.y, n: ITEMS[k].name }; const m = Object.keys(MOBS).find(t => !MOBS[t].boss && (MOBS[t].drops || []).some(d => d[0] === k && d[1] >= .4)); if (m) return camp(m); return field; }
   return null;
 };
 Guide.pinned = () => { const L = Object.keys(P.quests); if (P.pin && P.quests[P.pin]) return P.pin; return L.find(questReady) || L[0] || null; };

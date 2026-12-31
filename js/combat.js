@@ -14,13 +14,13 @@ function power(a) {
 }
 const hasteOf = a => 1 + (a.rage > 0 ? .45 : 0) + (a === P ? affSum('haste') : 0);
 function weaponEffects(a, o) {
-  if (a !== P) return o; const I = IT(P.wep) || {}; if (I.eff) o.eff = o.eff || I.eff; if (I.stun) o.stun = Math.max(o.stun || 0, I.stun); let l = (I.leech || 0) + affSum('leech') + (P.rage > 0 ? 3 : 0); if (l) o.leech = l;
-  if (affSum('burn') || buffSum('burn')) o.eff2 = 'burn'; else if (affSum('poison')) o.eff2 = 'poison'; else if (affSum('chill')) o.eff2 = 'chill'; return o;
+  if (a !== P) return o; const I = IT(P.wep) || {}; if (I.eff) o.eff = o.eff || I.eff; if (I.stun) o.stun = Math.max(o.stun || 0, I.stun); let l = (I.leech || 0) + affSum('leech') + buffSum('leech') + (P.rage > 0 ? 3 : 0); if (l) o.leech = l;
+  if (affSum('burn') || buffSum('burn')) o.eff2 = 'burn'; else if (affSum('poison')) o.eff2 = 'poison'; else if (affSum('chill') || buffSum('chill')) o.eff2 = 'chill'; return o;
 }
 function hit(a, b, mult, o = {}) {
   if (a.kind === 'peer' || (a.puppet && (a.kind === 'bot' || (b !== P && !b.party)))) return false; /* other people's blows are counted on their own screen */
   let d = power(a) * mult * (.9 + rnd() * .2), c = false; const F = FAM[famOf(a)]; const cc = a.kind === 'mob' ? 0 : (a.crit || .05) + (F && F.crit || 0) + (o.cc || 0) + (b.st && (b.st.freeze > 0 || b.st.stun > 0) ? .15 : 0);
-  if (o.crit || rnd() < cc) { d *= 1.85; c = true; } return hurt(b, d, a, weaponEffects(a, Object.assign({}, o, { crit: c })));
+  if (a === P && b.D && b.D.undead) d *= 1 + buffSum('undead'); if (o.crit || rnd() < cc) { d *= 1.85; c = true; } return hurt(b, d, a, weaponEffects(a, Object.assign({}, o, { crit: c })));
 }
 const bloodOf = b => b === P || b.kind === 'bot' ? 'blood' : ({ slime: 'goo', ooze: 'goo', skeleton: 'bone', skelarch: 'bone', skelguard: 'bone', ghost: 'soul', hollow: 'soul', sirhollow: 'soul', golem: 'stone', icegolem: 'ice', imp: 'fire', cinderking: 'fire', oldroot: 'leaf', silkmother: 'goo', ashwyrm: 'fire' }[b.type] || 'blood');
 function hurt(b, d, a, o = {}) {

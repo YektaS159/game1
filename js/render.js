@@ -78,7 +78,7 @@ function drawProp(g, p, dark) {
   if (p.fall) { const u = Math.min(1, p.fall / .75); g.save(); g.translate(Math.round(x), Math.round(y)); g.rotate(p.fdir * u * u * 1.5); g.drawImage(s, -s.ax, -s.ay); g.restore(); return; }
   if (p.tall && P) { const w = p.box ? p.box[2] / 2 : s.width * .36, hid = P.y < p.y - (p.box ? p.box[3] : 1) && P.y > p.y - s.ay * .92 + 8 && Math.abs(P.x - p.x) < w; p.fade = lerp(p.fade ?? 1, hid ? .42 : 1, .16); if (p.fade < .98) g.globalAlpha = p.fade; }
   if (p.sway) { const w = Math.sin(G.clock * 1.3 + p.x * .05 + p.y * .03) + Math.sin(G.clock * 2.7 + p.x * .11) * .4, h = Math.round(s.height * (p.tall ? .66 : .55)), dx = Math.round(w * (p.tall ? .9 : .7)); if (dx) { const X = Math.round(x) - s.ax + ox, Y = Math.round(y) - s.ay; g.drawImage(s, 0, 0, s.width, h, X + dx, Y, s.width, h); g.drawImage(s, 0, h, s.width, s.height - h, X, Y + h, s.width, s.height - h); g.globalAlpha = 1; return; } }
-  g.drawImage(s, Math.round(x) - s.ax + ox, Math.round(y) - s.ay); if (p.sail) { const w = windmillSail(Math.floor(G.clock * 7) % 12); g.drawImage(w, Math.round(x) - 54, Math.round(y) - 62 - 54); } g.globalAlpha = 1;
+  g.drawImage(s, Math.round(x) - s.ax + ox, Math.round(y) - s.ay); if (p.sail) { const w = windmillSail(Math.floor(G.clock * 7) % 12); g.drawImage(w, Math.round(x) - 54, Math.round(y) - 62 - 54); } g.globalAlpha = 1; if (p.over) p.over(g, p, x, y);
 }
 const dropCache = {};
 function dropSprite(I) { return dropCache[I.id] || (dropCache[I.id] = (() => { const s = itemIcon(I), big = I.type === 'weapon' || I.type === 'armor', n = big ? 20 : 15, c = mkCanvas(n + 2, n + 2), g = c.getContext('2d'); g.imageSmoothingEnabled = false; const t = mkCanvas(n, n), h = t.getContext('2d'); h.imageSmoothingEnabled = false; h.drawImage(s, 0, 0, 24, 24, 0, 0, n, n); g.drawImage(t, 1, 1); c.ax = (n >> 1) + 1; c.ay = n; return c; })()); }
@@ -103,7 +103,7 @@ function render() {
   for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) { const q = lq[ty * m.w + tx]; if (q) g.drawImage(liquid[q === 3 ? 'lava' : q === 2 ? 'swamp' : 'water'][fr], (tx & 3) * 16, (ty & 3) * 16, 16, 16, tx * 16 - X, ty * 16 - Y, 16, 16); }
   const c0 = Math.floor(X / CPX), c1 = Math.floor((X + vw) / CPX), r0 = Math.floor(Y / CPX), r1 = Math.floor((Y + vh) / CPX); for (let j = r0; j <= r1; j++) for (let i = c0; i <= c1; i++) if (i >= 0 && j >= 0 && i * 16 < m.w && j * 16 < m.h) g.drawImage(m.chunk(i, j), i * CPX - X, j * CPX - Y); prePaint(m, c0, c1, r0, r1);
   const list = [];
-  if (m.soil.size) for (let ty = ty0; ty <= ty1 + 1; ty++) for (let tx = tx0 - 1; tx <= tx1 + 1; tx++) { const i = ty * m.w + tx, s = m.soil.get(i); if (!s) continue; const h = d => m.soil.has(i + d) ? 1 : 0, mask = h(-m.w) | h(1) << 1 | h(m.w) << 2 | h(-1) << 3; g.drawImage(soilSprite(mask, s.w ? 1 : 0, (tx * 7 + ty * 3) % 4, s.f === 'speedfert' ? 2 : s.f ? 1 : 0), tx * 16 - X, ty * 16 - Y); if (s.c) list.push({ y: ty * 16 + 12, crop: s.c, x: tx * 16 + 8 }); }
+  if (m.soil.size) for (let ty = ty0; ty <= ty1 + 1; ty++) for (let tx = tx0 - 1; tx <= tx1 + 1; tx++) { const i = ty * m.w + tx, s = m.soil.get(i); if (!s) continue; const h = d => m.soil.has(i + d) ? 1 : 0, mask = h(-m.w) | h(1) << 1 | h(m.w) << 2 | h(-1) << 3; g.drawImage(soilSprite(mask, s.w ? 1 : 0, (tx * 7 + ty * 3) % 4, s.f === 'speedfert' ? 2 : s.f ? 1 : 0), tx * 16 - X, ty * 16 - Y); if (s.c) list.push({ y: ty * 16 + 12, crop: s.c, x: tx * 16 + 8 }); if (s.g) list.push({ y: ty * 16 + 13, bell: 1, x: tx * 16 + 8 }); }
   for (const z of G.zones) { drawZone(g, z); if (dark && z.src && z.src.team === 1) LT.push([z.x, z.y, (z.r || 40) + 18, 'red', .8]); }
   if (G.mode === 'play' && P && !P.dead) { Guide.draw(g); tileCursor(g); }
   /* gather what stands on the ground */
@@ -114,6 +114,7 @@ function render() {
   if (G.fish) list.push({ y: G.fish.y, bob: 1 }); list.sort((a, b) => a.y - b.y);
   for (const o of list) {
     if (o.crop) { const s = cropSprite(o.crop.id, cropStage(o.crop)), ph = Math.sin(G.clock * 1.8 + o.x * .13 + o.y * .07), dx = Math.round(ph * .7), h = 13, sx = o.x - X - s.ax, sy = o.y - Y - s.ay; g.drawImage(s, 0, 0, s.width, h, sx + dx, sy, s.width, h); g.drawImage(s, 0, h, s.width, s.height - h, sx, sy + h, s.width, s.height - h); if (cropReady(o.crop) && rnd() < .012) part(o.x + rnd.range(-6, 6), o.y, 8 + rnd() * 10, 0, 0, 6, .5, '#fff6b0', 1, 0, { star: 0 }); }
+    else if (o.bell) { const s = clocheSpr(); g.drawImage(s, o.x - X - s.ax, o.y - Y - s.ay); }
     else if (o.keys) drawProp(g, o, dark); else if (o.kind) o.human || o.kind === 'player' || o.kind === 'npc' || o.kind === 'peer' ? drawHuman(g, o) : drawBeast(g, o); else if (o.src && o.spr) drawProj(g, o); else if (o.s || o.gold) drawDrop(g, o); else if (o.keg) { const s = iconSprite(['bomb']); g.drawImage(s, Math.round(o.x - X - 12), Math.round(o.y - Y - 20 + (Math.floor(o.keg.t * 12) % 2))); } else if (o.bob) drawLine(g);
   }
   if (P && P.show && P.show.t > 0) { const s = itemIcon(P.show.ic); g.drawImage(s, Math.round(P.x - X - 12), Math.round(P.y - Y - 62)); }

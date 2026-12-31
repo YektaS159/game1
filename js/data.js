@@ -131,7 +131,7 @@ item('chest', { name: 'Storage Chest', type: 'place', place: 'chest', val: 30, i
 item('bomb', { name: 'Powder Keg', type: 'place', place: 'bomb', val: 45, ic: ['bomb'], desc: 'Light it and leave.' });
 item('sapling', { name: 'Oak Sapling', type: 'place', place: 'sapling', val: 20, ic: ['sapling'] });
 item('ring_red', { name: 'Ring of Vigour', type: 'armor', slot: 'ring', stack: 1, val: 500, hp: 30, ic: ['ring', 'red'], desc: '+30 health' }); item('ring_blue', { name: 'Ring of Haste', type: 'armor', slot: 'ring', stack: 1, val: 600, spd: .1, ic: ['ring', 'blue'], desc: '+10% move speed' }); item('ring_gold', { name: "Assassin's Ring", type: 'armor', slot: 'ring', stack: 1, val: 900, crit: .08, ic: ['ring', 'yellow'], desc: '+8% critical chance' }); item('ring_green', { name: "Farmer's Ring", type: 'armor', slot: 'ring', stack: 1, val: 700, thrift: .3, ic: ['ring', 'leaf'], desc: 'Tools cost 30% less energy' });
-item('horsewhistle', { name: 'Horse Whistle', type: 'key', stack: 1, val: 0, ic: ['horse'], desc: 'Press H to ride.' });
+item('horsewhistle', { name: 'Horse Whistle', type: 'key', stack: 1, val: 0, buy: 900, ic: ['horse'], desc: 'Press H to ride.' });
 
 /* Monsters. s: sprite source. hpM/dM scale the level curve */
 const mobHP = l => 14 + l * 9 + l * l * .75, mobDmg = l => 3 + l * 1.08, mobXP = l => 6 + l * 5 + l * l * .22;
@@ -276,6 +276,9 @@ const QUESTS = {
   jarl: { name: 'The Winter Tithe', by: 'isolde', after: 'hollow', goal: [['boss', 'jarl', 1, 'Defeat Jarl Hrimgar in Frostfell']], text: 'Every winter Jarl Hrimgar comes down from Frostfell and takes a tenth of everything. This winter he\'s asked for a tenth of the people. Go up there. Give him my answer.', done: 'They\'ll sing about this. I\'ll make sure they get the footwork right.', rew: { gold: 2000, items: [['bar_moon', 6]], xp: { vitality: 700, melee: 400 } } },
   wyrm: { name: 'Nine Hundred Sheep', by: 'rosamund', after: 'jarl', goal: [['boss', 'ashwyrm', 1, 'Defeat Vharoth the Ashwyrm']], text: 'I have reviewed the contract. It says the debt ends if the creditor does. Vharoth nests in the Cinderwaste. Bring friends. Bring lunch. Bring the biggest weapon you own.', done: 'The debt is settled. Hearthmoor is free, and so are the sheep. What will you plant next?', rew: { gold: 9000, items: [['scale', 5]], xp: { vitality: 2000, melee: 1000, farming: 500 } } }
 };
+
+/* things in the world that do something when used: act -> { label(o), fn(o) }. Filled in by the files that add them. */
+const ACTS = {};
 
 /* Region table */
 const REG = {
