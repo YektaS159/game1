@@ -157,7 +157,7 @@ function placeItem(s) {
   if (k === 'bomb') { useSlot(P.hot); const b = { x: wx, y: wy, t: 1.6 }; G.map.bombs = G.map.bombs || []; G.map.bombs.push(b); sfx('plant'); return; }
   if (!inFarm(x, y)) { hint('Place that on your homestead.'); return; }
   if (k === 'cloche') { const t = G.map.soil.get(tIdx(x, y)); if (!t || t.g) { hint(t ? 'There is one there already.' : 'Set it over tilled soil.'); sfx('no'); return; } t.g = 1; useSlot(P.hot); sfx('clang'); burst(wx, wy, 8, 'ice', 8, 40); return; }
-  if (SOLID[G.map.tile(x, y)] || tileBusy(x, y) || (G.map.soil.get(tIdx(x, y)) || {}).c || (MACH[k] && MACH[k].box && (tileBusy(x - 1, y) || tileBusy(x + 1, y)))) { hint('Something is in the way.'); return; }
+  if (SOLID[G.map.tile(x, y)] || tileBusy(x, y) || (G.map.soil.get(tIdx(x, y)) || {}).c || ((MACH[k] && MACH[k].box || k === 'flinger') && (tileBusy(x - 1, y) || tileBusy(x + 1, y)))) { hint('Something is in the way.'); return; }
   G.map.soil.delete(tIdx(x, y)); addPlaced(k, wx, wy); useSlot(P.hot); sfx('chop'); burst(wx, wy, 2, 'dust', 6, 40);
 }
 function addPlaced(k, x, y, o = {}) {
