@@ -111,7 +111,7 @@ SONGS.bosun = { bpm: 132, bar: 6, key: 50, mode: 'dor', ch: [0, 0, 6, 0, 3, 3, 4
 const haulIn = (b, a, d0 = 34) => { if (b.puppet || b.kind === 'peer') return; const an = Math.atan2(a.y - b.y, a.x - b.x), d = Math.max(0, dist(a.x, a.y, b.x, b.y) - d0); b.pull = { t: .3, vx: Math.cos(an) * d / .3, vy: Math.sin(an) * d / .3 }; };
 Object.assign(MOVE, {
   anchor(m, a) { shoot(m, a, { spr: 'anchorp', spd: 400, life: 1.16, back: 1, chain: 1, mult: 1.2, r: 13, kb: 0, off: 18, on(b) { haulIn(b, m); } }); sfx('heavy', m.x, m.y); sfx('clang', m.x, m.y, .6); },
-  swell(m, a, n, arc, spd) { for (let i = 0; i < n; i++) shoot(m, a + (n > 1 ? (i / (n - 1) - .5) * arc : 0), { spr: 'curl', spd, rng: 270, mult: .75, r: 10, off: 20, kb: 210, trail: 'spume', pierce: 9 }); sfx('splash', m.x, m.y); sfx('stroke', m.x, m.y); }
+  swell(m, a, n, arc, spd) { n = clamp(n | 0, 1, 12); for (let i = 0; i < n; i++) shoot(m, a + (n > 1 ? (i / (n - 1) - .5) * arc : 0), { spr: 'curl', spd, rng: 270, mult: .75, r: 10, off: 20, kb: 210, trail: 'spume', pierce: 9 }); sfx('splash', m.x, m.y); sfx('stroke', m.x, m.y); }
 });
 SCRIPT.bosun = function* (m) {
   while (m.tgt) {

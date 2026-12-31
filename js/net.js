@@ -73,6 +73,7 @@ const Net = (() => {
   N.bout = () => { let best = null; for (const r of N.peers.values()) if (r.bout && r.bout[1] != null && r.bout[1] < 4 && !r.fresh && here(r) && (!best || r.j < best.j)) best = r; return best; };
   N.elders = fn => { let n = 0; for (const r of N.peers.values()) if (here(r) && older(r) && !r.dead && r.buf.length) { const b = r.buf[r.buf.length - 1]; if (fn(b.x, b.y)) n++; } return n; }; N.older = r => older(r);
   N.within = fn => { let n = 0; for (const r of N.peers.values()) if (here(r) && !r.dead && r.buf.length) { const b = r.buf[r.buf.length - 1]; if (fn(b.x, b.y)) n++; } return n; };
+  N.bell = () => { push('x', [0, 'knell']); };
   N.loaf = (m, x, y) => { push('x', [m.boss_, 'loaf', m.nid, Math.round(P.x), Math.round(P.y), Math.round(x), Math.round(y)]); };
 
   /* ---- monsters somebody else is running ---- */
@@ -147,6 +148,7 @@ const Net = (() => {
     if (k === 'boss' && own(MOBS, a[0]) && MOBS[a[0]].boss) chat('loot', `${r.name} has slain ${MOBS[a[0]].name}!`); else if (k === 'wave') { if (r.actor) r.actor.emo = [a[0] === 'heart' ? 'heart' : 'note', 2.2]; }
     else if (k === 'raid') { if (Array.isArray(RAIDS[a[0]]) && G.map === G.world && dist(P.x, P.y, num(a[1], 0, 9e3), num(a[2], 0, 9e3)) < 620 && !P.dead) { const g = 40 + P.lvl * 24; bannerText('Raid broken', `Hearthmoor thanks you: ${g} gold`); gold(g, P.x, P.y); addXP('vitality', 30 + P.lvl * 14); sfx('level'); } }
     else if (k === 'loaf') { const m = G.map.actors.find(z => z.nid === a[0] && !z.puppet && !z.dead && z.type === 'goose'); if (m) cast(m, 'loaf', num(a[1], 0, 9e3), num(a[2], 0, 9e3), num(a[3], 0, 9e3), num(a[4], 0, 9e3)); }
+    else if (k === 'knell') { if (G.map.isle && G.map.bell) { sfx('knell', null, null, knellFrom()); bellRung(G.map.bell); } }
     else if (k === 'got') { const i = gifts.findIndex(g => g.id === a[0] && g.to === r.id); if (i >= 0) gifts.splice(i, 1); }
     else if (k === 'gift' && own(ITEMS, a[1])) { const gid = clean(a.shift(), 16); push('x', [r.id, 'got', gid]); if (gotGifts.has(gid)) return; gotGifts.add(gid); const I = ITEMS[a[0]], n = clamp(num(a[1], 1, 999, 1) | 0, 1, I.stack === 1 || I.type === 'weapon' || I.type === 'armor' || I.type === 'tool' ? 1 : 999), s = { id: a[0], n }; if (a[2]) s.q = clamp(a[2] | 0, 0, 4); if (a[3]) s.up = clamp(a[3] | 0, 0, 10); if (Array.isArray(a[4])) s.aff = a[4].filter(z => Array.isArray(z) && typeof z[0] === 'string' && Number.isFinite(z[1])).slice(0, 4).map(z => [z[0].slice(0, 8), clamp(z[1], -50, 50)]); const l = giveItem(s.id, n, Object.assign({ quiet: 1 }, s)); if (l > 0) dropItem(P.x, P.y + 6, Object.assign({}, s, { n: l })); toast(`${n > 1 ? n + ' x ' : ''}${itemName(s)}`, I, `A gift from ${r.name}`); chat('sys', `${r.name} gave you ${n > 1 ? n + ' x ' : ''}${itemName(s)}.`); sfx('chest'); }
   }

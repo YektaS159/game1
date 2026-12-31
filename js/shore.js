@@ -208,7 +208,7 @@ Object.assign(ACTS, {
   },
   knell: {
     label: () => 'Ring the great bell', fn(p) {
-      if (G.clock < (Isle.rang || 0)) return; Isle.rang = G.clock + 2.6; sfx('knell', null, null, 1); shake(5); ring(p.x, p.y - 20, 12, 90, .9, '#ecce86', 3); later(.18, () => ring(p.x, p.y - 20, 10, 150, 1.2, '#b9dcb6', 2)); burst(p.x, p.y, 20, 'dust', 14, 60); bump('knell'); if (bellRung(p)) return; if (!isleS().rung) { isleS().rung = 1; later(1.1, () => hint('Cast into the bronze: I CALL THEM ALL.')); }
+      if (G.clock < (Isle.rang || 0)) return; Isle.rang = G.clock + 2.6; sfx('knell', null, null, 1); shake(5); ring(p.x, p.y - 20, 12, 90, .9, '#ecce86', 3); later(.18, () => ring(p.x, p.y - 20, 10, 150, 1.2, '#b9dcb6', 2)); burst(p.x, p.y, 20, 'dust', 14, 60); bump('knell'); Net.bell(); if (bellRung(p)) return; if (!isleS().rung) { isleS().rung = 1; later(1.1, () => hint('Cast into the bronze: I CALL THEM ALL.')); }
     }
   }
 });
