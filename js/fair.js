@@ -75,7 +75,7 @@ function stageKey(k, down) { if (down && k === 'escape') { stageAsk(); return; }
 function stagePoint(e, down) {
   const r = View.c.getBoundingClientRect(), S = G.show; Input.mx = e.clientX - r.left; Input.my = e.clientY - r.top; if (!S || UI.modal) return; if (e.pointerType === 'touch') { if (down && S.joy) touchDown(e); else if (!S.joy) stagePress('go', down); return; } stagePress(e.button === 2 ? 'alt' : 'go', down);
 }
-function stagePad(now, hit, was) { for (const [i, c] of [[0, 'go'], [7, 'go'], [1, 'alt'], [2, 'alt'], [12, 'up'], [13, 'down'], [14, 'left'], [15, 'right']]) if (hit(i)) stagePress(c, 1); else if (!now[i] && was[i]) stagePress(c, 0); if (hit(9)) stageAsk(); }
+function stagePad(now, hit, was) { for (const [i, c] of G.show.padmap || [[0, 'go'], [7, 'go'], [1, 'alt'], [2, 'alt'], [12, 'up'], [13, 'down'], [14, 'left'], [15, 'right']]) if (hit(i)) stagePress(c, 1); else if (!now[i] && was[i]) stagePress(c, 0); if (hit(9)) stageAsk(); }
 /* where the game's camera is: the top left corner, in the game's own places */
 function stageCam(x, y) { const q = G.set.shake && !reduceMotion ? FX.shake : 0; if (q) { x += (rnd() - .5) * q * 1.3; y += (rnd() - .5) * q * 1.3; } View.cx = Math.floor(x); View.cy = Math.floor(y); View.ox = -Math.round((x - View.cx) * View.S); View.oy = -Math.round((y - View.cy) * View.S); }
 function stageBox() {
