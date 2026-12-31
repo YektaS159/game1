@@ -4,7 +4,7 @@ const View = { S: 3, vw: 320, vh: 180, ox: 0, oy: 0, labels: [], lights: [], amb
 function initView(c) { View.c = c; View.cx = View.cy = 0; View.g = c.getContext('2d'); View.buf = mkCanvas(10, 10); View.b = View.buf.getContext('2d'); View.lit = mkCanvas(10, 10); View.l = View.lit.getContext('2d'); makeLiquids(); resizeView(); }
 function resizeView() {
   const c = View.c, d = window.devicePixelRatio || 1, W = Math.max(200, Math.round(c.clientWidth * d)), H = Math.max(200, Math.round(c.clientHeight * d)); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
-  const S = Math.max(2, Math.round(Math.min(H / 262, W / 300))); View.S = S; View.dpr = d; View.vw = Math.ceil(W / S) + 2; View.vh = Math.ceil(H / S) + 2; for (const q of [View.buf, View.lit]) if (q.width !== View.vw || q.height !== View.vh) { q.width = View.vw; q.height = View.vh; } View.b.imageSmoothingEnabled = false; View.l.imageSmoothingEnabled = false; View.g.imageSmoothingEnabled = false;
+  const S = Math.max(2, Math.round(Math.min(H / 262, W / 300) * (View.zoom || 1))); View.S = S; View.dpr = d; View.vw = Math.ceil(W / S) + 2; View.vh = Math.ceil(H / S) + 2; for (const q of [View.buf, View.lit]) if (q.width !== View.vw || q.height !== View.vh) { q.width = View.vw; q.height = View.vh; } View.b.imageSmoothingEnabled = false; View.l.imageSmoothingEnabled = false; View.g.imageSmoothingEnabled = false;
 }
 const toScreen = (x, y) => [(x - View.cx) * View.S + View.ox, (y - View.cy) * View.S + View.oy];
 const toWorld = (sx, sy) => { const d = View.dpr || 1; return [(sx * d - View.ox) / View.S + View.cx, (sy * d - View.oy) / View.S + View.cy]; };

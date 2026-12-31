@@ -62,6 +62,8 @@ class Stagehand {
   }
   /* ---- where and when ---- */
   at(m, x, y, h) { if (m !== G.map) this.strike(); G.map = m; const p = m.room ? ROOMPAD : 0; this.ox = this.oy = p; this.cx = (x + p) * 16; this.cy = (y + p) * 16; this.fol = null; this.pan = null; this.aimCam(0); if (h != null) this.hour(h); View.snap = 1; return this; }
+  /* come closer. Best done in the dark */
+  zoom(z) { if ((View.zoom || 1) === z) return; View.zoom = z; resizeView(); View.snap = 1; }
   hour(h) { G.time = h * 60; } rain(on) { G.rain = !!on; }
   song(n) { this.tune = n || 'none'; }
   open(sec = .9) { const s = this; return { tick: () => { if (s.titleT > 0) return false; s.blackTo = 0; s.blackV = 1 / sec; return s.black <= .02; } }; }
@@ -217,7 +219,7 @@ function sceneEnd() {
 }
 /* put the valley back exactly as it was */
 function sceneOver() {
-  const s = G.scn; if (!s) return; if (joy) { joy = null; Input.jx = Input.jy = 0; $('joy').classList.remove('on'); } $('pads').prepend($('joy')); s.strike(); roomsClear(); G.scn = null; G.map = s.was.map; G.time = s.was.time; G.rain = s.was.rain; G.cam.x = s.was.x; G.cam.y = s.was.y; for (const q of ['p', 'text', 'rings', 'slashes', 'bolts']) FX[q].length = 0; FX.shake = FX.stop = FX.flash = 0;
+  const s = G.scn; if (!s) return; if (joy) { joy = null; Input.jx = Input.jy = 0; $('joy').classList.remove('on'); } $('pads').prepend($('joy')); s.zoom(1); s.strike(); roomsClear(); G.scn = null; G.map = s.was.map; G.time = s.was.time; G.rain = s.was.rain; G.cam.x = s.was.x; G.cam.y = s.was.y; for (const q of ['p', 'text', 'rings', 'slashes', 'bolts']) FX[q].length = 0; FX.shake = FX.stop = FX.flash = 0;
   for (const id of ['scd', 'scc', 'sct', 'scp']) { const e = $(id); e.innerHTML = ''; e.className = ''; e.h = e.key = null; } document.body.classList.remove('scene'); View.snap = 1; G.region = null; Snd.want = 'none';
 }
 
