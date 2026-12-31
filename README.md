@@ -12,7 +12,8 @@ Open `index.html` in any modern browser. There is nothing to install and no buil
 - A walled town, wild regions from level 1 to 32, a thirty-floor mine and scripted bosses.
 - The Straw King, who walks your own fields on harvest night (day 7 of each season) or whenever you put a straw crown on a scarecrow after dark. He drops a tenth weapon family, the war scythe, which also harvests.
 - The Isle of Knell, reached by boat. The tide there is real: every five minutes the sea floods the sands and drains away again, leaving wreckage, messages in bottles and buried chests. It has its own people, a garden that the sea waters, crab pots, a drowned abbey, and things that come up with the water.
-- Ten skills, 48 quests, daily castle orders and bounties, town raids, and computer-controlled adventurers who can join your party.
+- Two island bosses. The Landlord is a hermit crab with a chapel on his back who bills you for every hit and guards the eleventh weapon family, the trident, the only one you can swing while swimming. The Drowned Abbot rises when the great bell is rung at high water, with thirty-nine monks who have been waiting for the fortieth.
+- Ten skills, 51 quests, daily castle orders and bounties, town raids, and computer-controlled adventurers who can join your party.
 - Live multiplayer when the game runs as a Claude artifact: friends walk around in the same valley.
 - A guided first morning, and a full soundscape made in code.
 
@@ -50,6 +51,7 @@ Plain scripts in `js/`, loaded in order by `index.html`. They share one scope, s
 | `lists`, `champs`, `bout` | The tourney grounds: ring, crowd and tents; the three champions; how a bout runs, its favour, bets and prizes |
 | `tide`, `isle`, `shore` | The Isle of Knell: its shape and the sea that covers it; its buildings and ruins; the crossing, swimming, and what the tide leaves behind |
 | `knell`, `drowned` | The islanders, their quests, shop, recipes and letters; the creatures of the sands and the wreck |
+| `landlord`, `abbot` | The island's two bosses: their art, fights, loot and what happens afterwards |
 | `audio`, `ambient` | Music, sound effects, and the living soundscape |
 | `net`, `friends` | Multiplayer, trading and parties |
 | `ui`, `market`, `guide`, `title` | Panels, the boards and stores, tips and arrows, the title screen |
@@ -61,8 +63,8 @@ Saves live in the browser under `hh.save.v1`. New versions must keep reading old
 These need Node and Playwright. They drive the real page with time sped up. Run them side by side, because each one opens its own browser.
 
 - `node tools/play.js farm,fight,town,panels,goods,straw,tourney 1280 720` saves screenshots to `/tmp`.
-- `node tools/soak.js weapons,bosses,mobs,mine,farm,save,death,raid,fish,roam,bots,goods,quests,straw,tourney,isle` simulates every system.
-- `node tools/coop.js meet,walk,look,pack,camps,social,mine,drop,fall,boss,king,raid,ring,crowd,isle` joins several copies of the game on a pretend network.
+- `node tools/soak.js weapons,bosses,mobs,mine,farm,save,death,raid,fish,roam,bots,goods,quests,straw,tourney,isle,lord,mass` simulates every system.
+- `node tools/coop.js meet,walk,look,pack,camps,social,mine,drop,fall,boss,king,raid,ring,crowd,isle,lords` joins several copies of the game on a pretend network.
 - `node tools/firstrun.js` plays the guided first morning from a new game.
 - `node tools/story.js sword 60` plays an hour of story and prints the pacing.
 - `node tools/phone.js 390 844` checks the phone layout. Add `lists` for the tourney grounds.
