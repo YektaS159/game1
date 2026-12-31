@@ -38,6 +38,7 @@ const FRIENDLY = {
 /* everything else. [who, text, gifts, hello, signature] */
 const MAIL = {
   first: ['pip', 'This is the first letter I have ever delivered, and I wrote it myself so that there\'d be one. I do the post now! Thunder does the running and I do the doors. If the flag is up there\'s something in it. If it isn\'t there isn\'t. I put an egg in as well, but it was a bumpy road. Sorry about the egg. This is a carrot.', [['carrot', 1], ['seed_carrot', 6]]],
+  dog: ['pip', 'There is a dog and he is not mine. He has followed me for three farms. I told him that I\'m post and he\'s dog and we can\'t be seen together. He has sat down next to your mailbox and he won\'t come on. I think that he\'s finished his round. Sorry. Or congratulations. PS he has no name but he comes if you say anything at all.', [['bone', 1]]],
   death: ['anselm', 'I said a prayer over you. You sat up in the middle of it. I finished anyway, as I was nearly at the good part. Please do not make a habit of it. But the floor is always swept, and you know where it is.', [['tonic', 2]]],
   summer: ['rosamund', 'It is summer. The castle has been informed of this by its own roses. Kindly drink something from time to time, and do not trust the melons, which look finished for days before they are. I shall be indoors.', [['ale', 1], ['seed_melon', 2]]],
   autumn: ['rosamund', 'It is autumn. There will be a great many leaves. They are not the castle\'s leaves. I mention it every year, and every year somebody brings them back.', [['seed_gourd', 2]]],
@@ -74,6 +75,7 @@ const knackH = () => { const T = Object.keys(postS().tr); return T.length ? `<h3
 /* ================= overnight ================= */
 function postDay(rep) {
   const S = postS(), d = absDay(), send = id => { S.sent[id] = 1; S.box.push(id); }; if (d >= 2 && !S.sent.first) { S.sent.first = 1; S.q.unshift('first'); } if (G.year === 1 && G.day === 1 && G.season) post(['', 'summer', 'autumn', 'winter'][G.season]); if (G.year === 2 && !G.season && G.day === 1) post('spring2');
+  if (d >= 3 && !petOwn('dog')) post('dog');
   /* friends write one at a time, so that every one of them is read */
   for (const h of [3, 7]) { const k = Object.keys(FRIENDLY).find(k => hearts(k) >= h && !S.sent[`h:${k}:${h}`] && (h === 3 || S.sent[`h:${k}:3`])); if (k) { post(`h:${k}:${h}`); break; } }
   while (S.q.length && S.box.length < 3) send(S.q.shift()); if (!S.box.length && d > 3 && (S.jn || 0) < JUNKS && rnd() < .36) { send('j' + (S.jn || 0)); S.jn = (S.jn || 0) + 1; }
@@ -117,18 +119,18 @@ ACTS.mail = { label: () => postUp() ? 'Collect the post' : 'Your mailbox', fn: (
    fame/<account>: how that person's farms stand on the Roll. Everybody reads it, each writes only their own.
    post/<id>: a parcel, addressed to an account. Whoever it is for takes it out before it is given to them.
    Other people write these, so every field is checked before it is used. */
-const Parcels = { in: [], fame: new Map(), sent: 0, to: () => [...Parcels.fame].map(([u, F]) => ({ u, F })).filter(q => q.F.length) };
+const Parcels = { in: [], half: new Map(), fame: new Map(), sent: 0, to: () => [...Parcels.fame].map(([u, F]) => ({ u, F })).filter(q => q.F.length) };
 const okText = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '').trim().slice(0, n);
 const okNum = (v, a, b) => typeof v === 'number' && isFinite(v) ? clamp(v, a, b) : 0;
 /* a stack that came from outside: a real item, of a kind that can be handed over, in an amount that fits in one place, with nothing on it that our own forge would not put there */
 const okItem = id => typeof id === 'string' && Object.prototype.hasOwnProperty.call(ITEMS, id) && !['key', 'tool', 'buff'].includes(ITEMS[id].type);
 function okStack(q) {
-  if (!Array.isArray(q) || !okItem(q[0])) return null; const I = ITEMS[q[0]], gear = I.type === 'weapon' || I.type === 'armor', o = { id: q[0], n: clamp(Math.floor(okNum(q[1], 1, I.stack)) || 1, 1, I.stack) }, ql = Math.floor(okNum(q[2], 0, 3)), up = gear ? Math.floor(okNum(q[3], 0, 5)) : 0; if (ql) o.q = ql; if (up) o.up = up;
+  if (!Array.isArray(q) || !okItem(q[0])) return null; const I = ITEMS[q[0]], gear = I.type === 'weapon' || I.type === 'armor', o = { id: q[0], n: clamp(Math.floor(okNum(q[1], 1, I.stack)) || 1, 1, I.stack) }, ql = Math.floor(okNum(q[2], 0, I.uniq ? 0 : gear || I.aged ? 3 : I.type === 'crop' ? 2 : 0)), up = gear ? Math.floor(okNum(q[3], 0, 5)) : 0; if (ql) o.q = ql; if (up) o.up = up;
   const af = gear && Array.isArray(q[4]) ? AFFIX.filter(a => q[4].includes(a[0])).slice(0, 2).map(a => [a[0], a[1]]) : []; if (af.length) o.aff = af; return o;
 }
 const packStack = s => [s.id, s.n, s.q || 0, s.up || 0, (s.aff || []).map(a => a[0])];
-const BOARDS = Object.keys(ROLL);
-function readFame(d) { const h = d && d.h; if (!h || typeof h !== 'object') return []; return Object.keys(h).slice(0, 4).map(f => { const q = h[f]; if (!q || typeof q !== 'object') return null; const n = okText(q.n, 14); if (!n) return null; return { f, n, l: okNum(q.l, 1, 60) | 0, k: q.k && typeof q.k === 'object' ? q.k : null, t: okNum(q.t, 0, 1e14), b: BOARDS.map((_, i) => Math.floor(okNum(Array.isArray(q.b) ? q.b[i] : 0, 0, 1e9))), ti: typeof q.ti === 'string' && ROLL[q.ti] ? q.ti : null }; }).filter(q => q).sort((a, b) => b.t - a.t); }
+const BOARDS = Object.keys(ROLL), MOST = { lvl: 99, fish: 400, delve: 999, lists: 999, beasts: 99, friends: 200 };
+function readFame(d) { const h = d && d.h; if (!h || typeof h !== 'object') return []; return Object.keys(h).slice(0, 4).map(f => { const q = h[f]; if (!q || typeof q !== 'object') return null; const n = okText(q.n, 14); if (!n) return null; return { f, n, l: okNum(q.l, 1, 60) | 0, k: q.k && typeof q.k === 'object' ? q.k : null, t: okNum(q.t, 0, 1e14), b: BOARDS.map((k, i) => Math.floor(okNum(Array.isArray(q.b) ? q.b[i] : 0, 0, MOST[k] || 1e8))), ti: BOARDS.includes(q.ti) ? q.ti : null }; }).filter(q => q).sort((a, b) => b.t - a.t); }
 const farmFace = q => { try { const L = unpackLook(q.k || {}); if (!L.skinR) L.skinR = R.skinA; return bustURL('fr' + JSON.stringify(q.k), L); } catch (e) { return bustURL('frx', NPCS.bram.look); } };
 /* friends on one board: the best farm of each person */
 const fameFor = k => { const i = BOARDS.indexOf(k), L = []; for (const F of Parcels.fame.values()) { const b = F.slice().sort((x, y) => y.b[i] - x.b[i])[0]; if (b && b.b[i] > 0) L.push({ fr: 1, n: b.n + (b.ti ? ' ' + ROLL[b.ti].ti : ''), v: b.b[i], s: `A friend of yours, level ${b.l}`, pic: farmFace(b) }); } return L; };
@@ -145,15 +147,17 @@ function fameNews() {
 async function openPost() {
   await Vault.ready; if (Parcels.on || Vault.state !== 'ok' && Vault.state !== 'full') return; const db = Vault.db, me = Vault.uid; Parcels.on = 1; const quiet = () => { };
   try { db.collection('fame').limit(60).onSnapshot(q => { const M = new Map(); for (const d of q.docs) { if (d.id === me) { Parcels.mine = d.data(); continue; } const F = readFame(d.data()); if (F.length) M.set(d.id, F); } Parcels.fame = M; fameNews(); if (UI.modal === 'honour') UI.honour(); }, quiet); } catch (e) { /* no board to share */ }
-  try { db.collection('post').where('to', '==', me).limit(30).onSnapshot(q => { const was = new Set(Parcels.in.map(p => p.id)), L = []; for (const d of q.docs) { const p = d.data(), s = p && okStack(p.it); if (s) L.push({ id: d.id, it: s, n: okText(p.n, 14) || 'A friend', m: okText(p.m, 120), t: okNum(p.t, 0, 1e14) }); } L.sort((a, b) => a.t - b.t); Parcels.in = L; if (G.mode === 'play' && L.some(p => !was.has(p.id))) { toast(`From ${L[L.length - 1].n}`, ['envelope'], 'A parcel has come'); sfx('quest'); chat('sys', 'There is a parcel at your mailbox.'); } }, quiet); } catch (e) { /* no parcels */ }
+  try { db.collection('post').where('to', '==', me).limit(30).onSnapshot(q => { const was = new Set(Parcels.in.map(p => p.id)), L = []; for (const d of q.docs) { const p = d.data(), s = p && okStack(p.it); if (s) L.push({ id: d.id, it: s, n: okText(p.n, 14) || 'A friend', m: okText(p.m, 120), t: okNum(p.t, 0, 1e14) }); } for (const [id, p] of Parcels.half) if (!L.some(e => e.id === id)) L.push(p); L.sort((a, b) => a.t - b.t); Parcels.in = L; if (G.mode === 'play' && L.some(p => !was.has(p.id))) { toast(`From ${L[L.length - 1].n}`, ['envelope'], 'A parcel has come'); sfx('quest'); chat('sys', 'There is a parcel at your mailbox.'); } }, quiet); } catch (e) { /* no parcels */ }
 }
 Bus.on('vault', () => openPost());
 function postTick(dt) { if (!Parcels.on) return; if ((fameT -= dt) <= 0) { fameT = 240; fameSend(); } }
 
 /* ---- opening one ---- */
 UI.parcel = p => {
-  const s = p.it; UI.show('letter', `<div class="epistle mail" role="document"><img class="stamp" src="${urlOf('stampp', () => { const c = mkCanvas(26, 26), g = c.getContext('2d'); g.fillStyle = '#7fa3b8'; g.fillRect(0, 0, 26, 26); g.drawImage(iconSprite(['friends']), 5, 5); return c; })}" alt=""><h3>A parcel from ${esc(p.n)}</h3><p>${p.m ? esc(p.m) : 'There is no note, only a great deal of string.'}</p><div class="gift"><span data-tip="it:${s.id}">${ic(ITEMS[s.id])}${esc(s.n > 1 ? many(s.id, s.n) : itemName(s))}</span></div><p class="foot" id="pcw"></p><div class="row">${btnH('Undo the string', 'g go', 'data-k="1"')}</div></div>`); sfx('open');
-  const b = $('modal').querySelector('[data-k]'); b.onclick = async () => { b.disabled = true; try { await Vault.db.doc('post/' + p.id).delete(); } catch (e) { b.disabled = false; $('pcw').textContent = 'The string will not come undone. Try again in a moment.'; return; } Parcels.in = Parcels.in.filter(q => q.id !== p.id); takeStack(s); sfx('chest'); saveGame(1); UI.modal = 'x'; UI.close(); if (Parcels.in.length) UI.parcel(Parcels.in[0]); };
+  const s = p.it; UI.redo = null; UI.show('letter', `<div class="epistle mail" role="document"><img class="stamp" src="${urlOf('stampp', () => { const c = mkCanvas(26, 26), g = c.getContext('2d'); g.fillStyle = '#7fa3b8'; g.fillRect(0, 0, 26, 26); g.drawImage(iconSprite(['friends']), 5, 5); return c; })}" alt=""><h3>A parcel from ${esc(p.n)}</h3><p>${p.m ? esc(p.m) : 'There is no note, only a great deal of string.'}</p><div class="gift"><span data-tip="it:${s.id}">${ic(ITEMS[s.id])}${esc(s.n > 1 ? many(s.id, s.n) : itemName(s))}</span></div><p class="foot" id="pcw"></p><div class="row">${btnH('Undo the string', 'g go', 'data-k="1"')}</div></div>`); sfx('open');
+  const b = $('modal').querySelector('[data-k]'); b.onclick = async () => { b.disabled = true; const D = Vault.db.doc('post/' + p.id), done = () => { Parcels.half.delete(p.id); Parcels.in = Parcels.in.filter(q => q.id !== p.id); };
+    /* taken out of the post first and given second, so it cannot be had twice. When the answer gets lost on the way (half), it is still theirs next time */
+    try { if (!Parcels.half.has(p.id) && !(await D.get()).exists) { done(); $('pcw') && ($('pcw').textContent = 'Only string left. You must have opened this one somewhere else.'); return; } Parcels.half.set(p.id, p); await D.delete(); } catch (e) { b.disabled = false; $('pcw') && ($('pcw').textContent = 'The string will not come undone. Try again in a moment.'); return; } done(); takeStack(s); sfx('chest'); saveGame(1); UI.modal = 'x'; UI.close(); if (Parcels.in.length) UI.parcel(Parcels.in[0]); };
 };
 /* ---- sending one: what is in your hand, to somebody on the Roll ---- */
 UI.wrap = () => {

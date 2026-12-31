@@ -192,16 +192,3 @@ TIERS.forEach((t, i) => {
   unique('heckler' + i, 'crossbow', i, 'The Heckler', { desc: 'Every bolt goes on to a second foe. It always has something to add.', bounce: 1, ic: ['held', { type: 'crossbow', m: 'red' }], held: { type: 'crossbow', m: 'red' }, glow: 'gold' });
 });
 const ricochet = (b, p) => { if (p.hop || p.told) return; p.told = 1; const S = new Set([b]), T = nearestFoe(p.src, 120, b.x, b.y, S); if (!T) return; const a = Math.atan2(T.y - b.y, T.x - b.x); shoot(p.src, a, { x: b.x, y: b.y, spr: p.spr, spd: p.spd || 380, rng: 150, mult: p.mult * .7, kb: p.kb * .5, hop: 1, hits: S, pierce: 1 }); };
-
-/* ================= Beatrice ================= */
-const Pet = { a: null };
-function callPet() { G.stats.pet = G.stats.pet === 1 ? 2 : 1; sfx('honk', P.x, P.y, .5); hint(G.stats.pet === 1 ? 'Beatrice comes running. It is not a graceful sight.' : 'Beatrice goes home. She takes her time about it.'); if (G.stats.pet === 2 && Pet.a) { burst(Pet.a.x, Pet.a.y, 8, 'down', 14, 60); dropPet(); } }
-function dropPet() { const a = Pet.a; Pet.a = null; if (!a) return; for (const m of [G.map, G.world]) if (m) { const i = m.actors.indexOf(a); if (i >= 0) m.actors.splice(i, 1); } }
-function petTick(dt) {
-  if (G.stats.pet !== 1 || P.dead) { if (Pet.a) dropPet(); return; } let a = Pet.a; if (!a || !G.map.actors.includes(a)) { a = Pet.a = { kind: 'pet', type: 'petgoose', team: 2, party: 1, name: 'Beatrice', x: P.x - 14, y: P.y + 8, r: 5, st: {}, vx: 0, vy: 0, kx: 0, ky: 0, aim: 0, walk: 0, mass: 1, fly: 0, seed: 1, cd: 1, z: 0 }; G.map.actors.push(a); }
-  a.moving = Math.max(0, (a.moving || 0) - dt); if (a.emo && (a.emo[1] -= dt) <= 0) a.emo = null; if (a.hitT > 0 && a.hitT - dt <= 0) a.an = null; a.cd -= dt; const d = dist(a.x, a.y, P.x, P.y); if (d > 270 || P.horse && d > 120) { a.x = P.x - Math.cos(P.aim) * 14; a.y = P.y - Math.sin(P.aim) * 10; return; }
-  let T = G.lastFoe; if (!T || T.dead || T.D && T.D.toy || P.combat <= 0 || dist(T.x, T.y, P.x, P.y) > 130 || !G.map.actors.includes(T)) T = null;
-  if (T) { const q = dist(T.x, T.y, a.x, a.y) - T.r; a.aim = angLerp(a.aim, Math.atan2(T.y - a.y, T.x - a.x), .2); if (q > 12) steer(a, T.x, T.y, 118, dt); else if (a.cd <= 0) { a.cd = 1.15; a.hitT = .22; hurt(T, 2 + P.lvl * 1.1, a, { kb: 24 }); if (rnd() < .25) sfx('honk', a.x, a.y, .35); } return; }
-  if (d > 30) { steer(a, P.x, P.y, Math.min(220, P.spd * (P.horse ? 2 : 1) * (d > 70 ? 1.4 : .96)), dt); a.aim = Math.atan2(a.vy, a.vx); } else if (a.cd <= 0) { a.cd = 6 + rnd() * 14; a.aim = rnd() * TAU; if (rnd() < .4) { sfx('honk', a.x, a.y, .3); a.emo = [rnd.pick(['note', '...', '!']), 1.4]; } }
-}
-const patPet = a => { if (a.pat > G.clock) { a.emo = ['...', 1.4]; sfx('honk', a.x, a.y, .4); return; } a.pat = G.clock + 20; a.emo = ['heart', 1.8]; sfx('honk', a.x, a.y, .3); burst(a.x, a.y, 14, 'heal', 6, 30, { grav: -30 }); };

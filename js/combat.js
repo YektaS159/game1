@@ -27,7 +27,7 @@ function hit(a, b, mult, o = {}) {
 const bloodOf = b => b === P || b.kind === 'bot' ? 'blood' : b.bl || b.D && b.D.blood || ({ slime: 'goo', ooze: 'goo', skeleton: 'bone', skelarch: 'bone', skelguard: 'bone', ghost: 'soul', hollow: 'soul', sirhollow: 'soul', golem: 'stone', icegolem: 'ice', imp: 'fire', cinderking: 'fire', oldroot: 'leaf', silkmother: 'goo', ashwyrm: 'fire', strawking: 'straw', strawman: 'straw', strawdoll: 'straw' }[b.type] || 'blood');
 function hurt(b, d, a, o = {}) {
   if (b === P && P.roll > 0 && G.bout && a && a.team === 1 && !o.dot) rolled();
-  if (b.dead || b.iv > 0 || b.busy || b.team === 2 || b.kind === 'peer' || (b.puppet && (b.kind === 'bot' || (a !== P && !(a && a.party))))) return false; const raw = d; if (b === P && G.fish) G.fish = null;
+  if (b.dead || b.iv > 0 || b.busy || b.team === 2 || b.kind === 'peer' || (b.puppet && (b.kind === 'bot' || (a !== P && !(a && a.party))))) return false; if (b === P && a && !o.dot) { if (petBlock(a)) return false; if (a.kind === 'mob') { Pet.by = a; Pet.byT = 0; } } const raw = d; if (b === P && G.fish) G.fish = null;
   const ar = b === P ? P.def : (b.armor || 0); d *= 30 / (30 + ar * 1.2); if (b.D && b.D.straw) { if (o.eff === 'burn' || o.eff2 === 'burn' || (o.dot && b.st.burn > 0)) d *= 1.6; if (b.guise && !o.dot) b.found = 1; } if (b.weakT > G.clock) d *= 1.5; if (b.D && b.D.guard) { const k = b.D.guard(b, a, o); if (!k) { b.sq = .06; if (a === P && !(b.nopeT > G.clock)) { b.nopeT = G.clock + 1; floatText(b.x, b.y - 60, b.D.nope || 'No effect', '#dfe6ee', 1); sfx('clang', b.x, b.y, .4); } return false; } d *= k; } if (b === P && G.map.region(P.x, P.y) === 'town') d *= .5; d = Math.max(1, Math.round(d)); b.hp -= d; if (a && a.thief && b === P) b.hp = Math.max(6, b.hp); b.flash = .11; b.barT = 4; if (b.D && b.D.struck) b.D.struck(b, d); if (b === P && G.bout && a && !o.dot) boutHurt(a);
   const ang = o.ang ?? (a ? Math.atan2(b.y - a.y, b.x - a.x) : 0), kb = (o.kb ?? 90) / (b.mass || 1); if (kb) { b.kx += Math.cos(ang) * kb; b.ky += Math.sin(ang) * kb; } b.sq = .16;
   const mine = a === P || b === P; if (!o.dot) {
@@ -72,15 +72,15 @@ function die(b, a, ang = 0) {
 }
 function dropLoot(b) {
   const D = b.D, lv = b.lvl; if (D.spoils) D.spoils(b); if (D.gold) { const n = rnd.int(D.gold[0], D.gold[1]); if (n) dropGold(b.x, b.y, n * (1 + (lv - D.lvl) * .06)); }
-  for (const [id, c, lo = 1, hi = lo] of D.drops || []) {
-    if (rnd() > c * (b.elite ? 2 : 1)) continue; if (id.endsWith('_any')) { const t = ['copper', 'iron', 'steel', 'moon', 'ember'].indexOf(id.split('_')[0]); dropItem(b.x, b.y, rollGear(Math.max(0, t), b.boss ? .9 : b.elite ? .5 : 0), { shine: 1 }); continue; }
+  const luck = petLuck(); for (const [id, c, lo = 1, hi = lo] of D.drops || []) {
+    if (rnd() > c * (b.elite ? 2 : 1) * luck) continue; if (id.endsWith('_any')) { const t = ['copper', 'iron', 'steel', 'moon', 'ember'].indexOf(id.split('_')[0]); dropItem(b.x, b.y, rollGear(Math.max(0, t), b.boss ? .9 : b.elite ? .5 : 0), { shine: 1 }); continue; }
     const I = ITEMS[id]; if (!I) continue; let n = rnd.int(lo, hi); if (I.stack === 1 || n <= 3) for (let i = 0; i < n; i++) dropItem(b.x, b.y, I.type === 'weapon' ? gearSlot(id, rnd.int(1, 3)) : { id, n: 1 }, { shine: I.uniq || I.slot === 'ring' }); else { const k = Math.ceil(n / 4); while (n > 0) { dropItem(b.x, b.y, { id, n: Math.min(k, n) }); n -= k; } }
     if (I.uniq) { chat('loot', `${P.name} found ${I.name}!`); later(.4, () => { sfx('chest'); bannerText(I.name, 'A unique weapon'); }); }
   }
   if (b.elite) { dropGold(b.x, b.y, 12 + lv * 4); dropItem(b.x, b.y, rollGear(clamp(Math.floor(lv / 7), 0, 4), .5), { shine: 1 }); }
 }
 function playerDies(a) {
-  if (boutDown(a)) return;
+  if (boutDown(a) || petSave(a)) return;
   P.st = {}; P.act = P.atk = null; P.roll = 0; G.stats.deaths++; sfx('die'); shake(6); FX.flash = 1; FX.flashC = '#4a0c18'; burst(P.x, P.y, 10, 'blood', 30, 120, { life: .9 }); P.buffs.length = 0; const lost = knack('anselm') ? 0 : Math.min(P.gold, Math.round(P.gold * .08)); P.gold -= lost; post('death');
   UI.death(a && a.name ? (a.boss ? '' : a.kind === 'mob' ? 'a ' : '') + a.name : 'the valley', lost);
 }

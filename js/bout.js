@@ -183,7 +183,7 @@ function endBout(how) {
 }
 /* the page was closed in the middle of a bout: half the purse was kept for you */
 function boutDue() { const S = G.stats.lists; if (!S || !S.due) return; const [g, l] = S.due; S.due = 0; if (g > 0) gold(g); if (l > 0) giveItem('laurel', l, { quiet: 1 }); if (g > 0) later(3, () => { chat('sys', `The Lists kept half your purse for you: ${g} gold.`); toast(`${g} gold`, ['coin'], 'Your purse from the Lists'); }); }
-function boutReset() { G.bout = null; G.lobs.length = Loaf.list.length = 0; Pet.a = null; Object.assign(Crowd, { full: .22, cheer: 0, boo: 0, wave: null, shut: 0, on: 0, stay: 0, open: [0, 0] }); Crowd.gates[0] = Crowd.gates[1] = 0; for (const p of RAILS.west) p.solid = 0; boutStrip(''); }
+function boutReset() { G.bout = null; G.lobs.length = Loaf.list.length = 0; petReset(); Object.assign(Crowd, { full: .22, cheer: 0, boo: 0, wave: null, shut: 0, on: 0, stay: 0, open: [0, 0] }); Crowd.gates[0] = Crowd.gates[1] = 0; for (const p of RAILS.west) p.solid = 0; boutStrip(''); }
 /* what friends need to know: wave, stage, foes left, decree, waves done, best */
 const boutWire = () => { const B = G.bout, b = boutBest(); return B && B.own ? [B.w, STAGES.indexOf(B.stage), B.left, B.d, B.done, b] : b ? [0, null, 0, 0, 0, b] : 0; };
 

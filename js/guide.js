@@ -37,6 +37,8 @@ const gCount = i => { const q = P.quests.soil; return [q ? Math.min(6, q.p[i]) :
 /* things worth saying once, the first time they matter */
 const TIPS = {
   post: { ic: ['envelope'], when: () => postUp() && G.map === G.world && inFarm(P.x >> 4, P.y >> 4), say: () => `The flag is up, so there is post. Your mailbox stands by the front door. ${gE('Read it')}`, at: () => [65.9 * 16, 106.7 * 16 - 40] },
+  stray: { ic: ['petpic', 'dog'], now: 1, when: () => { const a = Object.values(Pet.st).find(a => a && dist(a.x, a.y, P.x, P.y) < 130); return !!a && P.combat <= 0; }, say: () => `Somebody without a home is sitting here. Walk up and ${gE('Look')}`, at: () => { const a = Object.values(Pet.st).find(a => a); return a ? [a.x, a.y - 34] : null; } },
+  pets: { ic: ['heart'], when: () => PETKEYS.some(k => petOwn(k) && petOwn(k).p === absDay()), say: () => 'Pat them once a day and give them something that they like. At three hearts and at five they learn something new.' },
   eat: { ic: ['bread'], when: () => P.en < P.maxEn * .22 && bestFood() >= 0, say: () => `Tired? ${Input.touch ? 'Tap the food button' : 'Press ' + KB('F')} to eat. Food gives back energy.` },
   hurt: { ic: ['heart'], now: 1, when: () => P.hp < P.maxHp * .42 && P.hp > 0 && bestFood() >= 0, say: () => `You are hurt. ${Input.touch ? 'Tap the food button' : 'Press ' + KB('F')} to eat something.` },
   special: { ic: ['held', { type: 'halberd', m: 'steel' }], when: () => G.stats.kills >= 4 && P.wep && P.combat > 0, say: () => Input.touch ? 'The two small round buttons are special moves. They cost energy.' : `${KB('Q')} and ${KB('R')} are your weapon's special moves. They cost energy.` },
