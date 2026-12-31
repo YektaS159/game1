@@ -37,7 +37,7 @@ const POSES = {
   up: { arms: [[8, -28], [-8, -28]], wave: 1.6 }, hold: { arms: [[4, -9], [-4, -9]], side: [[8, -9], [7, -8]], item: [0, -8], itemS: [10, -9] }, over: { arms: [[5, -30], [-5, -30]], side: [[3, -31], [-3, -31]], item: [0, -33], itemS: [0, -33] }, hug: { arms: [[2, -10], [-2, -12]], side: [[6, -11], [6, -9]], item: [0, -9], itemS: [8, -9] },
   face: { arms: [[4, -18], [-4, -18]], side: [[6, -18], [5, -17]] }, pray: { arms: [[1, -13], [-1, -13]], side: [[6, -14], [6, -13]] }, ear: { arms: [[6, -21], [-6, -9]], side: [[1, -21], [-2, -8]] }, point: { arms: [[13, -14], [-6, -8]], side: [[15, -15], [-2, -8]] }, hat: { arms: [[4, -26], [-6, -8]], side: [[5, -25], [-2, -8]] }, wave: { arms: [[9, -27], [-6, -8]], side: [[8, -27], [-2, -8]], wave: 2.4 },
   hips: { arms: [[7, -8], [-7, -8]], side: [[3, -8], [-3, -8]] }, sit: { drop: 4 }, sithold: { drop: 4, arms: [[4, -9], [-4, -9]], side: [[8, -9], [7, -8]], item: [0, -8], itemS: [10, -9] }, kneel: { drop: 6 }, kneelhold: { drop: 6, arms: [[4, -8], [-4, -8]], side: [[9, -7], [8, -6]], item: [0, -6], itemS: [11, -7] }, bow: { rot: .5, sy: .84 }, lie: { lie: 1 }, lean: { rot: .16 }, back: { rot: -.16 },
-  laugh: { arms: [[3, -9], [-3, -9]], side: [[5, -9], [3, -8]], bob: 9 }, sing: { arms: [[8, -15], [-8, -15]], side: [[9, -16], [-5, -10]], bob: 1.4 }, ham: { arms: [[9, -20], [-9, -14]], side: [[11, -20], [-7, -14]] }
+  slump: { drop: 4, rot: .62, arms: [[8, -8], [-8, -8]], side: [[11, -11], [9, -10]] }, reach: { arms: [[6, -22], [-6, -20]], side: [[12, -18], [10, -16]], item: [0, -24], itemS: [13, -18] }, laugh: { arms: [[3, -9], [-3, -9]], side: [[5, -9], [3, -8]], bob: 9 }, sing: { arms: [[8, -15], [-8, -15]], side: [[9, -16], [-5, -10]], bob: 1.4 }, ham: { arms: [[9, -20], [-9, -14]], side: [[11, -20], [-7, -14]] }
 };
 const CASTD = {
   paint(g, a) {
@@ -46,7 +46,7 @@ const CASTD = {
     if (q.lie) { blit(g, S, x, y - 5, false, { rot: (a.lieR || 1) * Math.PI / 2, py: 0 }); return 1; }
     const d = q.drop || 0, C = armCol(L), by = f === 1 ? 1 : 0, it = a.item, IP = v === 1 ? q.itemS : q.item, H = arms && (v === 1 ? q.side || arms : arms), wob = q.wave && !still ? Math.sin(G.clock * 7 + a.seed) * q.wave : 0;
     const thing = () => { if (it && IP) { const w = it.ax ?? it.width / 2, h = it.ay ?? it.height / 2; g.drawImage(it, Math.round(x + sg * IP[0] * k - w), Math.round(y + (IP[1] + d) * k + by - h)); } }, limbs = () => { if (H) H.forEach(([hx, hy], i) => limb(g, x + (v === 1 ? 0 : (i ? -5 : 5) * k), y + (-13 + d) * k + by, x + sg * (hx + wob * (i ? -1 : 1)) * k, y + (hy + d) * k + by, C[0], C[1], k)); };
-    if (v === 2) { thing(); limbs(); } if (d) { const h = S.ay - Math.round(d * k); g.save(); g.translate(x, y); if (fl) g.scale(-1, 1); g.drawImage(S, 0, 0, S.width, h, -S.ax, -S.ay + Math.round(d * k), S.width, h); g.restore(); } else blit(g, S, x, y, fl, q.rot || q.sy ? { rot: v === 1 ? (q.rot || 0) * sg : 0, sy: v === 1 ? 1 : q.sy || 1, sx: 1 } : null); if (v !== 2) { if (arms) limbs(); thing(); } return 1;
+    if (v === 2) { thing(); limbs(); } if (d) { const h = S.ay - Math.round(d * k); g.save(); g.translate(x, y); if (fl) g.scale(-1, 1); if (q.rot && v === 1) { g.translate(0, -7 * k); g.rotate(q.rot); g.translate(0, 7 * k); } g.drawImage(S, 0, 0, S.width, h, -S.ax, -S.ay + Math.round(d * k), S.width, h); g.restore(); } else blit(g, S, x, y, fl, q.rot || q.sy ? { rot: v === 1 ? (q.rot || 0) * sg : 0, sy: v === 1 ? 1 : q.sy || 1, sx: 1 } : null); if (v !== 2) { if (arms) limbs(); thing(); } return 1;
   }
 };
 const castBody = (look, o) => Object.assign({ kind: 'cast', human: 1, look, r: 6, st: {}, aim: Math.PI / 2, walk: 0, moving: 0, seed: rnd() * 9, D: CASTD, path: [], v: 46, vx: 0, vy: 0 }, o);
@@ -87,6 +87,8 @@ class Stagehand {
   turn(L, to) { for (const a of L) this.face(a, to); }
   go(a, ...pts) { let o = {}; const l = pts[pts.length - 1]; if (l && !Array.isArray(l) && typeof l === 'object') o = pts.pop(); a.path = pts.map(p => [this.X(p[0]), this.Y(p[1])]); a.v = o.v || 46; a.endF = o.face; a.still = o.still; return { who: a, tick: () => !a.path.length }; }
   jump(a, h = 9, sec = .32) { a.jmp = [0, sec, h]; return { tick: () => !a.jmp }; }
+  /* somebody at the door */
+  *knock(n = 3, v = .9, gap = .19) { for (let i = 0; i < n; i++) { sfx('knock', null, null, v); yield gap; } }
   emote(a, k, sec = 1.5) { a.emo = [k, sec, 0]; sfx('emo'); return sec > .8 ? .7 : sec; }
   /* a few words over somebody's head, for people who are only passing */
   bark(a, t, sec = 2.4) { a.say = t; a.sayT = sec; }
@@ -102,7 +104,7 @@ class Stagehand {
   ask(w, text, opts, mood = 0) { return sceneLine(this, w ? this.who(w) : null, text, mood, opts); }
   tell(text) { return sceneLine(this, null, text, 0); }
   /* a page, a label, a letter: something to look at until you have seen enough */
-  card(html, cls = '') { const s = this; let done = 0, t = 0; return { line: 0, tick(dt) { if (!t) { $('scc').innerHTML = `<div class="${cls}">${html}</div>`; $('scc').className = 'on'; sfx('page'); } t += dt; if (done) { $('scc').className = ''; $('scc').innerHTML = ''; sfx('ui'); return true; } return false; }, press(c) { if (c === 'go' && t > .35) done = 1; } }; }
+  card(html, cls = '') { const s = this; let done = 0, t = 0; return { line: 0, page: 1, tick(dt) { if (!t) { $('scc').innerHTML = `<div class="${cls}">${html}</div>`; $('scc').className = 'on'; sfx('page'); } t += dt; if (done) { $('scc').className = ''; $('scc').innerHTML = ''; sfx('ui'); return true; } return false; }, press(c) { if (c === 'go' && t > .35) done = 1; } }; }
   /* ---- things to do ---- */
   task(kb, touch) { const h = kb == null ? '' : Input.touch && touch != null ? touch : kb, e = $('sct'); if (e.h !== h) { e.h = h; e.innerHTML = h; e.className = h ? 'on' : ''; } }
   pads(L) { const b = $('scp'), h = L.map(([c, t]) => `<button class="tb st-${c}" data-c="${c}">${t}</button>`).join(''); if (b.h === h) return; b.h = h; b.innerHTML = h; for (const e of b.querySelectorAll('[data-c]')) { const up = () => { e.classList.remove('on'); scenePress(e.dataset.c, 0); }; e.addEventListener('pointerdown', q => { q.preventDefault(); q.stopPropagation(); sndInit(); e.classList.add('on'); scenePress(e.dataset.c, 1); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) e.addEventListener(n, up); } }
@@ -113,7 +115,7 @@ class Stagehand {
       free: 1, spots: o.spots, pos, tick(dt) {
         t += dt; s.joy = 1; const [ix, iy] = moveVec(), m = G.map; if (ix || iy) { const x = me.x, y = me.y, k = (o.slow ? o.slow() : 1) * v * dt; m.move(me, ix * k, iy * k); if (o.fence) { me.x = clamp(me.x, s.X(o.fence[0]), s.X(o.fence[2])); me.y = clamp(me.y, s.Y(o.fence[1]), s.Y(o.fence[3])); } me.aim = Math.atan2(iy, ix); walked(me, dist(x, y, me.x, me.y)); }
         near = null; let b = 1e9; for (const p of o.spots()) { const [x, y] = pos(p), d = dist(x, y, me.x, me.y); if (p.auto) { if (d < (p.r || 18)) { this.result = p; s.joy = 0; s.task(); s.pads([]); return true; } continue; } if (d < (p.r || 24) && d < b) { b = d; near = p; } }
-        s.near = near ? [...pos(near), near.t] : null; s.pads(near ? [['go', (near.t || 'Use').split(' ')[0]]] : []); const w = near ? `<kbd>E</kbd>${near.t}` : o.text || ''; s.task(w, near ? near.t : o.touch || o.text || ''); if (o.tick) o.tick(dt);
+        s.near = near ? [...pos(near), near.t] : null; s.pads([...(near ? [['go', (near.t || 'Use').split(' ')[0]]] : []), ...(o.pads || [])]); const w = near ? `<kbd>E</kbd>${near.t}` : o.text || ''; s.task(w, near ? near.t : o.touch || o.text || ''); if (o.tick) o.tick(dt);
         if (this.used) { this.result = this.used; this.used = null; s.near = null; s.task(); s.pads([]); s.joy = 0; return true; } return !!(o.until && o.until());
       }, press(c) { if (c === 'go' && near && t > .2) { this.used = near; sfx('ui'); } }
     };
@@ -149,7 +151,7 @@ function sceneLine(s, w, text, mood, opts) {
   const pickOne = i => { if (done || since < .16) return; self.result = i; done = 1; sfx('ui'); }, mark = () => { [...box().querySelectorAll('.opts .btn')].forEach((b, i) => b.classList.toggle('sel', i === sel && !Input.touch)); };
   const self = {
     line: 1, opts, text: T, tick(dt) {
-      if (!up) { up = 1; paint = sceneTalk(s, w, opts); if (w && w.a) s.speaker = w.a; } const L = $('scl'), E = [...T]; if (!typed()) { if (hold > 0) hold -= dt; else { n += dt * 54; const i = Math.min(T.length, Math.floor(n)); if (i !== L.n) { L.n = i; L.innerHTML = esc(T.slice(0, i)) + (i < T.length ? `<s>${esc(T.slice(i))}</s>` : ''); const c = T[i - 1]; if (PAUSE[c] && (T[i] === ' ' || i === T.length)) hold = PAUSE[c]; if (i % 3 === 0 && w && !w.mute) { Snd.tp = w.tone || 1; sfx('talk'); } } } } else if (L.n !== T.length) { L.n = T.length; L.textContent = T; }
+      if (!up) { up = 1; paint = sceneTalk(s, w, opts); s.speaker = w && w.a || null; } const L = $('scl'), E = [...T]; if (!typed()) { if (hold > 0) hold -= dt; else { n += dt * 54; const i = Math.min(T.length, Math.floor(n)); if (i !== L.n) { L.n = i; L.innerHTML = esc(T.slice(0, i)) + (i < T.length ? `<s>${esc(T.slice(i))}</s>` : ''); const c = T[i - 1]; if (PAUSE[c] && (T[i] === ' ' || i === T.length)) hold = PAUSE[c]; if (i % 3 === 0 && w && !w.mute) { Snd.tp = w.tone || 1; sfx('talk'); } } } } else if (L.n !== T.length) { L.n = T.length; L.textContent = T; }
       if (paint) paint(mood, !typed() && hold <= 0 && Math.floor(n) % 6 < 4 && /[a-z]/i.test(T[Math.floor(n)] || '') ? 1 : 0); if (typed()) { if (!since) { box().classList.add('done'); if (opts) { const b = box().querySelector('.opts'); b.innerHTML = opts.map((q, i) => btnH(esc(q), '', `data-o="${i}"`)).join(''); for (const e of b.querySelectorAll('[data-o]')) { e.addEventListener('pointerdown', v => v.stopPropagation()); e.onclick = () => pickOne(+e.dataset.o); } mark(); } } since += dt; } return !!done;
     },
     press(c) { if (!typed()) { if (c === 'go') { n = T.length; hold = 0; } return; } if (!opts) { if (c === 'go') { done = 1; sfx('ui'); } return; } if (c === 'up' || c === 'left') { sel = (sel + opts.length - 1) % opts.length; mark(); sfx('ui'); } else if (c === 'down' || c === 'right') { sel = (sel + 1) % opts.length; mark(); sfx('ui'); } else if (c === 'go') pickOne(sel); else if (/^n\d$/.test(c) && opts[c[1] - 1]) pickOne(c[1] - 1); }
@@ -219,6 +221,8 @@ function sceneOver() {
 /* over the ground and the people, before the words */
 function sceneBars(g, X, Y, L) {
   const s = G.scn; for (const a of s.cast) { if (a.hid > 0) continue; const h = (a.tall || (a.human ? 34 * (a.look && a.look.k || 1) : a.sprite ? a.sprite.ay : 24)) + (a.z || 0) - (POSES[a.pose] && POSES[a.pose].drop || 0); if (a.emo) { const e = emoSpr(a.emo[0]), u = Math.min(1, a.emo[2] * 7), y = Math.round(a.y - Y - h - 1 - (reduceMotion ? 0 : Math.sin(u * Math.PI) * 4)); g.drawImage(e, Math.round(a.x - X) - 9, y - 18); } if (a.sayT > 0) L.push([a.x, a.y - h - 6, a.say, null, 1, 'say']); }
+  /* who is talking, when there are several who might be */
+  const k = s.speaker; if (s.main.line && k && s.cast.includes(k) && !(k.hid > 0) && !k.emo) { const h = (k.tall || (k.human ? 34 * (k.look && k.look.k || 1) : k.sprite ? k.sprite.ay : 24)) + (k.z || 0) - (POSES[k.pose] && POSES[k.pose].drop || 0), x = Math.round(k.x - X), y = Math.round(k.y - Y - h - 7 + (reduceMotion ? 0 : Math.sin(G.clock * 4) * 1.2)); g.fillStyle = '#1a1120'; for (const [i, w] of [[0, 11], [1, 11], [2, 11], [3, 9], [4, 7], [5, 5], [6, 3]]) g.fillRect(x - (w >> 1), y - 1 + i, w, 1); g.fillStyle = '#f6ecd4'; for (const [i, w] of [[0, 9], [1, 9], [2, 7], [3, 5], [4, 3], [5, 1]]) g.fillRect(x - (w >> 1), y + i, w, 1); }
   if (s.main.draw) s.main.draw(g, X, Y); if (s.draw) s.draw(g, X, Y); if (s.near) { const q = reduceMotion ? 0 : Math.round(Math.sin(G.clock * 5)), x = Math.round(s.near[0] - X), y = Math.round(s.near[1] - Y) - 30 + q; g.fillStyle = '#1a1120'; g.fillRect(x - 5, y - 1, 10, 3); g.fillRect(x - 4, y + 2, 8, 1); g.fillRect(x - 3, y + 3, 6, 1); g.fillRect(x - 2, y + 4, 4, 1); g.fillStyle = '#ffd84a'; g.fillRect(x - 4, y, 8, 1); g.fillRect(x - 3, y + 1, 6, 1); g.fillRect(x - 2, y + 2, 4, 1); g.fillRect(x - 1, y + 3, 2, 1); }
 }
 /* the crisp part: tasks, darkness and the title */
@@ -233,7 +237,9 @@ Object.assign(SFX, { emo(v) { tone('triangle', 620, 930, .07, .07 * v); } });
 
 /* ================= what stays, and the book of memories ================= */
 /* a scene can leave something behind: SCN[k].dress(W, saved) puts it in the valley, SCN[k].stir(dt, saved) keeps it going, SCN[k].night(saved) runs each morning */
-function sceneStays() { if (!G.world) return; for (const p of G.world.props.filter(p => p.stayed)) G.world.remove(p); for (const k in G.stats && G.stats.scn || {}) if (SCN[k] && SCN[k].dress) SCN[k].dress(G.world, G.stats.scn[k]); }
+function sceneStays() { if (!G.world) return; guestsGo(); for (const p of G.world.props.filter(p => p.stayed)) G.world.remove(p); for (const k in G.stats && G.stats.scn || {}) if (SCN[k] && SCN[k].dress) SCN[k].dress(G.world, G.stats.scn[k]); }
 const stayProp = (k, x, y, o) => deco(G.world, k, x, y, Object.assign({ solid: 0, stayed: 1 }, o));
 function stayTick(dt) { const S = G.stats.scn; if (S) for (const k in S) if (SCN[k] && SCN[k].stir) SCN[k].stir(dt, S[k]); }
+/* what the remembered scenes do overnight */
+function sceneNights() { const S = G.stats.scn; if (S) for (const k in S) if (SCN[k] && SCN[k].night) SCN[k].night(S[k]); }
 UI.remember = k => { toast(SCN[k].n, ['heart'], 'You will remember this'); if (SCN[k].stay) later(1.2, () => hint(SCN[k].stay)); };
