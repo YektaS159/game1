@@ -72,13 +72,13 @@ function paintChunk(map, cx, cy) {
   const S = CPX, M = 7, B = FACE + 3, W = S + M * 2, H = S + M + B, x0 = cx * S - M, y0 = cy * S - M, tt = new Uint8Array(W * H), out = new Px(S, S), sea = map.season, inv = map.id !== 'world';
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) tt[j * W + i] = map.terrainPx(x0 + i, y0 + j);
   const G = GROUND, win = sea === 'winter';
-  const pals = []; pals[T.GRASS] = G[sea]; pals[T.FOREST] = G.forest[sea]; pals[T.DGRASS] = G.dgrass[sea]; pals[T.DIRT] = win && !inv ? G.dirtW : G.dirt; pals[T.SAND] = G.sand; pals[T.MUD] = G.mud; pals[T.SNOW] = G.snow; pals[T.ASH] = G.ash; pals[T.CAVE] = map.pal === 'ice' ? G.caveI : map.pal === 'fire' ? G.caveF : G.cave; pals[T.ICE] = G.ice; pals[T.SLAB] = G.slab;
+  const pals = []; pals[T.GRASS] = G[sea]; pals[T.FOREST] = G.forest[sea]; pals[T.DGRASS] = G.dgrass[sea]; pals[T.DIRT] = win && !inv ? G.dirtW : G.dirt; pals[T.SAND] = G.sand; pals[T.MUD] = G.mud; pals[T.SNOW] = G.snow; pals[T.ASH] = G.ash; pals[T.CAVE] = map.pal === 'ice' ? G.caveI : map.pal === 'fire' ? G.caveF : G.cave; pals[T.ICE] = G.ice; pals[T.SLAB] = G.slab; if (map.hc) { shorePals(map, pals); shoreHeights(map, cx, cy, tt, W, M); }
   const c = out.c;
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const px = cx * S + x, py = cy * S + y, i = (y + M) * W + x + M, t = tt[i]; let col = 0;
     const hs = hash2(px, py);
     if (t === T.VOID) { c[y * S + x] = inv ? G.cwall[0] : R.black[0]; continue; }
-    if (LIQ[t]) {
+    if (LIQ[t] && !(map.hc && tt[i - W] !== T.PLANK && tt[i - 2 * W] !== T.PLANK && tt[i - 3 * W] !== T.PLANK && tt[i - 4 * W] !== T.PLANK)) {
       let shore = 9; for (let d = 1; d <= 6 && shore === 9; d++) { if (!LIQ[tt[i - d]] || !LIQ[tt[i + d]] || !LIQ[tt[i - d * W]] || !LIQ[tt[i + d * W]]) shore = d; }
       const up = !LIQ[tt[i - W]] ? 1 : !LIQ[tt[i - 2 * W]] ? 2 : !LIQ[tt[i - 3 * W]] ? 3 : !LIQ[tt[i - 4 * W]] ? 4 : 0;
       if (t === T.LAVA) { if (up && up <= 3) col = G.rockA[3 - up]; else if (shore <= 2) col = R.fire[4]; else if (shore <= 4 && (px + py) % 2) col = R.fire[3]; }
@@ -89,7 +89,7 @@ function paintChunk(map, cx, cy) {
     }
     if (HIGH[t]) {
       let d = 0; while (d < FACE && HIGH[tt[i + (d + 1) * W]]) d++;
-      const reg = REGK[map.reg[clamp(py >> 4, 0, map.h - 1) * map.w + clamp(px >> 4, 0, map.w - 1)]], RK = t === T.WALL ? R.stone : t === T.CWALL ? (map.pal === 'ice' ? G.caveI : map.pal === 'fire' ? G.caveF : G.cave) : reg === 'cinder' ? G.rockA : reg === 'frost' ? G.rockS : G.rock;
+      const reg = REGK[map.reg[clamp(py >> 4, 0, map.h - 1) * map.w + clamp(px >> 4, 0, map.w - 1)]], RK = t === T.WALL ? R.stone : t === T.CWALL ? (map.pal === 'ice' ? G.caveI : map.pal === 'fire' ? G.caveF : G.cave) : reg === 'cinder' ? G.rockA : reg === 'frost' ? G.rockS : map.hc ? G.slate : G.rock;
       if (d < FACE) {
         if (t === T.WALL || map.pal === 'crypt') { col = brick(RK, px, FACE - d + (cy * S + y - (FACE - d)) * 0, 3); if (d < 3) col = mixc(col, INK, .35); if (d > FACE - 3) col = RK[4]; }
         else { const st = vnoise(px * .16, d * .09 + 3 + (py >> 6)), cr = vnoise(px * .35 + 7, d * .22), v = d / FACE * .34 + st * .62 + (cr < .24 ? -.3 : 0) + (d > FACE - 3 ? .3 : 0); col = RK[clamp(Math.floor(v * 5 + BAYER[(py & 3) * 4 + (px & 3)] * .6), 0, 4)]; if (d < 3) col = mixc(col, INK, .4); }
@@ -111,7 +111,8 @@ function paintChunk(map, cx, cy) {
     } else if (t === T.SLAB) {
       const u = ((px % 16) + 16) % 16, v = ((py % 16) + 16) % 16, h = hash2(px >> 4, py >> 4, 6); col = u === 15 || v === 15 ? G.slab[0] : u === 0 || v === 0 ? G.slab[4] : G.slab[h > .7 ? 3 : h < .2 ? 1 : 2]; if (vnoise(px * .24, py * .24) > .78) col = G.slab[1];
     } else {
-      const P = pals[t] || G.dirt, n = vnoise(px * .017 + 3, py * .017) * .5 + vnoise(px * .07, py * .07 + 9) * .32 + vnoise(px * .26, py * .26) * .18; let v = .12 + n * .74;
+      const P = pals[t] || G.dirt; const n = vnoise(px * .017 + 3, py * .017) * .5 + vnoise(px * .07, py * .07 + 9) * .32 + vnoise(px * .26, py * .26) * .18; let v = .12 + n * .74;
+      if (t === T.FLAT || LIQ[t] || map.hc && t === T.SAND) { c[y * S + x] = shoreColour(map, t, px, py, n, hs); continue; }
       if (t === T.SAND) v = .3 + n * .5 + Math.sin((px * .25 + py * .9) * .32 + vnoise(px * .05, py * .05) * 9) * .07;
       if (t === T.ICE) v = .35 + n * .4 + (((px + py * 2 + Math.floor(vnoise(px * .04, py * .04) * 60)) % 41) < 2 ? .35 : 0);
       if (t === T.ASH && vnoise(px * .11 + 70, py * .11) > .8 && Math.abs(vnoise(px * .2, py * .2 + 30) - .5) < .06) { c[y * S + x] = R.fire[hs > .5 ? 2 : 1]; continue; }
@@ -148,6 +149,7 @@ function stamp(k, v, sea) {
   if (k === 'drift') { p.ell(0, -2, 6, 2, R.snow, { lo: .3 }); }
   if (k === 'lily') { p.ell(0, -3, 4, 2.6, R.leaf, { clip: (x, y) => !(x > 0 && Math.abs(y) < x * .4) }); if (v % 2) { p.ell(-1, -4, 1.6, 1.3, R.pink); } }
   if (k === 'shell') { p.ell(0, -2, 1.8, 1.4, v % 2 ? R.pink : R.cream); }
+  if (SHORE_STAMPS[k]) SHORE_STAMPS[k](p, v);
   return stamps[key] = p.canvas();
 }
 function decorate(map, g, cx, cy) {
@@ -155,7 +157,7 @@ function decorate(map, g, cx, cy) {
   for (let ty = cy * CH - 1; ty <= cy * CH + CH; ty++) for (let tx = cx * CH - 1; tx <= cx * CH + CH; tx++) {
     const t = map.tile(tx, ty), h = hash2(tx, ty, 21), h2 = hash2(tx, ty, 22), v = Math.floor(h2 * 9); let k = null;
     if (t === T.GRASS) k = h < .3 ? 'tuft' : h > .94 ? 'flower' : null; else if (t === T.FOREST) k = h < .24 ? 'ftuft' : h < .34 ? 'fern' : h > .9 ? 'leaf' : null; else if (t === T.DGRASS) k = h < .25 ? 'dtuft' : h > .97 ? 'bone' : null;
-    else if (t === T.DIRT) k = h < .07 ? 'pebble' : null; else if (t === T.MUD) k = h < .12 ? 'puddle' : h < .2 ? 'dtuft' : null; else if (t === T.SNOW) k = h < .1 ? 'drift' : h < .14 ? 'pebble' : null; else if (t === T.CAVE) k = h < .1 ? 'pebble' : h < .16 ? 'crack' : h > .985 ? 'bone' : null; else if (t === T.SAND) k = h < .05 ? 'shell' : h < .1 ? 'pebble' : null; else if (t === T.WATER && map.region(tx * 16, ty * 16) === 'swamp') k = h < .22 ? 'lily' : null; else if (t === T.ASH) k = h < .08 ? 'pebble' : h > .98 ? 'bone' : null; else if (t === T.SLAB) k = h < .05 ? 'pebble' : h > .98 ? 'bone' : null;
+    else if (t === T.DIRT) k = h < .07 ? 'pebble' : null; else if (t === T.MUD) k = h < .12 ? 'puddle' : h < .2 ? 'dtuft' : null; else if (t === T.SNOW) k = h < .1 ? 'drift' : h < .14 ? 'pebble' : null; else if (t === T.CAVE) k = h < .1 ? 'pebble' : h < .16 ? 'crack' : h > .985 ? 'bone' : null; else if (t === T.SAND) k = h < .05 ? 'shell' : h < .1 ? 'pebble' : null; else if (t === T.WATER && map.region(tx * 16, ty * 16) === 'swamp') k = h < .22 ? 'lily' : null; else if (t === T.ASH) k = h < .08 ? 'pebble' : h > .98 ? 'bone' : null; else if (t === T.FLAT) k = flatStamp(h, h2); else if (t === T.SLAB) k = h < .05 ? 'pebble' : h > .98 ? 'bone' : null;
     if (map.soil.has(ty * map.w + tx) || map.id === 'world' && t === T.SAND && tx >= RING.x0 && tx < RING.x1 && ty >= RING.y0 && ty < RING.y1) k = null;
     if (k) g.drawImage(stamp(k, v, sea), (tx - cx * CH) * 16 + Math.floor(h2 * 10) - 4, (ty - cy * CH) * 16 + Math.floor(hash2(tx, ty, 23) * 8) - 2);
   }

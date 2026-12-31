@@ -130,7 +130,7 @@ function house(key, o, lit) {
     if (o.chim != null) p.part(q => { q.rect(o.chim - 5, -wh - rh - 12, 11, 26, (i, j) => brick(R.stone, i, j, 2)); q.rect(o.chim - 6, -wh - rh - 14, 13, 3, (i, j) => R.stone[j === 0 ? 4 : 2]); q.rect(o.chim - 3, -wh - rh - 14, 7, 1, R.black[1]); });
     p.part(q => {
       q.rect(L, -wh, w, wh, (i, j) => { const sh = j < 6 ? 1.1 : 0, n = hash2(i >> 1, j >> 1, 1) * .5; if (o.stone) { const c = brick(R.stone, i, j, 4); return j < 5 ? mixc(c, INK, .3) : c; } return W[clamp(Math.floor(3.5 + n - sh - (i / w) * .7), 1, 4)]; });
-      if (!o.stone) {
+      if (!o.stone && !o.plain) {
         const beam = (x, y, bw, bh) => q.rect(x, y, bw, bh, (i, j) => bw < bh ? T[i === 0 ? 3 : i === bw - 1 ? 1 : 2] : T[j === 0 ? 3 : j === bh - 1 ? 1 : 2]);
         const n = Math.max(2, Math.round(w / 20)), st = (w - 3) / n;
         for (let i = 0; i < n; i++) if (!(o.win || []).some(z => z[0] + z[2] > L + i * st + 3 && z[0] < L + (i + 1) * st) && !(o.door != null && o.door + 8 > L + i * st && o.door - 8 < L + (i + 1) * st)) { const a = L + i * st + 3, b = L + (i + 1) * st; for (let k = 0; k < 2; k++) (i % 2 ? q.line(a, -4 - k, b, -wh + 5 - k, T[2 - k]) : q.line(a, -wh + 5 - k, b, -4 - k, T[2 - k])); }

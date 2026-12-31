@@ -75,3 +75,6 @@ SHEETS.lists = function (cv, s) {
   it.push(PAVS.prize(), PAVS.leech(), propSprite('listsign'), propSprite('goldgoose'), propSprite('champflag'), gatePost('red'), gatePost('blue')); for (let i = 0; i < 4; i++) it.push(pennant(i, 'blue')); it.push(brazierSpr(0), brazierSpr(1), '\n'); for (let i = 0; i < 5; i++) it.push(railH(i)); for (let i = 0; i < 5; i++) it.push(railV(i)); for (let i = 0; i < 3; i++) it.push(gateV(i)); this.grid(cv, s, it, 860, 3);
 };
 SHEETS.stand = function (cv, s) { this.grid(cv, s, [standBack(), '\n', standFront(), '\n', standRoof(), '\n', standRise(), portcullis()], 400, 3); };
+SHEETS.isle = function (cv, s) {
+  this.grid(cv, s, [lighthouse(), lighthouse(true), hullhouse(), hullhouse(true), '\n', houseSprite('fishA'), houseSprite('fishB', true), houseSprite('reeve'), propSprite('rose'), '\n', propSprite('wreck'), propSprite('whale'), '\n', ...[0, 1, 2, 3].map(f => wayPole(f, f % 3)), ...['gauge', 'pillar', 'pillarB', 'pillarC', 'cross', 'knellbell', 'seaaltar', 'moor', 'potstack', 'netrack', 'washing', 'driftlog', 'kelpheap', 'anchor', 'thrift', 'marramtuft', 'gorse', 'crabrock'].map(propSprite)], 640, 4, '#8c9a78');
+};
