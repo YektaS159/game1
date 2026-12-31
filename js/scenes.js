@@ -214,7 +214,7 @@ function sceneTick(dt) {
 function sceneEnd() {
   const s = G.scn; if (!s || s.over_) return; s.over_ = 1; const go = () => { if (G.fadeDir) { later(.2, go); return; } fadeTo(() => {
     const { k, D, again, was } = s; sceneOver(); if (again) { UI.open('quests', 'memories'); return; }
-    scnS()[k] = { d: absDay(), p: s.pick }; G.time = Math.max(G.time, Math.min((D.end || 0) * 60, 25.5 * 60)); P.fr[k] = Math.min(100, (P.fr[k] || 0) + 6); if (D.leave && was.map === G.world) enterWorld(D.leave[0] * 16, D.leave[1] * 16); if (D.gift) takeGift(D.gift(s.pick)); sceneStays(); UI.remember(k); saveGame(1);
+    scnS()[k] = { d: absDay(), p: s.pick }; G.time = Math.max(G.time, Math.min((D.end || 0) * 60, 25.5 * 60)); P.fr[k] = Math.min(100, (P.fr[k] || 0) + 6); if (D.leave && was.map === G.world) enterWorld(D.leave[0] * 16, D.leave[1] * 16); if (D.gift) takeGift(D.gift(s.pick)); P.iv = Math.max(P.iv || 0, 3); sceneStays(); UI.remember(k); saveGame(1);
   }); }; go();
 }
 /* put the valley back exactly as it was */
