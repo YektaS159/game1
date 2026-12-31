@@ -239,7 +239,7 @@ function sceneWords(o) {
 }
 /* a scene can paint the whole picture by itself: pic(g, w, h), with the camera set by stageCam */
 function drawScenePic() { const s = G.scn, g = View.b, k = View.S, o = View.g; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = false; View.labels.length = View.lights.length = 0; s.pic(g, View.vw, View.vh); o.setTransform(1, 0, 0, 1, 0, 0); o.imageSmoothingEnabled = false; o.drawImage(View.buf, View.ox, View.oy, View.vw * k, View.vh * k); sceneWords(o); }
-Object.assign(SFX, { emo(v) { tone('triangle', 620, 930, .07, .07 * v); } });
+Object.assign(SFX, { gallop(v) { for (let i = 0; i < 4; i++) for (const [d, k] of [[0, .8], [.09, 1], [.17, .7]]) { hiss(.05, .2 * v * k * (1 - i * .18), 'lowpass', 520, 130, 1, i * .34 + d); tone('sine', 120, 62, .06, .16 * v * k * (1 - i * .18), i * .34 + d); } }, emo(v) { tone('triangle', 620, 930, .07, .07 * v); } });
 
 /* ================= what stays, and the book of memories ================= */
 /* a scene can leave something behind: SCN[k].dress(W, saved) puts it in the valley, SCN[k].stir(dt, saved) keeps it going, SCN[k].night(saved) runs each morning */
