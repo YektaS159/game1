@@ -18,7 +18,7 @@ UI.gift = (r, n) => {
 UI.peerTalk = a => {
   const r = a.r_, s = UI.giftable(), opts = [['Wave', () => UI.wave('note'), 'g']]; P.aim = Math.atan2(a.y - P.y, a.x - P.x);
   if (s) { opts.push([`Give ${itemName(s)}`, () => UI.gift(r, 1)]); if (s.n > 1) opts.push([`Give all ${s.n}`, () => UI.gift(r, s.n)]); } opts.push(['Goodbye', null]);
-  UI.dialog({ who: r.name, role: `A real player, ${fighter(r)}`, look: r.look, text: s ? `You are holding ${s.n > 1 ? s.n + ' x ' : ''}${itemName(s)}. Hand it over?` : 'To give something, hold it in your hotbar and talk to them again.', opts });
+  UI.dialog({ who: r.name + (r.ti ? ' ' + r.ti : ''), role: `A real player, ${fighter(r)}`, look: r.look, text: s ? `You are holding ${s.n > 1 ? s.n + ' x ' : ''}${itemName(s)}. Hand it over?` : 'To give something, hold it in your hotbar and talk to them again.', opts });
 };
 UI.travel = id => {
   const r = Net.peers.get(id); if (!r || P.dead) return; if (P.combat > 0) { hint('Not while fighting.'); sfx('no'); return; } if (r.away) { hint(`${r.name} has stepped away.`); return; }
@@ -28,7 +28,7 @@ UI.travel = id => {
   fadeTo(() => { if (G.map !== G.world) enterWorld(q[0], q[1]); else { P.x = q[0]; P.y = q[1]; for (const m of P.party) { m.x = q[0] + rnd.range(-14, 14); m.y = q[1] + 8; m.path = null; } G.cam.x = P.x; G.cam.y = P.y; } ring(P.x, P.y, 4, 40, .5, '#b5e6ee', 3); });
 };
 
-const friendRow = r => `<div class="ware friend"><img src="${faceURL(r)}" alt="" width="52" height="52"><div><b>${esc(r.name)}${r.me ? ' <small>(your other tab)</small>' : ''}</b><i>${esc(cap1(fighter(r)))}. ${esc(r.away ? 'Stepped away' : Net.where(r))}</i></div>${btnH('Wave', '', `data-wv="${esc(r.id)}"`)}${btnH('Go to them', r.away || r.home && !r.map ? 'off' : 'g', `data-go="${esc(r.id)}"`)}</div>`;
+const friendRow = r => `<div class="ware friend"><img src="${faceURL(r)}" alt="" width="52" height="52"><div><b>${esc(r.name)}${r.ti ? ' ' + esc(r.ti) : ''}${r.me ? ' <small>(your other tab)</small>' : ''}</b><i>${esc(cap1(fighter(r)))}. ${esc(r.away ? 'Stepped away' : Net.where(r))}</i></div>${btnH('Wave', '', `data-wv="${esc(r.id)}"`)}${btnH('Go to them', r.away || r.home && !r.map ? 'off' : 'g', `data-go="${esc(r.id)}"`)}</div>`;
 const HOWTO = `<ul class="how"><li>${ic(['scroll'])}<span>Invite people to this page and send them the link. They need to be signed in to Claude.</span></li><li>${ic(['held', { type: 'axe', m: 'steel' }])}<span>Whoever has the game open shares your monsters, bosses, raids and mine floors. Everyone gets their own loot.</span></li><li>${ic(['crop', 'turnip'])}<span>Your farm, gold and quests stay yours. Hand over gifts by talking to each other.</span></li></ul>`;
 PAGES.friends = p => {
   const L = Net.list(); p.innerHTML = `<h2>Friends <small>${L.length ? `${L.length} ${L.length > 1 ? 'players are' : 'player is'} here with you` : Net.live ? 'Nobody else has the game open' : ''}</small></h2>${L.length ? `<div class="wares">${L.map(friendRow).join('')}</div>` : ''}${Net.live ? HOWTO : '<p>Playing together is not available in this window. Open the game from its link while signed in to Claude, and it will switch on by itself.</p>'}<div class="row">${inviteH()}</div><p class="foot">Travellers with a guild tag are computer-controlled. Talk to one and they can join your party too.</p>`;

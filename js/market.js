@@ -77,7 +77,7 @@ UI.prizes = () => {
 };
 
 /* ---- Nathaniel Crake takes one wager at a time ---- */
-const oddsOn = w => { const b = boutBest(); return b >= w ? { 5: 1.25, 10: 1.7, 15: 2.6 }[w] : { 5: 1.6, 10: 3, 15: 7 }[w]; };
+const oddsOn = w => { const b = boutBest(), o = b >= w ? { 5: 1.25, 10: 1.7, 15: 2.6 }[w] : { 5: 1.6, 10: 3, 15: 7 }[w]; return knack('crake') ? Math.round(o * 11.5) / 10 : o; };
 UI.bets = () => {
   UI.show('shop', ''); let stake = 50; UI.redo = () => {
     const S = listsDay(), most = Math.min(P.gold, 200 + P.lvl * 60), L = [50, 100, 250, 500, 1000].filter(v => v <= Math.max(50, most)); if (stake > most) stake = L[L.length - 1];

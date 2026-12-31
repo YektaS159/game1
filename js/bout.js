@@ -65,7 +65,7 @@ function boutBoard() {
 }
 
 /* ---- getting in ---- */
-const newBout = o => { const S = listsDay(); return Object.assign({ own: 1, w: 0, done: 0, stage: 'intro', t: 0, left: 0, Q: [], gap: 0, idle: 0, fav: S.fed ? 60 : 30, kick: (S.fed ? 1.5 : 1) * seenIt(S.n - 1), dull: seenIt(S.n - 1), gold: 0, laurel: 0, d: decreeOf(absDay()), why: '', whyT: 0, hold: 0, kills: 0, first: S.n === 1, x0: P.x, y0: P.y, hudT: 0 }, o); };
+const newBout = o => { const S = listsDay(); return Object.assign({ own: 1, w: 0, done: 0, stage: 'intro', t: 0, left: 0, Q: [], gap: 0, idle: 0, fav: (S.fed ? 60 : 30) + (knack('aldith') ? 15 : 0), kick: (S.fed ? 1.5 : 1) * seenIt(S.n - 1), dull: seenIt(S.n - 1), gold: 0, laurel: 0, d: decreeOf(absDay()), why: '', whyT: 0, hold: 0, kills: 0, first: S.n === 1, x0: P.x, y0: P.y, hudT: 0 }, o); };
 function startBout() {
   const S = listsDay(), fee = boutFee(), E = G.event; if (G.bout || P.dead) return false; if (P.lvl < 5) { hint('Dame Aldith only signs up fighters of level 5 or better.'); sfx('no'); return false; }
   if (E && E.on && dist(E.x, E.y, RING.cx, RING.cy) < 640) { hint('Not during a raid. Even the crowd is busy.'); sfx('no'); return false; } if (P.gold < fee) { hint(`The entry fee is ${fee} gold.`); sfx('no'); return false; }

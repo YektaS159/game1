@@ -28,7 +28,7 @@ const Net = (() => {
   function flush(force) {
     if (!N.room || !P || !inPlay) return; const m = G.map, h = held(), alone = !N.online; if (alone && !force && now - (N.lastOut || 0) < 1.2) return; N.lastOut = now;
     const farm = m === G.world && inFarm(P.x >> 4, P.y >> 4), out = {
-      v: VER, j: N.t0, i: [clean(P.name, 16), packLk(P.look), P.lvl, h ? h.id : '', Object.values(P.sk).reduce((a, s) => a + s.l, 0)],
+      v: VER, j: N.t0, i: [clean(P.name, 16), packLk(P.look), P.lvl, h ? h.id : '', Object.values(P.sk).reduce((a, s) => a + s.l, 0), G.stats.roll && G.stats.roll.ti || ''],
       s: [mapKey(), Math.round(P.x), Math.round(P.y), Math.round(P.aim * 100) / 100, (P.horse ? 1 : 0) | (P.dead ? 2 : 0) | (UI.modal ? 4 : 0) | (farm ? 8 : 0) | (m.floor && m.own ? 16 : 0) | (G.fish ? 32 : 0) | (away ? 64 : 0) | (G.stats.drape ? 128 : 0), Math.max(0, Math.round(P.hp)), P.maxHp],
       a: ring('a'), h: ring('h'), e: ring('e'), c: ring('c'), x: ring('x'), g: away || alone ? '' : wilds().spawns.map((s, i) => s.own ? i.toString(36) : '').filter(Boolean).join('.'), o: away || alone ? '' : mobList(), b: away || alone ? '' : botList(),
       t: boutWire(), r: G.event && !G.event.far ? [G.event.i, G.event.on ? 1 : 0, G.event.left, Math.round(G.event.t)] : 0, f: m.floor ? [m.floor, m.seed, m.rocks.map((p, i) => p.gone ? i.toString(36) : '').filter(Boolean).join('.'), m.ladder ? [Math.round(m.ladder.x), Math.round(m.ladder.y)] : 0] : 0
@@ -42,7 +42,7 @@ const Net = (() => {
   function take(p) {
     const d = p.presence; if (!d || d.v !== VER || !Array.isArray(d.s) || !Array.isArray(d.i)) { if (N.peers.has(p.peer)) drop(p.peer); return; } let r = N.peers.get(p.peer);
     if (!r) { r = { id: p.peer, buf: [], claims: new Set(), bots: new Map(), done: {}, map: -1, raw: null, fresh: 1, me: !!p.isMe }; N.peers.set(p.peer, r); } if (r.raw === d) return; const first = r.fresh; r.raw = d; r.at = now; r.fresh = 0; r.j = num(d.j, 0, 1e14, 1e14);
-    const idk = JSON.stringify(d.i); if (idk !== r.idk) { r.idk = idk; r.name = clean(d.i[0], 16) || 'Someone'; r.lvl = num(d.i[2], 1, 99, 1) | 0; r.item = own(ITEMS, d.i[3]) ? ITEMS[d.i[3]] : null; r.total = num(d.i[4], 1, 999, 10) | 0; dress(r, d.i[1]); }
+    const idk = JSON.stringify(d.i); if (idk !== r.idk) { r.idk = idk; r.name = clean(d.i[0], 16) || 'Someone'; r.lvl = num(d.i[2], 1, 99, 1) | 0; r.item = own(ITEMS, d.i[3]) ? ITEMS[d.i[3]] : null; r.total = num(d.i[4], 1, 999, 10) | 0; r.ti = typeof d.i[5] === 'string' && own(ROLL, d.i[5]) ? ROLL[d.i[5]].ti : ''; dress(r, d.i[1]); }
     const s = d.s, was = r.dead, map = num(s[0], 0, 1e12), fl = num(s[4], 0, 255) | 0; if (map !== r.map) { r.map = map; r.buf.length = 0; if (r.actor) remove(r); } r.away = !!(fl & 64); r.home = !!(fl & 8); r.floorOwn = !!(fl & 16); r.dead = !!(fl & 2); r.horse = !!(fl & 1); r.busy = !!(fl & 4); r.fishing = !!(fl & 32); r.drape = !!(fl & 128); r.hp = num(s[5], 0, 9999); r.maxHp = num(s[6], 1, 9999, 60); if (r.dead && !was && !first && inPlay) { chat('kill', `${r.name} has fallen.`); if (r.actor) burst(r.actor.x, r.actor.y, 8, 'soul', 24, 70, { grav: -30 }); }
     const x = num(s[1], 0, 9e3), y = num(s[2], 0, 9e3), b = r.buf[r.buf.length - 1]; if (b && dist(b.x, b.y, x, y) > 190) r.buf.length = 0; r.buf.push({ t: now, x, y, a: num(s[3], -99, 99) }); if (r.buf.length > 12) r.buf.shift();
     if (d.g !== r.gk) { r.gk = d.g; r.claims = new Set(typeof d.g === 'string' && d.g ? d.g.split('.', 200).map(n36) : []); } r.floor = Array.isArray(d.f) ? d.f : null; r.raid = Array.isArray(d.r) ? d.r : null; r.bout = Array.isArray(d.t) ? [num(d.t[0], 0, 999) | 0, d.t[1] == null ? null : num(d.t[1], 0, 4) | 0, num(d.t[2], 0, 99) | 0, num(d.t[3], 0, 20) | 0, num(d.t[4], 0, 999) | 0, num(d.t[5], 0, 999) | 0] : null;
@@ -51,7 +51,7 @@ const Net = (() => {
     news('c', q => { const t = clean(q[0], 120); if (!t || !inPlay) return; const w = { name: r.name, kind: 'peer' }; chat('say', t, w); if (r.actor) say(r.actor, t, 4.5); }); news('x', q => { if (inPlay) misc(r, q); }); if (first && inPlay) greet(r);
   }
   function greet(r) { if (r.me) { chat('sys', 'You have the game open in another tab too. Play in one tab only, or one of them will overwrite the other.'); return; } chat('sys', `${r.name} is in the valley.`); toast(`${r.name}, level ${r.lvl}`, ['friends'], 'A player is here'); sfx('quest'); }
-  function dress(r, lk) { r.look = readLk(lk); if (r.actor) { r.actor.look = r.look; r.actor.name = r.name; r.actor.lvl = r.lvl; arm(r); } }
+  function dress(r, lk) { r.look = readLk(lk); if (r.actor) { r.actor.look = r.look; r.actor.name = r.name; r.actor.lvl = r.lvl; r.actor.ti = r.ti; arm(r); } }
   function arm(r) { const a = r.actor, I = r.item; a.fam = I && I.type === 'weapon' ? I.fam : null; a.wItem = a.fam ? I : null; a.held = I ? I.held || (I.type === 'tool' ? I.ic[1] : I.place === 'torch' ? { type: 'torch' } : null) : null; }
   function drop(id) { const r = N.peers.get(id); if (!r) return; remove(r); N.peers.delete(id); if (inPlay && r.name) chat('sys', `${r.name} has left the valley.`); count(); }
   function remove(r) { const a = r.actor; r.actor = null; if (!a) return; a.gone = 1; for (const m of [G.map, G.world]) if (m) { const i = m.actors.indexOf(a); if (i >= 0) m.actors.splice(i, 1); } }

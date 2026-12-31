@@ -22,7 +22,7 @@ function weaponEffects(a, o) {
 function hit(a, b, mult, o = {}) {
   if (a.kind === 'peer' || (a.puppet && (a.kind === 'bot' || (b !== P && !b.party)))) return false; /* other people's blows are counted on their own screen */
   let d = power(a) * mult * (.9 + rnd() * .2), c = false; const F = FAM[famOf(a)]; const cc = a.kind === 'mob' ? 0 : (a.crit || .05) + (F && F.crit || 0) + (o.cc || 0) + (b.st && (b.st.freeze > 0 || b.st.stun > 0) ? .15 : 0);
-  if (a === P && b.D && b.D.undead) d *= 1 + buffSum('undead'); if (o.crit || rnd() < cc) { d *= 1.85; c = true; } const ok = hurt(b, d, a, weaponEffects(a, Object.assign({}, o, { crit: c }))); if (ok && a.D && a.D.bite) a.D.bite(a, b); return ok;
+  if (a === P) { if (b.D && b.D.undead) d *= 1 + buffSum('undead'); if (styled('kills')) d *= 1.05; if (b.boss && styled('beasts')) d *= 1.08; } if (o.crit || rnd() < cc) { d *= 1.85; c = true; } const ok = hurt(b, d, a, weaponEffects(a, Object.assign({}, o, { crit: c }))); if (ok && a.D && a.D.bite) a.D.bite(a, b); return ok;
 }
 const bloodOf = b => b === P || b.kind === 'bot' ? 'blood' : b.bl || b.D && b.D.blood || ({ slime: 'goo', ooze: 'goo', skeleton: 'bone', skelarch: 'bone', skelguard: 'bone', ghost: 'soul', hollow: 'soul', sirhollow: 'soul', golem: 'stone', icegolem: 'ice', imp: 'fire', cinderking: 'fire', oldroot: 'leaf', silkmother: 'goo', ashwyrm: 'fire', strawking: 'straw', strawman: 'straw', strawdoll: 'straw' }[b.type] || 'blood');
 function hurt(b, d, a, o = {}) {
@@ -81,7 +81,7 @@ function dropLoot(b) {
 }
 function playerDies(a) {
   if (boutDown(a)) return;
-  P.st = {}; P.act = P.atk = null; P.roll = 0; G.stats.deaths++; sfx('die'); shake(6); FX.flash = 1; FX.flashC = '#4a0c18'; burst(P.x, P.y, 10, 'blood', 30, 120, { life: .9 }); P.buffs.length = 0; const lost = Math.min(P.gold, Math.round(P.gold * .08)); P.gold -= lost;
+  P.st = {}; P.act = P.atk = null; P.roll = 0; G.stats.deaths++; sfx('die'); shake(6); FX.flash = 1; FX.flashC = '#4a0c18'; burst(P.x, P.y, 10, 'blood', 30, 120, { life: .9 }); P.buffs.length = 0; const lost = knack('anselm') ? 0 : Math.min(P.gold, Math.round(P.gold * .08)); P.gold -= lost; post('death');
   UI.death(a && a.name ? (a.boss ? '' : a.kind === 'mob' ? 'a ' : '') + a.name : 'the valley', lost);
 }
 function revive() { fadeTo(() => { if (G.map.isle) enterIsle(); else enterWorld(113.2 * 16, 123.6 * 16); P.dead = 0; P.hp = Math.round(P.maxHp * .7); P.en = Math.max(P.en, P.maxEn * .4); P.iv = 2; P.aim = Math.PI / 2; Bus.emit('gold'); }); }
