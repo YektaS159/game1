@@ -34,7 +34,7 @@ const emoSpr = k => sprite('emo' + k, 19, 20, 9, 19, p => {
 /* ---- people who can act ----
    A pose is { arms: [[x, y], [x, y]] or none, drop: how far the legs are folded, rot, sy, lie, item: where a carried thing goes }. x points the way they face */
 const POSES = {
-  up: { arms: [[8, -28], [-8, -28]], wave: 1.6 }, hold: { arms: [[4, -9], [-4, -9]], side: [[8, -9], [7, -8]], item: [0, -8], itemS: [10, -9] }, over: { arms: [[5, -30], [-5, -30]], side: [[3, -31], [-3, -31]], item: [0, -33], itemS: [0, -33] }, hug: { arms: [[2, -10], [-2, -12]], side: [[6, -11], [6, -9]], item: [0, -9], itemS: [8, -9] },
+  up: { arms: [[8, -28], [-8, -28]], wave: 1.6 }, hold: { arms: [[4, -9], [-4, -9]], side: [[8, -9], [7, -8]], item: [0, -8], itemS: [10, -9] }, over: { arms: [[5, -30], [-5, -30]], side: [[3, -31], [-3, -31]], item: [0, -33], itemS: [0, -33] }, bear: { arms: [[9, -9], [-6, -8]], side: [[10, -10], [-2, -8]], item: [11, -9], itemS: [13, -10] }, hug: { arms: [[2, -10], [-2, -12]], side: [[6, -11], [6, -9]], item: [0, -9], itemS: [8, -9] },
   face: { arms: [[4, -18], [-4, -18]], side: [[6, -18], [5, -17]] }, pray: { arms: [[1, -13], [-1, -13]], side: [[6, -14], [6, -13]] }, ear: { arms: [[6, -21], [-6, -9]], side: [[1, -21], [-2, -8]] }, point: { arms: [[13, -14], [-6, -8]], side: [[15, -15], [-2, -8]] }, hat: { arms: [[4, -26], [-6, -8]], side: [[5, -25], [-2, -8]] }, wave: { arms: [[9, -27], [-6, -8]], side: [[8, -27], [-2, -8]], wave: 2.4 },
   hips: { arms: [[7, -8], [-7, -8]], side: [[3, -8], [-3, -8]] }, sit: { drop: 4 }, sithold: { drop: 4, arms: [[4, -9], [-4, -9]], side: [[8, -9], [7, -8]], item: [0, -8], itemS: [10, -9] }, kneel: { drop: 6 }, kneelhold: { drop: 6, arms: [[4, -8], [-4, -8]], side: [[9, -7], [8, -6]], item: [0, -6], itemS: [11, -7] }, bow: { rot: .5, sy: .84 }, lie: { lie: 1 }, lean: { rot: .16 }, back: { rot: -.16 },
   slump: { drop: 4, rot: .62, arms: [[8, -8], [-8, -8]], side: [[11, -11], [9, -10]] }, reach: { arms: [[6, -22], [-6, -20]], side: [[12, -18], [10, -16]], item: [0, -24], itemS: [13, -18] }, laugh: { arms: [[3, -9], [-3, -9]], side: [[5, -9], [3, -8]], bob: 9 }, sing: { arms: [[8, -15], [-8, -15]], side: [[9, -16], [-5, -10]], bob: 1.4 }, ham: { arms: [[9, -20], [-9, -14]], side: [[11, -20], [-7, -14]] }
@@ -79,7 +79,9 @@ class Stagehand {
   pull(p) { const i = this.own.indexOf(p); if (i >= 0) this.own.splice(i, 1); if (p.map) p.map.remove(p); }
   /* put something of the valley's out of sight until the end */
   hide(fn) { for (const p of G.map.props) if (!p.hid && fn(p)) { p.hid = 1; this.hid.push(p); } }
-  strike() { for (const p of this.own) if (p.map) p.map.remove(p); this.own.length = 0; for (const p of this.hid) p.hid = 0; this.hid.length = 0; this.cast.length = 0; }
+  /* change something of the valley's, and have it changed back at the end */
+  set(o, k, v) { (this.undo || (this.undo = [])).push([o, k, o[k]]); o[k] = v; return o; }
+  strike() { while (this.undo && this.undo.length) { const [o, k, v] = this.undo.pop(); o[k] = v; } for (const p of this.own) if (p.map) p.map.remove(p); this.own.length = 0; for (const p of this.hid) p.hid = 0; this.hid.length = 0; this.cast.length = 0; }
   /* ---- moving ---- */
   face(a, to) { a.aim = typeof to === 'number' ? to : typeof to === 'string' ? FACING[to] : Array.isArray(to) ? Math.atan2(this.Y(to[1]) - a.y, this.X(to[0]) - a.x) : Math.atan2(to.y - a.y, to.x - a.x); return a; }
   look(a, b) { this.face(a, b); this.face(b, a); }
@@ -117,7 +119,9 @@ class Stagehand {
         near = null; let b = 1e9; for (const p of o.spots()) { const [x, y] = pos(p), d = dist(x, y, me.x, me.y); if (p.auto) { if (d < (p.r || 18)) { this.result = p; s.joy = 0; s.task(); s.pads([]); return true; } continue; } if (d < (p.r || 24) && d < b) { b = d; near = p; } }
         s.near = near ? [...pos(near), near.t] : null; s.pads([...(near ? [['go', (near.t || 'Use').split(' ')[0]]] : []), ...(o.pads || [])]); const w = near ? `<kbd>E</kbd>${near.t}` : o.text || ''; s.task(w, near ? near.t : o.touch || o.text || ''); if (o.tick) o.tick(dt);
         if (this.used) { this.result = this.used; this.used = null; s.near = null; s.task(); s.pads([]); s.joy = 0; return true; } return !!(o.until && o.until());
-      }, press(c) { if (c === 'go' && near && t > .2) { this.used = near; sfx('ui'); } }
+      }, press(c) { if (c === 'go' && near && t > .2) { this.used = near; sfx('ui'); } },
+      /* where you are wanted: over it, or at the edge of the picture on the way to it */
+      draw(g, X, Y) { for (const p of o.spots()) if (p.auto && !p.quiet) { const [x, y] = pos(p), hx = Math.round(clamp(x - X, 14, View.vw - 14)), hy = Math.round(clamp(y - Y - (p.up ?? 26), 30, View.vh - 26)) + (reduceMotion ? 0 : Math.round(Math.sin(G.clock * 5) * 1.5)); g.fillStyle = '#1a1120'; for (let i = 0; i < 6; i++) g.fillRect(hx - 6 + i, hy - 1 + i, 12 - i * 2, 1); g.fillRect(hx - 6, hy - 2, 12, 1); g.fillStyle = '#ffd84a'; for (let i = 0; i < 4; i++) g.fillRect(hx - 4 + i, hy + i - 1, 8 - i * 2, 1); } }
     };
   }
   *roam(o) { const L = o.spots; for (; ;) { const p = yield this.wander(Object.assign({}, o, { spots: () => L.filter(q => !q.gone && (!q.when || q.when())) })); this.near = null; if (p) { p.n = (p.n || 0) + 1; if (p.once) p.gone = 1; if (p.do) { const r = p.do(p); if (r != null) yield* (typeof r.next === 'function' ? r : (function* () { yield r; })()); } } if (o.until()) break; } this.joy = 0; this.task(); this.pads([]); }
