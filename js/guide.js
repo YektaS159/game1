@@ -30,7 +30,7 @@ const STEPS = [
   { id: 'cook', ic: ['stew', 'orange'], say: () => `Rat and turnip makes a proper stew. Go to the pot and ${gE('Cook')}`, at: () => [67.8 * 16, 103.4 * 16], done: () => P.guide.ate || countItem('stew') > 0 || countItem('turnip') < 2 || countItem('meat') < 1 },
   { id: 'eat', ic: ['stew', 'orange'], say: () => `${Input.touch ? 'Tap the green food button' : 'Press ' + KB('F')} to eat it. A cooked meal makes you hit harder for a while.`, done: () => P.guide.ate || countItem('stew') < 1 },
   { id: 'castle', ic: ['scroll'], say: () => 'Lady Rosamund is at the castle. Take the road east and follow the yellow arrow.', done: () => P.done.soil },
-  { id: 'work', ic: ['scroll'], say: () => `Anyone with a yellow mark has work for you. <span class="nb">${Input.touch ? 'Quests' : KB('J')} shows</span> your list.`, done: () => Object.keys(P.quests).length > 0 }
+  { id: 'work', ic: ['scroll'], say: () => `Anyone with a yellow mark has work for you. <span class="nb">${Input.touch ? 'The scroll button' : KB('J')} shows</span> your list.`, done: () => Object.keys(P.quests).length > 0 }
 ];
 const gCount = i => { const q = P.quests.soil; return [q ? Math.min(6, q.p[i]) : 6, 6]; }, gDone = i => P.done.soil || gCount(i)[0] >= 6;
 
@@ -43,8 +43,8 @@ const TIPS = {
   ripe: { ic: ['crop', 'turnip'], when: s => G.day + G.season > 1 && s && s.ripe.length && inFarm(P.x >> 4, P.y >> 4), say: () => `Your crops are ready. Stand by one and ${gE('Harvest')}` },
   sell: { ic: ['coin'], when: () => G.stats.harvest >= 5 && inFarm(P.x >> 4, P.y >> 4) && P.inv.some(s => s && ITEMS[s.id].type === 'crop'), say: () => 'The crate by your house sells whatever you put in it overnight.', at: () => [FARM.bin[0] * 16, FARM.bin[1] * 16 - 22] },
   dusk: { ic: ['hat', { type: 'straw' }], when: () => G.time > 20 * 60, say: () => 'Night is falling and the dead walk the meadows. Your bed is safe, and crops grow while you sleep.' },
-  gear: { ic: ['chest', { m: 'iron' }], when: () => P.inv.some(s => s && ITEMS[s.id].type === 'armor'), say: () => `Armour does nothing in a bag. ${Input.touch ? 'Open Bag' : 'Press ' + KB('I')} and click it to put it on.` },
-  skill: { ic: ['scroll'], when: () => Object.values(P.sk).some(s => s.l >= 3), say: () => `Every skill grows by using it. ${Input.touch ? 'Open Bag, then Skills' : KB('K') + ' shows them all'}.` },
+  gear: { ic: ['chest', { m: 'iron' }], when: () => P.inv.some(s => s && ITEMS[s.id].type === 'armor'), say: () => `Armour does nothing in a bag. ${Input.touch ? 'Tap the bag, then tap the armour' : 'Press ' + KB('I') + ' and click it'} to put it on.` },
+  skill: { ic: ['scroll'], when: () => Object.values(P.sk).some(s => s.l >= 3), say: () => `Every skill grows by using it. ${Input.touch ? 'The heart page of your book' : KB('K')} shows them all.` },
   way: { ic: ['shard', 'ice'], when: () => G.map === G.world && !!G.map.near(P.x, P.y, 70, p => p.act === 'way'), say: () => 'Touch a waystone once and you can travel to it from any other.' },
   bots: { ic: ['ring', 'gold'], when: () => G.stats.kills > 8 && G.map.actors.some(a => a.kind === 'bot' && dist(a.x, a.y, P.x, P.y) < 60), say: () => `Adventurers fight better together. ${Input.touch ? 'Tap Greet' : 'Press ' + KB('E')} and ask one along.` },
   mine: { ic: ['held', { type: 'pick', m: 'iron' }], when: () => G.map.floor > 0, say: () => 'Break rocks to find the ladder down, or clear the floor. Deeper means richer.' },

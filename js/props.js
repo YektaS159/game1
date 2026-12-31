@@ -298,6 +298,8 @@ const ICON_ART = {
   horse(p) { p.at(10, 21, 0, .4); BEASTS.horse.draw(p, 'i', 0, {}); },
   heart(p, c) { const C = R[c || 'red']; p.ell(-3.4, -2, 4.4, 4.4, C).ell(3.4, -2, 4.4, 4.4, C).poly([[-7.4, 0], [7.4, 0], [0, 9]], C, (x, y) => .6 - x * .04 - y * .03); },
   fert(p, c) { p.part(q => q.ell(0, 2, 8, 6.4, R.leather)); p.rect(-4, -6, 8, 2, R.leather[4]); p.ell(0, 2, 3.4, 3, R[c || 'leaf']); },
+  bubble(p) { p.part(q => { q.rect(-9, -8, 18, 11, (i, j) => R.cream[j < 2 ? 4 : j > 8 ? 2 : 3]); q.poly([[-5, 3], [0, 3], [-5, 8]], R.cream, .5); }); for (const x of [-5, -1, 3]) p.rect(x, -4, 3, 3, R.leather[1]); },
+  gear(p, c) { const M = R[c || 'iron']; p.part(q => { for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; q.cap(Math.cos(a) * 5, Math.sin(a) * 5, Math.cos(a) * 8, Math.sin(a) * 8, 1.8, 1.6, M); } q.ell(0, 0, 6.4, 6.4, M); }); p.ell(0, 0, 2.4, 2.4, R.black); },
   bomb(p) { p.ell(0, 2, 7, 7, R.black); p.line(2, -5, 5, -9, R.thatch[3]); p.ell(6, -9, 1.6, 1.6, R.fire); }
 };
 /* art: [fn, arg]; returns a cached icon canvas */
