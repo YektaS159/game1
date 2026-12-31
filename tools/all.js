@@ -12,7 +12,7 @@ const ask = process.argv.slice(2), want = Object.keys(J).filter(k => !ask.length
 const one = k => new Promise(done => {
   const t = Date.now(), p = spawn(process.execPath, [path.join(__dirname, J[k][0]), ...J[k].slice(1)], { cwd: path.join(__dirname, '..') }); let o = '', late = 0; const stop = setTimeout(() => { late = 1; p.kill(); }, 280000); p.stdout.on('data', d => o += d); p.stderr.on('data', d => o += d);
   p.on('close', c => {
-    clearTimeout(stop); if (late) o += '\nTIMEOUT'; fs.writeFileSync(path.join(os.tmpdir(), `chk_${k.replace(/ /g, '_').replace(/,/g, '-')}.txt`), o); const L = o.split('\n'), bad = L.filter(l => /PAGEERR|FAILED|TIMEOUT|Error:|NEVER READY|BAD |NO PLACE|BLOCKED|STILL ON/.test(l)), e = L.filter(l => /errors/i.test(l)).pop() || ''; if (c || bad.length) failed++;
+    clearTimeout(stop); if (late) o += '\nTIMEOUT'; fs.writeFileSync(path.join(os.tmpdir(), `chk_${k.replace(/ /g, '_').replace(/[,/]/g, '-')}.txt`), o); const L = o.split('\n'), bad = L.filter(l => /PAGEERR|FAILED|TIMEOUT|Error:|NEVER READY|BAD |NO PLACE|BLOCKED|STILL ON/.test(l)), e = L.filter(l => /errors/i.test(l)).pop() || ''; if (c || bad.length) failed++;
     console.log(`${k.padEnd(36)} ${String(Math.round((Date.now() - t) / 1000)).padStart(4)}s  exit ${c}  ${e.trim().slice(0, 90)}${bad.slice(0, 6).map(b => '\n     ' + b.trim().slice(0, 300)).join('')}`); done();
   });
 });
