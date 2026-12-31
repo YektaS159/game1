@@ -81,7 +81,7 @@ function dropLoot(b) {
 }
 function playerDies(a) {
   if (boutDown(a) || petSave(a)) return;
-  P.st = {}; P.act = P.atk = null; P.roll = 0; G.stats.deaths++; sfx('die'); shake(6); FX.flash = 1; FX.flashC = '#4a0c18'; burst(P.x, P.y, 10, 'blood', 30, 120, { life: .9 }); P.buffs.length = 0; const lost = knack('anselm') ? 0 : Math.min(P.gold, Math.round(P.gold * .08)); P.gold -= lost; post('death');
+  P.st = {}; P.act = P.atk = null; P.roll = 0; G.stats.deaths++; sfx('die'); shake(6); FX.flash = 1; FX.flashC = '#4a0c18'; burst(P.x, P.y, 10, 'blood', 30, 120, { life: .9 }); P.buffs.length = 0; const lost = knack('anselm') ? 0 : Math.min(P.gold, Math.round(P.gold * .08)); P.gold -= lost; const kept = G.stats.scn && G.stats.scn.loveday; if (kept && lost) kept.k = (kept.k || 0) + lost; post('death');
   UI.death(a && a.name ? (a.boss ? '' : a.kind === 'mob' ? 'a ' : '') + a.name : 'the valley', lost);
 }
 function revive() { fadeTo(() => { if (G.map.isle) enterIsle(); else enterWorld(113.2 * 16, 123.6 * 16); P.dead = 0; P.hp = Math.round(P.maxHp * .7); P.en = Math.max(P.en, P.maxEn * .4); P.iv = 2; P.aim = Math.PI / 2; Bus.emit('gold'); }); }

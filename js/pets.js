@@ -19,8 +19,8 @@ Object.assign(BEASTS, {
   },
   /* owes nobody anything */
   petcat: {
-    w: 42, h: 36, ax: 20, ay: 31, draw(p, an, f) {
-      const C = R.orange, S = R.red[1], w = an === 'w', ph = w ? f / 4 * TAU : 0, sw = Math.sin(ph) * 3.2, b = w ? (f % 2 ? -.8 : 0) : an === 'i' ? f * .5 : 0, far = { hi: .45 };
+    w: 42, h: 36, ax: 20, ay: 31, draw(p, an, f, o) {
+      const C = o && o.coat ? R[o.coat] : R.orange, S = R.red[1], w = an === 'w', ph = w ? f / 4 * TAU : 0, sw = Math.sin(ph) * 3.2, b = w ? (f % 2 ? -.8 : 0) : an === 'i' ? f * .5 : 0, far = { hi: .45 };
       const head = (x, y, o = {}) => {
         p.part(q => { q.poly([[x - 4.4, y - 1], [x - 3.6, y - 7.4], [x - .2, y - 3]], C, .5); q.poly([[x + .6, y - 3], [x + 3.4, y - 7], [x + 4.2, y - 1]], C, .7); }); p.part(q => { q.ell(x, y, 4.8, 4, C); q.ell(x + 2, y + 1.8, 2.6, 1.7, R.white, { d: .4 }); }); for (const i of [-1.4, .4]) p.line(x + i, y - 4, x + i, y - 2, R.orange[1]);
         if (o.shut) p.line(x, y, x + 1.6, y, INK).line(x + 3, y, x + 4, y, INK); else p.rect(x + 0, y - 1, 2, 2, R.slime[3]).rect(x + 1, y - 1, 1, 2, INK).rect(x + 4, y - 1, 1, 2, INK); p.rect(x + 3, y + 1, 1, 1, R.pink[2]);

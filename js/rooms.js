@@ -166,7 +166,7 @@ const ROOMD = {
   },
   hull: {
     w: 14, h: 8, glow: [112, 98, 108], floor: FLOOR.plank(FLOORR.plank.pale), wall: WALLP.hull(), step: T.PLANK, mats: p => weave(p, 70, 60, 86, 34, R.blue, R.cream, RUGS.runner),
-    fit: [['i_door', 1.6, .35], ['i_port', 3.45, .2], ['i_shelfp', 6.2, .2], ['i_wheel', 9.7, .2], ['i_port', 12.1, .2], ['i_heap', 12.1, 6.9], ['i_trunk', 10.4, 2], ['i_desk', 3.4, 3.6, { light: [14, -26, 48, 'warm'] }], ['i_lantern', 5, 2, { light: [0, -48, 96, 'warm'] }], ['i_lantern', 11.5, 3.6, { light: [0, -48, 96, 'warm'] }], ['barrel', .8, 7.4], ['i_stool', 3.4, 4.6], ['figurehead', 13.2, 3.4]]
+    fit: [['i_door', 1.6, .35], ['i_port', 3.45, .2], ['i_shelfp', 6.2, .2], ['i_wheel', 9.3, .2], ['i_labels', 12.1, .2], ['i_heap', 12.1, 6.9], ['i_trunk', 10.4, 2], ['i_desk', 3.4, 3.6, { light: [14, -26, 48, 'warm'] }], ['i_lantern', 5, 2, { light: [0, -48, 96, 'warm'] }], ['i_lantern', 11.5, 3.6, { light: [0, -48, 96, 'warm'] }], ['barrel', .8, 7.4], ['i_stool', 3.4, 4.6], ['figurehead', 13.2, 3.4]]
   },
   kitchen: {
     w: 16, h: 9, glow: [122, 96, 98], floor: FLOOR.tile(), wall: WALLP.stone(R.stone, .22), cap: R.stone, step: T.SLAB,
