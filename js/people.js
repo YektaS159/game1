@@ -45,11 +45,6 @@ const HELMS = {
     r = r || R.purple; p.ell(0, -22.6 + b, 10, 3, r); p.poly([[-6, -23 + b], [6, -23 + b], [1, -31 + b], [-3, -36 + b], [-3.4, -31 + b]], r, (x) => .75 - (x + 4) * .06); p.rect(-6, -25 + b, 11, 2, R.gold[3]);
   },
   veil(p, v, b, r) { r = r || R.cream; p.ell(0, -21 + b, 7.4, 7, r, { clip: (x, y) => v === 2 || y < -2 || Math.abs(x) > 5 }); if (v !== 0) p.poly([[-7, -20 + b], [v === 2 ? 7 : -1, -20 + b], [v === 2 ? 6 : -3, -10 + b], [-7, -10 + b]], r, .6); },
-  wimple(p, v, b, r) { r = r || R.white; p.ell(0, -20.4 + b, 7.6, 7.6, r, { clip: (x, y) => v === 2 || (v === 0 ? (x * x) / 17 + (y - .8) * (y - .8) / 17 > 1 : ((x - 3.4) * (x - 3.4)) / 14 + (y - .8) * (y - .8) / 17 > 1) }); p.ell(0, -23.8 + b, 7.8, 5, R.night, { clip: (x, y) => y < .4 }); if (v !== 0) p.poly([[-8, -24 + b], [v === 2 ? 8 : 0, -24 + b], [v === 2 ? 8 : -3, -8 + b], [-9, -8 + b]], R.night, (x) => .62 + x * .02); else p.poly([[-8, -23 + b], [-5, -23 + b], [-6, -11 + b], [-9, -10 + b]], R.night, .6).poly([[5, -23 + b], [8, -23 + b], [9, -10 + b], [6, -11 + b]], R.night, .34); },
-  souwester(p, v, b, r) { r = r || R.yellow; p.ell(v === 1 ? -2 : 0, -21.6 + b, v === 1 ? 10 : 9.4, 3.4, r, { d: .8, clip: (x, y) => v === 2 || y < 1 || Math.abs(x) > 5.4 }); p.ell(0, -24.6 + b, 6.4, 5.4, r, { clip: (x, y) => y < 2 }); p.rect(-6, -23 + b, 12, 1, r[1]); if (v === 2) p.poly([[-8, -21 + b], [8, -21 + b], [5, -14 + b], [-5, -14 + b]], r, .5); },
-  scarf(p, v, b, r) { r = r || R.red; p.ell(0, -22.6 + b, 7, 5.6, r, { clip: (x, y) => y < 1.4 && (v === 2 || y < -.4 || Math.abs(x) > 4.6) }); for (const [x, y] of [[-3, -26], [1, -25], [4, -24], [-5, -23]]) p.dot(x, y + b, R.cream[4]); if (v !== 0) p.poly([[-7, -21 + b], [-4, -20 + b], [-7, -15 + b], [-10, -16 + b]], r, .6); else p.ell(0, -13.4 + b, 2, 1.4, r); },
-  diver(p, v, b, r) { r = r || R.copper; p.ell(0, -20.6 + b, 8.6, 8.2, r, { d: .4 }); p.rect(-7, -14 + b, 14, 2, r[1]); if (v !== 2) { const x = v ? 3.4 : 0; p.ell(x, -20.4 + b, v ? 4 : 5, 4.4, r, { b: .2 }); p.ell(x, -20.4 + b, v ? 2.8 : 3.6, 3.2, R.blue, { hi: .9 }); p.rect(x - 2, -22 + b, 2, 1, R.white[4]); } if (v === 0) for (const s of [-1, 1]) p.ell(s * 8, -20 + b, 1.4, 2, r); p.ell(0, -29 + b, 1.8, 1.4, r); },
-  mitre(p, v, b, r) { r = r || R.cream; const w = v === 1 ? 5 : 6.6; p.poly([[-w, -22 + b], [w, -22 + b], [w + .8, -29 + b], [0, -38 + b], [-w - .8, -29 + b]], r, (x) => .78 - (x + 5) * .04, { d: .4 }); p.rect(-w, -24 + b, w * 2, 2, R.gold[3]); if (v !== 2) { p.rect(v ? 1 : -1, -35 + b, 2, 12, R.gold[3]).rect(v ? -1 : -3, -31 + b, 6, 2, R.gold[4]); } if (v !== 0) p.poly([[-5, -22 + b], [-2, -22 + b], [-4, -11 + b], [-7, -11 + b]], r, .5); },
   /* goblins steal washing. This is how they think it is worn */
   bloomers(p, v, b, r) {
     r = r || R.white; for (const s of v === 1 ? [-1, .5] : [-1, 1]) p.part(q => { q.cap(s * 3.2, -25 + b, s * 5.4, -31 + b, 3.1, 2.7, r); q.cap(s * 5.4, -31 + b, s * 7.6, -33 + b, 2.7, 2.2, r); for (const [x, y] of [[4.4, -29], [6, -32]]) q.dot(s * x, y + b, R.red[3]); q.cap(s * 6.8, -34.6 + b, s * 9.4, -31.4 + b, .9, .9, R.white, { lo: .7 }); });
@@ -102,13 +97,10 @@ function drawFace(p, look, v, b) {
     if (v === 0) { p.ell(0, -16.2 + b, 5.6, big ? 4.6 : 3, r, { clip: (x, y) => y > -.6 || Math.abs(x) > 4.4 }); p.rect(-1, -17 + b, 2, 1, sk[1]); }
     else p.ell(2.4, -16 + b, 4.4, big ? 4.6 : 3, r, { clip: (x, y) => y > -1 });
   }
-  if (look.tache && v !== 2) { if (v) p.rect(2, -18 + b, 5, 1, R.black[1]).rect(1, -19 + b, 1, 1, R.black[1]); else p.rect(-4, -18 + b, 8, 1, R.black[1]).rect(-5, -19 + b, 1, 1, R.black[1]).rect(4, -19 + b, 1, 1, R.black[1]); }
   if (look.scar && v === 0) p.line(3, -22 + b, 1, -18 + b, R.red[3]);
   if (look.mask && v !== 2) p.rect(v ? 0 : -6, -18 + b, v ? 7 : 12, 4, (i, j) => (look.maskR || R.black)[j === 0 ? 2 : 1]);
 }
 
-/* a patchwork is one colour ramp read square by square, not from dark to light */
-const patchy = (r, fn) => r === R.patch ? (x, y) => .1 + .2 * Math.floor(hash2(Math.floor((x + 41) / 3), Math.floor((y + 40) / 3), 11) * 5) : fn;
 function bodyFrame(look, v, f, arms) {
   const K = look.k || 1, p = new Px(Math.ceil(BW * K), Math.ceil(BH * K)).at(BX * K, BY * K, 0, K), walk = f >= 2, ph = walk ? (f - 2) / 6 * TAU : 0;
   const b = walk ? (Math.abs(Math.sin(ph)) > .7 ? -1 : 0) : f === 1 ? 1 : 0;
@@ -118,8 +110,8 @@ function bodyFrame(look, v, f, arms) {
 
   if (look.capeR && v !== 2) p.part(q => {
     const c = look.capeR;
-    if (v === 0) q.poly([[-5, -15 + b], [5, -15 + b], [7 + sw, -2], [-7 + sw, -2]], c, patchy(c, (x, y) => .3 + (Math.sin(x * 1.3 + sw) * .12)));
-    else q.poly([[-1, -15 + b], [2, -15 + b], [-3 - Math.abs(sw) * 2, -2], [-8 - Math.abs(sw) * 3, -3 - Math.abs(sw)]], c, patchy(c, (x) => .62 + x * .04));
+    if (v === 0) q.poly([[-5, -15 + b], [5, -15 + b], [7 + sw, -2], [-7 + sw, -2]], c, (x, y) => .3 + (Math.sin(x * 1.3 + sw) * .12));
+    else q.poly([[-1, -15 + b], [2, -15 + b], [-3 - Math.abs(sw) * 2, -2], [-8 - Math.abs(sw) * 3, -3 - Math.abs(sw)]], c, (x) => .62 + x * .04);
   });
   drawHair(p, look, v, b, 0);
   if (look.quiver && v !== 2) p.cap(-5, -15 + b, -3, -8 + b, 2, 1.8, R.leather).line(-6, -17 + b, -7, -20 + b, R.cream[3]).line(-4, -17 + b, -5, -20 + b, R.red[3]);
@@ -177,7 +169,7 @@ function bodyFrame(look, v, f, arms) {
   if (kind === 'plate' && v !== 1) p.part(q => { q.ell(-5.2, -13.6 + b, 2.8, 2.5, top); q.ell(5.2, -13.6 + b, 2.8, 2.5, top); });
 
   if (v !== 1) { if (arms >= 1) sideArm(-1); if (arms >= 2) sideArm(1); }
-  if (look.capeR && v === 2) p.part(q => q.poly([[-5.6, -15 + b], [5.6, -15 + b], [7.4 + sw, -2], [-7.4 + sw, -2]], look.capeR, patchy(look.capeR, (x, y) => .55 - x * .03 + Math.sin(x * 1.2 + sw) * .1)));
+  if (look.capeR && v === 2) p.part(q => q.poly([[-5.6, -15 + b], [5.6, -15 + b], [7.4 + sw, -2], [-7.4 + sw, -2]], look.capeR, (x, y) => .55 - x * .03 + Math.sin(x * 1.2 + sw) * .1));
   if (look.quiver && v === 2) p.part(q => q.cap(3, -15 + b, -2, -7 + b, 2, 1.8, R.leather).line(3, -17 + b, 4, -20 + b, R.cream[3]).line(5, -17 + b, 6, -19 + b, R.red[3]));
 
   /* head */
@@ -204,8 +196,6 @@ function bodyFrame(look, v, f, arms) {
   });
   const helm = look.helm && HELMS[look.helm];
   if (helm && look.helm !== 'none') { p.part(q => helm(q, v, look.race === 'goblin' ? b - 3 : b, look.helmR)); if (look.eyeGlow && v !== 2) { p.rect(v ? 3 : -3, -21 + b, 2, 1, look.eyeGlow); if (!v) p.rect(2, -21 + b, 2, 1, look.eyeGlow); } }
-  /* a very long scarf */
-  if (look.wrapR) { const c = look.wrapR, s = sw * .8; p.part(q => { q.ell(v === 1 ? .6 : 0, -14.8 + b, v === 1 ? 4.8 : 5.4, 2.1, c, { b: .08 }); const [x, l] = v === 2 ? [2.6, 11] : v === 1 ? [-1.6, 11.4] : [-3.2, 11.6]; q.poly([[x - 1.6, -14 + b], [x + 1.6, -14 + b], [x + 1.8 - s, -14 + l + b], [x - 1.8 - s, -14 + l + b]], c, .7); for (let i = 0; i < 4; i++) q.rect(Math.round(x - 1.6 - s * i / 4), Math.round(-12 + i * 2.7 + b), 3, 1, R.cream[3]); }); }
   if (v === 1 && arms >= 2) sideArm(1);
   p.outline();
   if (look.ghost) for (let i = 0; i < p.c.length; i++) if (p.c[i]) p.c[i] = (mixc(p.c[i], look.ghost, .55) & 0xffffff | 0xb0000000) >>> 0;
@@ -219,8 +209,6 @@ function body(look, v, f, arms) {
   const k = look.id * 1000 + v * 100 + f * 10 + arms;
   let c = lookCache.get(k); if (!c) lookCache.set(k, c = bodyFrame(look, v, f, arms)); return c;
 }
-/* call when a look changes (new armour) */
-function dropLook(look) { look.id = lookId++; }
 
 /* ---- weapons and tools, drawn pointing along +x with the grip at the origin ---- */
 const METAL = { copper: R.copper, iron: R.iron, steel: R.steel, moon: R.moon, ember: R.ember, night: R.night, gold: R.gold, bone: R.bone, wood: R.wood, stone: R.stone, ice: R.ice };

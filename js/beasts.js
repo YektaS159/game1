@@ -37,16 +37,6 @@ function quad(p, o, an, f) {
 }
 
 const SOOT = ramp('#120e16', '#241c28', '#3b2f3e', '#584757', '#7d6876');
-/* what a slime can have inside it */
-const GULP = {
-  bone: p => { p.cap(-4, 0, 4, 0, 1, 1, R.bone); for (const s of [-1, 1]) p.ell(s * 4.6, -1.2, 1.4, 1.4, R.bone).ell(s * 4.6, 1.2, 1.4, 1.4, R.bone); },
-  boot: p => { p.cap(-1.6, -4, -1.6, 2, 2.2, 2.2, R.leather).cap(-1.6, 2.4, 3.6, 2.8, 2, 1.7, R.leather); p.rect(-4, -6, 5, 1, R.leather[4]).rect(-4, 4, 9, 1, R.leather[0]); },
-  turnip: p => { p.ell(0, 1, 3.6, 3.4, R.cream).ell(0, -.8, 3.4, 1.8, R.purple); p.line(0, 4, 1, 7, R.cream[3]).cap(0, -3, -2, -7, .9, .6, R.leaf).cap(0, -3, 2, -6.6, .9, .6, R.leaf); },
-  sword: p => { p.poly([[-1, -8], [1, -8], [1.2, 2], [-1.2, 2]], R.steel, .85); p.rect(-3, 2, 6, 1, R.gold[3]).rect(-1, 3, 2, 3, R.leather[2]); },
-  coin: p => { p.ell(-2, 1, 2.6, 2.6, R.gold).ell(2.4, -1.4, 2.6, 2.6, R.gold, { b: .1 }); p.dot(-2, 1, R.gold[1]).dot(2, -1, R.gold[1]); },
-  shoe: p => { for (let i = 0; i < 8; i++) { const a = -3.9 + i * .665, c = a + .665; p.cap(Math.cos(a) * 4, Math.sin(a) * 4.4, Math.cos(c) * 4, Math.sin(c) * 4.4, 1.3, 1.3, R.steel); } },
-  duck: p => { p.ell(0, 1.4, 3.8, 2.8, R.yellow).ell(2, -2.4, 2.2, 2.2, R.yellow); p.poly([[4, -2.6], [6.6, -1.8], [4, -1.2]], R.orange, .8).dot(2.6, -3, INK); }
-};
 
 const BEASTS = {
   rat: { w: 40, h: 26, ax: 20, ay: 22, draw(p, an, f, o) { quad(p, { len: 9, ht: 5, r: 3.6, r2: 3, hr: 2.7, hx: 3.4, hy: 1, snout: 2.4, snr: .9, lr: 1, step: 2, ear: 'round', earR: R.pink, tail: 'thin', R: o.R || R.brown, nose: R.pink[3], eye: R.red[4] }, an, f); } },
@@ -88,7 +78,6 @@ const BEASTS = {
     w: 40, h: 36, ax: 20, ay: 32, draw(p, an, f, o) {
       const s = an === 'w' ? [0, 2.4, 0, -2][f] : an === 'a' ? (f ? 4 : -3) : f ? -.8 : .4, w = 11 - s * .8, h = 8.6 + s, C = o.R || R.slime, jig = an === 'w' ? Math.sin(f * 1.57) : 0;
       p.poly([[-w * .9, -3.4], [w * .9, -3.4], [w + 1, -.2], [w * .5, -1], [w * .2, 0], [-w * .3, -.8], [-w * .6, 0], [-w - 1, -.4]], C, .42); p.ell(0, -h, w, h, C, { clip: (x, y) => y < h * .82, d: .8, hi: .8 });
-      if (o.in) { const q = new Px(p.w, p.h).at(p.ox + (-3.4 + jig * .6) * p.k, p.oy - h * .74 * p.k, o.tilt ?? .4, p.k * (o.big || 1)); GULP[o.in](q); for (let i = 0; i < q.c.length; i++) if (q.c[i] && p.c[i]) p.c[i] = mixc(q.c[i], C[2], .2); }
       for (const [x, y, r] of [[-.62, 1.3, .8], [.5, 1.52, .7], [.1, .42, .6], [-.2, 1.62, .5]]) p.dot(x * w * .8, -h * y, C[4]);
       p.ell(-w * .36, -h * 1.5, 2.8, 1.5, [C[4]], { rot: -.35 }).dot(-w * .7, -h * 1.12, C[4]).dot(-w * .72, -h * 1.02, C[4]);
       const y = Math.round(-h * 1.02), x0 = Math.round(w * .56) - 5; p.rect(x0, y, 2, 3, INK).rect(x0 + 5, y, 2, 3, INK); p.rect(x0, y, 1, 1, R.white[4]).rect(x0 + 5, y, 1, 1, R.white[4]); if (an === 'a') p.rect(x0 + 2, y + 4, 3, f ? 3 : 1, INK); else p.rect(x0 + 2, y + 4, 3, 1, C[0]);

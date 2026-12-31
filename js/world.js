@@ -72,13 +72,13 @@ function paintChunk(map, cx, cy) {
   const S = CPX, M = 7, B = FACE + 3, W = S + M * 2, H = S + M + B, x0 = cx * S - M, y0 = cy * S - M, tt = new Uint8Array(W * H), out = new Px(S, S), sea = map.season, inv = map.id !== 'world';
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) tt[j * W + i] = map.terrainPx(x0 + i, y0 + j);
   const G = GROUND, win = sea === 'winter';
-  const pals = []; pals[T.GRASS] = G[sea]; pals[T.FOREST] = G.forest[sea]; pals[T.DGRASS] = G.dgrass[sea]; pals[T.DIRT] = win && !inv ? G.dirtW : G.dirt; pals[T.SAND] = G.sand; pals[T.MUD] = G.mud; pals[T.SNOW] = G.snow; pals[T.ASH] = G.ash; pals[T.CAVE] = map.pal === 'ice' ? G.caveI : map.pal === 'fire' ? G.caveF : G.cave; pals[T.ICE] = G.ice; pals[T.SLAB] = G.slab; if (map.hc) { shorePals(map, pals); shoreHeights(map, cx, cy, tt, W, M); }
+  const pals = []; pals[T.GRASS] = G[sea]; pals[T.FOREST] = G.forest[sea]; pals[T.DGRASS] = G.dgrass[sea]; pals[T.DIRT] = win && !inv ? G.dirtW : G.dirt; pals[T.SAND] = G.sand; pals[T.MUD] = G.mud; pals[T.SNOW] = G.snow; pals[T.ASH] = G.ash; pals[T.CAVE] = map.pal === 'ice' ? G.caveI : map.pal === 'fire' ? G.caveF : G.cave; pals[T.ICE] = G.ice; pals[T.SLAB] = G.slab;
   const c = out.c;
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const px = cx * S + x, py = cy * S + y, i = (y + M) * W + x + M, t = tt[i]; let col = 0;
     const hs = hash2(px, py);
     if (t === T.VOID) { c[y * S + x] = inv ? G.cwall[0] : R.black[0]; continue; }
-    if (LIQ[t] && !(map.hc && tt[i - W] !== T.PLANK && tt[i - 2 * W] !== T.PLANK && tt[i - 3 * W] !== T.PLANK && tt[i - 4 * W] !== T.PLANK)) {
+    if (LIQ[t]) {
       let shore = 9; for (let d = 1; d <= 6 && shore === 9; d++) { if (!LIQ[tt[i - d]] || !LIQ[tt[i + d]] || !LIQ[tt[i - d * W]] || !LIQ[tt[i + d * W]]) shore = d; }
       const up = !LIQ[tt[i - W]] ? 1 : !LIQ[tt[i - 2 * W]] ? 2 : !LIQ[tt[i - 3 * W]] ? 3 : !LIQ[tt[i - 4 * W]] ? 4 : 0;
       if (t === T.LAVA) { if (up && up <= 3) col = G.rockA[3 - up]; else if (shore <= 2) col = R.fire[4]; else if (shore <= 4 && (px + py) % 2) col = R.fire[3]; }
@@ -89,7 +89,7 @@ function paintChunk(map, cx, cy) {
     }
     if (HIGH[t]) {
       let d = 0; while (d < FACE && HIGH[tt[i + (d + 1) * W]]) d++;
-      const reg = REGK[map.reg[clamp(py >> 4, 0, map.h - 1) * map.w + clamp(px >> 4, 0, map.w - 1)]], RK = t === T.WALL ? R.stone : t === T.CWALL ? (map.pal === 'ice' ? G.caveI : map.pal === 'fire' ? G.caveF : G.cave) : reg === 'cinder' ? G.rockA : reg === 'frost' ? G.rockS : map.hc ? G.slate : G.rock;
+      const reg = REGK[map.reg[clamp(py >> 4, 0, map.h - 1) * map.w + clamp(px >> 4, 0, map.w - 1)]], RK = t === T.WALL ? R.stone : t === T.CWALL ? (map.pal === 'ice' ? G.caveI : map.pal === 'fire' ? G.caveF : G.cave) : reg === 'cinder' ? G.rockA : reg === 'frost' ? G.rockS : G.rock;
       if (d < FACE) {
         if (t === T.WALL || map.pal === 'crypt') { col = brick(RK, px, FACE - d + (cy * S + y - (FACE - d)) * 0, 3); if (d < 3) col = mixc(col, INK, .35); if (d > FACE - 3) col = RK[4]; }
         else { const st = vnoise(px * .16, d * .09 + 3 + (py >> 6)), cr = vnoise(px * .35 + 7, d * .22), v = d / FACE * .34 + st * .62 + (cr < .24 ? -.3 : 0) + (d > FACE - 3 ? .3 : 0); col = RK[clamp(Math.floor(v * 5 + BAYER[(py & 3) * 4 + (px & 3)] * .6), 0, 4)]; if (d < 3) col = mixc(col, INK, .4); }
@@ -111,8 +111,7 @@ function paintChunk(map, cx, cy) {
     } else if (t === T.SLAB) {
       const u = ((px % 16) + 16) % 16, v = ((py % 16) + 16) % 16, h = hash2(px >> 4, py >> 4, 6); col = u === 15 || v === 15 ? G.slab[0] : u === 0 || v === 0 ? G.slab[4] : G.slab[h > .7 ? 3 : h < .2 ? 1 : 2]; if (vnoise(px * .24, py * .24) > .78) col = G.slab[1];
     } else {
-      const P = pals[t] || G.dirt; const n = vnoise(px * .017 + 3, py * .017) * .5 + vnoise(px * .07, py * .07 + 9) * .32 + vnoise(px * .26, py * .26) * .18; let v = .12 + n * .74;
-      if (t === T.FLAT || LIQ[t] || map.hc && t === T.SAND) { c[y * S + x] = shoreColour(map, t, px, py, n, hs); continue; }
+      const P = pals[t] || G.dirt, n = vnoise(px * .017 + 3, py * .017) * .5 + vnoise(px * .07, py * .07 + 9) * .32 + vnoise(px * .26, py * .26) * .18; let v = .12 + n * .74;
       if (t === T.SAND) v = .3 + n * .5 + Math.sin((px * .25 + py * .9) * .32 + vnoise(px * .05, py * .05) * 9) * .07;
       if (t === T.ICE) v = .35 + n * .4 + (((px + py * 2 + Math.floor(vnoise(px * .04, py * .04) * 60)) % 41) < 2 ? .35 : 0);
       if (t === T.ASH && vnoise(px * .11 + 70, py * .11) > .8 && Math.abs(vnoise(px * .2, py * .2 + 30) - .5) < .06) { c[y * S + x] = R.fire[hs > .5 ? 2 : 1]; continue; }
@@ -149,7 +148,6 @@ function stamp(k, v, sea) {
   if (k === 'drift') { p.ell(0, -2, 6, 2, R.snow, { lo: .3 }); }
   if (k === 'lily') { p.ell(0, -3, 4, 2.6, R.leaf, { clip: (x, y) => !(x > 0 && Math.abs(y) < x * .4) }); if (v % 2) { p.ell(-1, -4, 1.6, 1.3, R.pink); } }
   if (k === 'shell') { p.ell(0, -2, 1.8, 1.4, v % 2 ? R.pink : R.cream); }
-  if (SHORE_STAMPS[k]) SHORE_STAMPS[k](p, v);
   return stamps[key] = p.canvas();
 }
 function decorate(map, g, cx, cy) {
@@ -157,11 +155,10 @@ function decorate(map, g, cx, cy) {
   for (let ty = cy * CH - 1; ty <= cy * CH + CH; ty++) for (let tx = cx * CH - 1; tx <= cx * CH + CH; tx++) {
     const t = map.tile(tx, ty), h = hash2(tx, ty, 21), h2 = hash2(tx, ty, 22), v = Math.floor(h2 * 9); let k = null;
     if (t === T.GRASS) k = h < .3 ? 'tuft' : h > .94 ? 'flower' : null; else if (t === T.FOREST) k = h < .24 ? 'ftuft' : h < .34 ? 'fern' : h > .9 ? 'leaf' : null; else if (t === T.DGRASS) k = h < .25 ? 'dtuft' : h > .97 ? 'bone' : null;
-    else if (t === T.DIRT) k = h < .07 ? 'pebble' : null; else if (t === T.MUD) k = h < .12 ? 'puddle' : h < .2 ? 'dtuft' : null; else if (t === T.SNOW) k = h < .1 ? 'drift' : h < .14 ? 'pebble' : null; else if (t === T.CAVE) k = h < .1 ? 'pebble' : h < .16 ? 'crack' : h > .985 ? 'bone' : null; else if (t === T.SAND) k = h < .05 ? 'shell' : h < .1 ? 'pebble' : null; else if (t === T.WATER && map.region(tx * 16, ty * 16) === 'swamp') k = h < .22 ? 'lily' : null; else if (t === T.ASH) k = h < .08 ? 'pebble' : h > .98 ? 'bone' : null; else if (t === T.FLAT) k = flatStamp(h, h2); else if (t === T.SLAB) k = h < .05 ? 'pebble' : h > .98 ? 'bone' : null;
-    if (map.soil.has(ty * map.w + tx) || map.id === 'world' && t === T.SAND && tx >= RING.x0 && tx < RING.x1 && ty >= RING.y0 && ty < RING.y1) k = null;
+    else if (t === T.DIRT) k = h < .07 ? 'pebble' : null; else if (t === T.MUD) k = h < .12 ? 'puddle' : h < .2 ? 'dtuft' : null; else if (t === T.SNOW) k = h < .1 ? 'drift' : h < .14 ? 'pebble' : null; else if (t === T.CAVE) k = h < .1 ? 'pebble' : h < .16 ? 'crack' : h > .985 ? 'bone' : null; else if (t === T.SAND) k = h < .05 ? 'shell' : h < .1 ? 'pebble' : null; else if (t === T.WATER && map.region(tx * 16, ty * 16) === 'swamp') k = h < .22 ? 'lily' : null; else if (t === T.ASH) k = h < .08 ? 'pebble' : h > .98 ? 'bone' : null; else if (t === T.SLAB) k = h < .05 ? 'pebble' : h > .98 ? 'bone' : null;
+    if (map.soil.has(ty * map.w + tx)) k = null;
     if (k) g.drawImage(stamp(k, v, sea), (tx - cx * CH) * 16 + Math.floor(h2 * 10) - 4, (ty - cy * CH) * 16 + Math.floor(hash2(tx, ty, 23) * 8) - 2);
   }
-  if (map.id === 'world') listsGround(g, cx, cy);
 }
 /* animated liquid tiles */
 const liquid = { water: [], lava: [], swamp: [] };
@@ -253,12 +250,11 @@ function genWorld() {
   m.add({ id: propId++, k: 'keep', x: 105.5 * 16, y: 95 * 16, spr: lit => keep(lit), box: [-100, -26, 200, 26], solid: 1, tall: 1, win: 1 });
   m.add({ id: propId++, k: 'chapel', x: 117.6 * 16, y: 120.4 * 16, spr: lit => chapel(lit), box: [-60, -22, 118, 22], solid: 1, tall: 1, win: 1 });
   addHouse(m, 'tavern', 91.5, 105.6); addHouse(m, 'smithy', 119.6, 105.2, { forge: 1 }); addHouse(m, 'shop', 90.6, 115.6); addHouse(m, 'carpenter', 95.4, 124.8); addHouse(m, 'cottage', 111.6, 127.6); addHouse(m, 'cottageB', 121.4, 127.4); addHouse(m, 'cottage', 122, 114); addHouse(m, 'cottageB', 88, 97.4); addHouse(m, 'hut', 151.4, 145);
-  m.farmhouse = addHouse(m, 'farm', FARM.house[0], FARM.house[1], { act: 'home' }); deco(m, 'bin', FARM.bin[0], FARM.bin[1], { box: [-14, -10, 28, 10], act: 'bin' });
+  m.farmhouse = addHouse(m, 'farm', FARM.house[0], FARM.house[1], { act: 'sleep' }); deco(m, 'bin', FARM.bin[0], FARM.bin[1], { box: [-14, -10, 28, 10], act: 'bin' });
   m.add({ id: propId++, k: 'mill', x: 84 * 16, y: 141 * 16, spr: () => houseSprite('mill'), box: [-23, -18, 46, 18], solid: 1, tall: 1, sail: 1 }); clear(84, 142.6, 2, T.DIRT);
   deco(m, 'minemouth', POI.mine[0], POI.mine[1], { box: [-40, -30, 80, 26], act: 'mine', tall: 1, glow: 1 }); deco(m, 'crypt', POI.crypt[0], POI.crypt[1], { box: [-32, -30, 64, 30], tall: 1 });
   deco(m, 'fountain', 105.5, 111.6, { box: [-29, -16, 58, 18], act: 'water' }); deco(m, 'board', 100.4, 105.6, { box: [-15, -5, 30, 5], act: 'board' }); deco(m, 'well', 71.5, 106.4, { r: 13, act: 'water' });
   deco(m, 'stall', 98.4, 113.4, { box: [-25, -12, 50, 12] }); deco(m, 'stallR', 112.6, 108, { box: [-25, -12, 50, 12] }); deco(m, 'cart', 98, 117, { box: [-18, -8, 34, 8] }); deco(m, 'statue', 105.5, 102.4, { box: [-13, -12, 26, 12] });
-  m.add({ id: propId++, k: 'jwagon', x: 97.4 * 16, y: 102.2 * 16, spr: () => jwagon(Math.floor(G.clock * 2.4) % 4), box: [-32, -13, 64, 13], solid: 1, tall: 1, light: [-8, -32, 44, 'warm'], lampy: 1 });
   deco(m, 'anvil', 117.4, 106.8, { r: 8, act: 'forge' }); deco(m, 'furnace', 122.8, 106.4, { r: 10, act: 'forge', light: [0, -8, 46, 'fire'] }); deco(m, 'cookpot', 94.8, 107.2, { r: 8, act: 'cook', light: [0, -6, 40, 'fire'] }); deco(m, 'cookpot', 67.8, 105.2, { r: 8, act: 'cook', light: [0, -6, 40, 'fire'] }); deco(m, 'furnace', 60.4, 104.4, { r: 10, act: 'forge', light: [0, -8, 46, 'fire'] });
   for (const [x, y] of [[96, 108], [96, 112], [115, 108], [115, 112], [103, 118], [108, 118], [103, 99], [108, 99], [88, 108], [122, 108], [101, 126], [109, 122.4], [72, 108], [66.4, 111.2], [98.6, 175], [102.4, 175], [98.6, 190], [102.4, 186]]) deco(m, 'lamp', x, y, { r: 3, light: [0, -31, 62, 'warm'], lampy: 1 });
   for (const [x, y] of [[88.6, 107.4], [89.3, 107.8], [114.6, 105.4], [99.6, 125.6], [106, 175.6], [96.6, 176], [146.2, 121], [58.4, 170.6]]) deco(m, 'barrel', x, y, { r: 6, hp: 12, k: 'crate', loot: 1 }); for (const [x, y] of [[100.6, 126.2], [87.6, 117.8], [94, 175.4], [140.6, 76], [54, 171], [152.6, 120.2]]) deco(m, 'crate', x, y, { r: 7, hp: 14, k: 'crate', loot: 1 });
@@ -285,7 +281,7 @@ function genWorld() {
     const t = m.tile(tx, ty), k = REGK[m.reg[ty * W + tx]]; if (SOLID[t] || t === T.DIRT || t === T.COBBLE || t === T.PLANK || t === T.WALL || t === T.SLAB || t === T.ICE) continue; if (near(tx, ty)) continue;
     if (m.tile(tx, ty + 1) === T.DIRT || m.tile(tx + 1, ty) === T.DIRT) continue;
     const q = r(), x = tx * 16 + r.range(3, 13), y = ty * 16 + r.range(4, 14), v = r.int(0, 11), dens = fbm(tx * .09, ty * .09, 3);
-    if (k === 'town') { if (q < .05 && free(x, y, 8) && ty > 88 && !m.near(x, y, 90, p => (p.k === 'house' || p.k === 'chapel' || p.k === 'keep' || p.k === 'jwagon') && x > p.bb[0] - 30 && x < p.bb[2] + 30 && y > p.bb[1] - 10 && y < p.bb[3] + 74) && !Object.values(NPCS).some(n => dist(n.x * 16, n.y * 16, x, y) < 44)) (q < .025 ? addTree(m, 'oak', x, y, v) : addBush(m, x, y, v)); continue; }
+    if (k === 'town') { if (q < .05 && free(x, y, 8) && ty > 88 && !m.near(x, y, 90, p => (p.k === 'house' || p.k === 'chapel' || p.k === 'keep') && x > p.bb[0] - 30 && x < p.bb[2] + 30 && y > p.bb[1] - 10 && y < p.bb[3] + 74) && !Object.values(NPCS).some(n => dist(n.x * 16, n.y * 16, x, y) < 44)) (q < .025 ? addTree(m, 'oak', x, y, v) : addBush(m, x, y, v)); continue; }
     if (k === 'farm') {
       const f = Math.hypot((tx - 62) / 9, (ty - 106) / 7) < 1; if (f) continue;
       if (q < .05) { if (free(x, y)) addTree(m, r() < .8 ? 'oak' : 'pine', x, y, v); } else if (q < .1) { if (free(x, y, 6)) addRock(m, x, y, r.int(0, 1)); } else if (q < .24) addWeed(m, tx * 16 + 8, ty * 16 + 12, v); else if (q < .25 && free(x, y)) m.add({ id: propId++, k: 'log', x, y, spr: logSpr, r: 9, solid: 1, hp: 60 }); continue;
@@ -300,17 +296,16 @@ function genWorld() {
     else if (q < tr + .062 && (k === 'forest' || k === 'swamp')) m.add({ id: propId++, k: 'mush', x, y, spr: () => mushroom(v % 3, v % 2 ? 'red' : 'purple'), r: 0, solid: 0 });
     else if (q < tr + .06 && k === 'frost') deco(m, 'crystal', x / 16, y / 16, { r: 6, light: [0, -12, 30, 'ice'] });
   }
-  buildLists(m); for (const [x, y] of [[143.2, 84.2], [150.4, 65.4], [137.6, 74.4]]) { for (const p of m.props.slice()) if (Math.abs(p.x - x * 16) < 46 && Math.abs(p.y - y * 16) < 18 && ['tree', 'rock', 'weed', 'bush', 'log', 'mush'].includes(p.k)) m.remove(p); deco(m, 'swagline', x, y, { r: 0, solid: 0, tall: 1 }); }
-  buildPost(m);
+  for (const [x, y] of [[143.2, 84.2], [150.4, 65.4], [137.6, 74.4]]) { for (const p of m.props.slice()) if (Math.abs(p.x - x * 16) < 46 && Math.abs(p.y - y * 16) < 18 && ['tree', 'rock', 'weed', 'bush', 'log', 'mush'].includes(p.k)) m.remove(p); deco(m, 'swagline', x, y, { r: 0, solid: 0, tall: 1 }); }
   /* mobs */
   const sp = (t, x, y, rad, n, o) => m.spawns.push(Object.assign({ t, x: x * 16, y: y * 16, rad: rad * 16, n, live: [], timer: 0, resp: 26 }, o));
-  sp('rat', 92, 142, 8, 6); sp('rat', 90, 163, 6, 5); sp('rat', 78, 96, 6, 4); sp('slime', 111, 163, 6, 5); sp('slime', 78, 156, 8, 5); sp('slime', 120, 80, 6, 4); sp('boar', 86, 154, 8, 3); sp('boar', 146, 92, 6, 3); sp('boar', 62, 134, 6, 2);
+  sp('rat', 92, 142, 8, 6); sp('rat', 118, 142, 7, 5); sp('rat', 78, 96, 6, 4); sp('slime', 110, 156, 8, 5); sp('slime', 78, 156, 8, 5); sp('slime', 120, 80, 6, 4); sp('boar', 86, 154, 8, 3); sp('boar', 146, 92, 6, 3); sp('boar', 62, 134, 6, 2);
   sp('goblin', 143, 79, 5, 5); sp('gobarch', 143, 76, 6, 3); sp('goblin', 150, 68, 5, 3); sp('bat', 104, 72, 6, 4); sp('bat', 118, 68, 6, 3); sp('wolf', 26, 96, 8, 4); sp('wolf', 18, 112, 8, 4); sp('wolf', 30, 120, 7, 3); sp('spider', 24, 78, 7, 5); sp('spider', 32, 62, 7, 4); sp('bear', 12, 104, 6, 2); sp('bear', 26, 146, 7, 2);
   sp('bandit', 150, 122, 5, 4); sp('cutthroat', 152, 118, 5, 2); sp('bandit', 144, 134, 5, 3); sp('crab', 84, 176, 7, 5); sp('crab', 116, 176, 6, 4); sp('corsair', 56, 172, 6, 5); sp('corsair', 46, 176, 5, 3);
   sp('skeleton', 166, 108, 7, 5); sp('skeleton', 186, 112, 7, 5); sp('skelarch', 176, 116, 7, 3); sp('ghost', 190, 96, 7, 4); sp('ghost', 166, 90, 7, 3); sp('hollow', 178, 100, 6, 3); sp('ooze', 164, 154, 8, 5); sp('ooze', 182, 164, 8, 4); sp('witch', 176, 150, 7, 3); sp('witch', 170, 172, 6, 2); sp('ogre', 188, 150, 7, 2); sp('ogre', 160, 168, 6, 2);
   sp('frostwolf', 82, 32, 7, 5); sp('frostwolf', 50, 34, 8, 4); sp('raider', 66, 22, 6, 5); sp('raider', 52, 20, 6, 3); sp('yeti', 38, 26, 7, 2); sp('yeti', 92, 18, 6, 2); sp('imp', 164, 46, 7, 5); sp('imp', 180, 44, 7, 4); sp('cultist', 170, 30, 6, 4); sp('golem', 192, 44, 6, 2); sp('golem', 166, 20, 6, 2);
-  for (const k of Object.keys(POI.boss)) if (!MOBS[k].lists) sp(k, POI.boss[k][0], POI.boss[k][1], 1, 1, { resp: k === 'ashwyrm' ? 420 : 150, boss: 1 });
-  for (const k of Object.keys(NPCS)) { const n = NPCS[k]; if (!n.map && m.hits(n.x * 16, n.y * 16, 5)) console.warn('npc blocked', k); }
+  for (const k of Object.keys(POI.boss)) sp(k, POI.boss[k][0], POI.boss[k][1], 1, 1, { resp: k === 'ashwyrm' ? 420 : 150, boss: 1 });
+  for (const k of Object.keys(NPCS)) { const n = NPCS[k]; if (m.hits(n.x * 16, n.y * 16, 5)) console.warn('npc blocked', k); }
   return m;
 }
 

@@ -17,12 +17,8 @@ const FAM = {
   flail: { name: 'Flail', skill: 'melee', mult: 1.4, dur: .66, reach: 42, arc: 4.6, kb: 120, two: 0, desc: 'An iron ball on a chain. Swings nearly all the way round.', q: 'storm', r: 'hook' },
   bow: { name: 'Longbow', skill: 'archery', mult: 1.2, dur: .64, draw: .52, walk: .68, reach: 230, arc: 0, kb: 50, two: 1, ranged: 'arrow', spd: 400, desc: 'Hold for a full draw that goes clean through, let go early for a quick one. The further it flies, the harder it lands.', q: 'volley', r: 'split' },
   crossbow: { name: 'Crossbow', skill: 'archery', mult: 2.05, dur: .92, reach: 220, arc: 0, kb: 130, two: 1, ranged: 'bolt', spd: 430, pierce: 1, desc: 'One heavy bolt that goes straight through.', q: 'powder', r: 'repeat' },
-  staff: { name: 'Hexstaff', skill: 'sorcery', mult: 1.28, dur: .52, reach: 180, arc: 0, kb: 60, two: 1, ranged: 'orb', spd: 250, splash: 23, desc: 'Bottled weather, cold fire and bad manners.', q: 'nova', r: 'chain' },
-  scythe: { name: 'War Scythe', skill: 'melee', mult: 1.42, dur: .56, reach: 42, arc: 3.3, kb: 90, two: 1, reaps: 1, secret: 'strawking', desc: 'Wide, patient arcs. Brings in ripe crops and cuts down weeds as it swings.', q: 'reap', r: 'flock' },
-  trident: { name: 'Trident', skill: 'melee', mult: 1.22, dur: .46, reach: 49, arc: .95, kb: 60, two: 1, thrust: 1, prongs: 1, wet: 1, secret: 'landlord', desc: 'Three points and a long reach. Every third thrust drags the foe in. The only weapon you can use while swimming.', q: 'riptide', r: 'gig' }
+  staff: { name: 'Hexstaff', skill: 'sorcery', mult: 1.28, dur: .52, reach: 180, arc: 0, kb: 60, two: 1, ranged: 'orb', spd: 250, splash: 23, desc: 'Bottled weather, cold fire and bad manners.', q: 'nova', r: 'chain' }
 };
-/* the kinds anybody can start with; a secret kind has to be won from the boss it names */
-const ARMS = Object.keys(FAM).filter(f => !FAM[f].secret);
 const SPECIALS = {
   whirl: { name: 'Whirl Cut', cd: 5, en: 10, desc: 'Spin and cut everything around you.', ic: ['held', { type: 'sword', m: 'steel' }] },
   lunge: { name: 'Lunge', cd: 6, en: 10, desc: 'Dash forward, piercing all in your path.', ic: ['held', { type: 'spear', m: 'steel' }] },
@@ -41,11 +37,7 @@ const SPECIALS = {
   powder: { name: 'Powder Bolt', cd: 7, en: 13, desc: 'A bolt with a keg on the end.', ic: ['bomb'] },
   repeat: { name: 'Repeater', cd: 9, en: 14, desc: 'Six quick bolts in a row.', ic: ['held', { type: 'crossbow', m: 'steel' }] },
   nova: { name: 'Frost Nova', cd: 9, en: 15, desc: 'Freeze everything around you.', ic: ['shard', 'ice'] },
-  chain: { name: 'Chain Lightning', cd: 7, en: 14, desc: 'Lightning that leaps between foes.', ic: ['shard', 'yellow'] },
-  reap: { name: 'Harvest Home', cd: 7, en: 13, desc: 'A full circle. Heals you for each foe it cuts and takes in every ripe crop.', ic: ['sheaf'] },
-  flock: { name: 'Murder of Crows', cd: 9, en: 14, desc: 'Six crows hunt down whatever is nearest.', ic: ['crow'] },
-  riptide: { name: 'Riptide', cd: 7, en: 13, desc: 'Ride a wave forward, take foes with you, and break it over them.', ic: ['sea', 'dulse'] },
-  gig: { name: 'Gig', cd: 6, en: 10, desc: 'Throw it on a line. Whatever it hits comes back with it.', ic: ['held', { type: 'trident', m: 'steel' }] }
+  chain: { name: 'Chain Lightning', cd: 7, en: 14, desc: 'Lightning that leaps between foes.', ic: ['shard', 'yellow'] }
 };
 
 /* days: growth time; re: regrow days; val: sale price; seed: seed price */
@@ -216,7 +208,7 @@ const RECIPES = [
 ];
 const BARS = ['bar_copper', 'bar_iron', 'bar_steel', 'bar_moon', 'bar_ember'], SMITHL = [1, 5, 9, 14, 20];
 TIERS.forEach((t, i) => {
-  for (const f of Object.keys(FAM)) { const soft = f === 'bow' || f === 'staff', nd = {}; nd[BARS[i]] = soft ? 2 : 3; if (soft || f === 'crossbow') nd[i > 1 ? 'hardwood' : 'wood'] = i > 1 ? 4 : 12; else nd.wood = 5; if (f === 'staff') nd[['goo', 'silk', 'ecto', 'ecto', 'embers'][i]] = 2; if (i === 4) nd.embers = (nd.embers || 0) + 2; RECIPES.push({ out: f + i, at: 'forge', need: nd, sk: 'smithing', lvl: SMITHL[i], when: FAM[f].secret }); }
+  for (const f of Object.keys(FAM)) { const soft = f === 'bow' || f === 'staff', nd = {}; nd[BARS[i]] = soft ? 2 : 3; if (soft || f === 'crossbow') nd[i > 1 ? 'hardwood' : 'wood'] = i > 1 ? 4 : 12; else nd.wood = 5; if (f === 'staff') nd[['goo', 'silk', 'ecto', 'ecto', 'embers'][i]] = 2; if (i === 4) nd.embers = (nd.embers || 0) + 2; RECIPES.push({ out: f + i, at: 'forge', need: nd, sk: 'smithing', lvl: SMITHL[i] }); }
   for (const [s, n] of [['helm', 3], ['chest', 5], ['boots', 2]]) { const nd = {}; nd[BARS[i]] = n; nd[i > 2 ? 'pelt' : 'hide'] = 2; RECIPES.push({ out: s + i, at: 'forge', need: nd, sk: 'smithing', lvl: SMITHL[i] }); }
   if (i > 0 && i < 4) for (const k of ['hoe', 'can', 'hatchet', 'pick', 'rod']) { const nd = {}; nd[k + (i - 1)] = 1; nd[BARS[i]] = 3; RECIPES.push({ out: k + i, at: 'forge', need: nd, sk: 'smithing', lvl: SMITHL[i] }); }
 });
@@ -285,7 +277,7 @@ const QUESTS = {
   hollow: { name: 'The Hollow Oath', by: 'anselm', after: 'bones', goal: [['boss', 'sirhollow', 1, 'Defeat Sir Hollow at the barrow crypt']], text: 'Sir Hollow rode four days to save this valley and arrived on the fifth. He has been fighting that battle ever since. Tell him it\'s over. You\'ll have to say it with steel.', done: 'I felt it from here. Like someone finally setting down a heavy bag. Bless you.', rew: { gold: 900, items: [['ring_gold', 1]], xp: { vitality: 400, melee: 200 } } },
   brew: { name: 'Something for the Cauldron', by: 'hesper', goal: [['have', 'goo', 6, 'Bring 6 slime'], ['have', 'herb', 3, 'Bring 3 kingsfoil']], text: 'I need slime. Fresh. And kingsfoil, for flavour. Don\'t ask what it\'s for. It\'s soup.', done: 'Mmm. Too much slime. My fault. Here, plant these somewhere that deserves it.', rew: { gold: 160, items: [['seed_bloodthistle', 6], ['draught', 3]], xp: { cooking: 100, sorcery: 60 } } },
   jarl: { name: 'The Winter Tithe', by: 'isolde', after: 'hollow', goal: [['boss', 'jarl', 1, 'Defeat Jarl Hrimgar in Frostfell']], text: 'Every winter Jarl Hrimgar comes down from Frostfell and takes a tenth of everything. This winter he\'s asked for a tenth of the people. Go up there. Give him my answer.', done: 'They\'ll sing about this. I\'ll make sure they get the footwork right.', rew: { gold: 2000, items: [['bar_moon', 6]], xp: { vitality: 700, melee: 400 } } },
-  wyrm: { name: 'Nine Hundred Sheep', by: 'rosamund', after: 'jarl', goal: [['boss', 'ashwyrm', 1, 'Defeat Vharoth the Ashwyrm']], text: 'I have reviewed the contract. It says the debt ends if the creditor does. Vharoth nests in the Cinderwaste. Bring friends. Bring lunch. Bring the biggest weapon you own.', done: 'The debt is settled. Hearthmoor is free, and so are the sheep. What will you plant next?', rew: { gold: 9000, items: [['scale', 5]], xp: { vitality: 2000, melee: 1000, farming: 500 } } }
+  wyrm: { name: 'Nine Hundred Sheep', by: 'rosamund', after: 'jarl', goal: [['boss', 'ashwyrm', 1, 'Defeat Vharoth the Ashwyrm']], text: 'I have reviewed the contract. It says the debt ends if the creditor does. Vharoth nests in the Cinderwaste. Bring lunch. Bring the biggest weapon you own.', done: 'The debt is settled. Hearthmoor is free, and so are the sheep. What will you plant next?', rew: { gold: 9000, items: [['scale', 5]], xp: { vitality: 2000, melee: 1000, farming: 500 } } }
 };
 
 /* things in the world that do something when used: act -> { label(o), fn(o) }. Filled in by the files that add them. */
@@ -293,9 +285,8 @@ const ACTS = {};
 
 /* Region table */
 const REG = {
-  meadow: { name: 'Greenmarch Meadows', lvl: '1-4', music: 'meadow' }, farm: { name: 'Your Homestead', lvl: '', music: 'farm' }, town: { name: 'Hearthmoor', lvl: 'safe', music: 'town' }, forest: { name: 'Whisperwood', lvl: '6-15', music: 'forest' }, barrow: { name: 'The Barrowfields', lvl: '10-18', music: 'barrow' }, swamp: { name: 'Mirefen', lvl: '12-16', music: 'barrow' }, frost: { name: 'Frostfell', lvl: '17-25', music: 'frost' }, cinder: { name: 'The Cinderwaste', lvl: '21-32', music: 'cinder' }, coast: { name: 'Saltmere Coast', lvl: '5-9', music: 'coast' }, hills: { name: 'Delvemoor Hills', lvl: '3-7', music: 'meadow' }, mine: { name: 'The Old Delve', lvl: '', music: 'mine' },
-  isle: { name: 'The Isle of Knell', lvl: 'safe', music: 'isle' }, flats: { name: 'The Drowned Mile', lvl: '12-16', music: 'flats' }, bank: { name: 'Chapel Bank', lvl: '16-18', music: 'flats' }, wreck: { name: 'The Good Intent', lvl: '16-18', music: 'flats' }, stacks: { name: 'The Choir Stalls', lvl: '12', music: 'flats' }, abbey: { name: 'Knell Abbey', lvl: '18-24', music: 'abbey' }
+  meadow: { name: 'Greenmarch Meadows', lvl: '1-4', music: 'meadow' }, farm: { name: 'Your Homestead', lvl: '', music: 'farm' }, town: { name: 'Hearthmoor', lvl: 'safe', music: 'town' }, forest: { name: 'Whisperwood', lvl: '6-15', music: 'forest' }, barrow: { name: 'The Barrowfields', lvl: '10-18', music: 'barrow' }, swamp: { name: 'Mirefen', lvl: '12-16', music: 'barrow' }, frost: { name: 'Frostfell', lvl: '17-25', music: 'frost' }, cinder: { name: 'The Cinderwaste', lvl: '21-32', music: 'cinder' }, coast: { name: 'Saltmere Coast', lvl: '5-9', music: 'coast' }, hills: { name: 'Delvemoor Hills', lvl: '3-7', music: 'meadow' }, mine: { name: 'The Old Delve', lvl: '', music: 'mine' }
 };
 const REGK = Object.keys(REG);
-const BOTNAMES = ['Aldric', 'Bryn', 'Cedany', 'Dunstan', 'Elspeth', 'Fulk', 'Gisela', 'Hawise', 'Ivo', 'Jocosa', 'Kenelm', 'Lettice', 'Mauger', 'Nicola', 'Osric', 'Petronel', 'Quenell', 'Rohese', 'Sibley', 'Thurstan', 'Ulric', 'Wymark'];
-const GUILDS = ['Iron Turnips', 'Dawn Company', 'Black Heron', 'Last Supper', 'Mudlarks'];
+/* for somebody who does not type a name */
+const NAMES = ['Aldric', 'Bryn', 'Cedany', 'Dunstan', 'Elspeth', 'Fulk', 'Gisela', 'Hawise', 'Ivo', 'Jocosa', 'Kenelm', 'Lettice', 'Mauger', 'Nicola', 'Osric', 'Petronel', 'Quenell', 'Rohese', 'Sibley', 'Thurstan', 'Ulric', 'Wymark'];

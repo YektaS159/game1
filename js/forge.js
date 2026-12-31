@@ -21,7 +21,7 @@ const R = {
   steel: ramp('#2b2f45', '#4a5672', '#7688a3', '#aebdcb', '#eef5f7'),
   iron: ramp('#26252f', '#43454f', '#686d7a', '#949ba6', '#cad0d3'),
   copper: ramp('#4a2018', '#84402a', '#bb6a3a', '#e39c57', '#f9d592'),
-  gold: ramp('#5a2f16', '#9a5a1e', '#d4932c', '#f4ca4b', '#fff3a8'), patch: ramp('#a8434a', '#3f7f8c', '#dca63e', '#ecdfc0', '#5f8f4c'),
+  gold: ramp('#5a2f16', '#9a5a1e', '#d4932c', '#f4ca4b', '#fff3a8'),
   moon: ramp('#26355e', '#466a9c', '#7fb2cf', '#bfe6e6', '#ffffff'),
   ember: ramp('#3a1420', '#7a2024', '#c8431f', '#f58a2a', '#ffd86a'),
   night: ramp('#15111f', '#2a2140', '#4a3568', '#775398', '#b48ad0'),

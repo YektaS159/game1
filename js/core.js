@@ -41,7 +41,6 @@ const hash2 = (x, y, s = 0) => {
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 };
-const strHash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 
 /* Value noise on a 256 lattice */
 const NOISE = (() => { const r = RNG(90210), a = new Float32Array(65536); for (let i = 0; i < 65536; i++) a[i] = r(); return a; })();
