@@ -15,6 +15,9 @@ Open `index.html` in any modern browser. There is nothing to install and no buil
 - Two island bosses. The Landlord is a hermit crab with a chapel on his back who bills you for every hit and guards the eleventh weapon family, the trident, the only one you can swing while swimming. The Drowned Abbot rises when the great bell is rung at high water, with thirty-nine monks who have been waiting for the fortieth.
 - Ten skills, 52 quests, daily castle orders and bounties, town raids, and computer-controlled adventurers who can join your party.
 - Live multiplayer when the game runs as a Claude artifact: friends walk around in the same valley.
+- Eight animals that come to stay, each with a job: a dog who fetches, a cat who brings presents, a snail who waters the crops when nobody is looking, an otter who fishes, a bat with a candle, a very young treasure chest, a hermit crab in a teapot and a goose who fights. One walks with you, the rest live on the farm.
+- Farms are kept on your account when the game runs as a Claude artifact, so you can carry on from another computer or a phone. When a farm was played in two places, you choose which version to carry on with and the other is kept.
+- A roll of honour with nine boards and 37 names to go past, a mailbox with letters from the townsfolk, sixteen tricks they teach you when they like you, and parcels between friends who are not online at the same time.
 - Slimes that keep whatever they swallow. You can see it in there, and it falls out when the slime does.
 - A guided first morning, and a full soundscape made in code.
 
@@ -55,19 +58,25 @@ Plain scripts in `js/`, loaded in order by `index.html`. They share one scope, s
 | `knell`, `drowned` | The islanders, their quests, shop, recipes and letters; the creatures of the sands and the wreck |
 | `landlord`, `abbot` | The island's two bosses: their art, fights, loot and what happens afterwards |
 | `oddments` | Small things: what slimes swallow, and a wooden duck called the Admiral |
+| `vault` | Farms in the browser and on the account: when to save, which version is newer, what to do when two disagree |
+| `roll`, `post` | The roll of honour and titles; the mailbox, friends' tricks and parcels |
+| `pets` | The eight animals: their art, jobs, hearts and how each one turns up |
 | `audio`, `ambient` | Music, sound effects, and the living soundscape |
 | `net`, `friends` | Multiplayer, trading and parties |
 | `ui`, `market`, `guide`, `title` | Panels, the boards and stores, tips and arrows, the title screen |
 
-Saves live in the browser under `hh.save.v1`. New versions must keep reading old saves.
+Saves live in the browser under `hh.save.v1`, and on the player's account as well when there is one. New versions must keep reading old saves.
 
 ## Checks
 
-These need Node and Playwright. They drive the real page with time sped up. Run them side by side, because each one opens its own browser.
+These need Node and Playwright. They drive the real page with time sped up. `node tools/all.js` runs the whole set four at a time in about four minutes, and `node tools/all.js coop phone` only the ones whose names start that way. One by one:
 
 - `node tools/play.js farm,fight,town,panels,goods,straw,tourney 1280 720` saves screenshots to `/tmp`.
 - `node tools/soak.js weapons,bosses,mobs,mine,farm,save,death,raid,fish,roam,bots,goods,quests,straw,tourney,isle,lord,mass,odds` simulates every system.
-- `node tools/coop.js meet,walk,look,pack,camps,social,mine,drop,fall,boss,king,raid,ring,crowd,isle,lords` joins several copies of the game on a pretend network.
+- `node tools/coop.js meet,walk,look,pack,camps,social,mine,drop,fall,boss,king,raid,ring,crowd,isle,lords,pals` joins several copies of the game on a pretend network.
+- `node tools/vault.js follow,old,twins,lost,bad,many,big,tail,idler,rate,both` plays one farm on several pretend devices with a slow, broken or full account. `tools/account.js` is that account.
+- `node tools/post.js roll,perks,letters,nights,old,fame,parcel,rude` checks the roll of honour, letters, tricks and parcels, broken and rude ones too.
+- `node tools/pets.js arrive,work,quiet,along,keep,pages` checks how every animal turns up, does its job, follows and fits on a phone.
 - `node tools/firstrun.js` plays the guided first morning from a new game.
 - `node tools/story.js sword 60` plays an hour of story and prints the pacing.
 - `node tools/phone.js 390 844` checks the phone layout. Add `lists` for the tourney grounds.

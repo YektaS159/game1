@@ -285,7 +285,7 @@ function petGhosts() {
   for (const b of G.map.actors) if (b.kind === 'peer' && b.r_ && b.r_.pet && !L.some(a => a.of === b)) { const a = petActor(b.r_.pet[0], b.x - 12, b.y + 6, { ghost: 1, of: b, name: b.r_.pet[1] }); L.push(a); G.map.actors.push(a); }
 }
 /* what everybody else is told, and how much of it is believed */
-const petCard = () => { const S = petS(); return S.out && S.own[S.out] ? [S.out, S.own[S.out].n] : 0; }, petRead = q => Array.isArray(q) && PETKEYS.includes(q[0]) ? [q[0], okText(q[1], 12) || PETS[q[0]].n] : null;
+const petCard = () => { const S = petS(); return S.out && S.own[S.out] ? [S.out, S.own[S.out].n] : 0; }, petRead = q => Array.isArray(q) && PETKEYS.includes(q[0]) ? [q[0], (typeof q[1] === 'string' && okText(q[1], 12)) || PETS[q[0]].n] : null;
 /* which picture, for anything on the map that is one of these */
 const petPose = (a, an, f) => {
   const c = G.clock + (a.seed || 0); if (a.pk === 'bat') { if (a.pose === 'z') return ['z', Math.floor(c * 1.1) & 1]; View.lights.push([a.x + (a.flip ? -6 : 6), a.y - (a.z || 0) - 10, G.map.floor ? 74 : 46, 'fire', .95]); return a.work > 0 ? ['a', Math.floor(c * 12) & 1] : ['w', Math.floor(c * 9) & 3]; }
