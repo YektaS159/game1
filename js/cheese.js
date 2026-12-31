@@ -186,7 +186,7 @@ FAIR('cheese').play = own => {
   };
 };
 Object.assign(FAIR('cheese'), {
-  low: 1, food: 'cheese', hat: 'hat_cheese', fmt: v => `${(+v).toFixed(1)} seconds`, goal: 'First to the bottom wins gold. So does anybody who gets there holding the cheese.',
+  low: 1, food: 'cheese', hat: 'hat_cheese', fmt: v => `${(+v).toFixed(1)} seconds`, goal: 'First to the bottom wins gold. So does anybody who gets there holding the cheese. Second and third win silver, and getting there at all is worth a bronze.',
   how: () => Input.touch ? ['Steer with your left thumb. Push <b>down</b> to lean in and go faster, <b>up</b> to steady yourself.', 'The green bar is your balance. When it runs out, you roll.', '<b>Jump</b> over walls, molehills and the brook. <b>Shove</b> your neighbours.', 'If you are rolling, tap <b>Jump</b> when your feet are down.'] : [`Steer with ${KB('A')} and ${KB('D')}. ${KB('S')} leans in and goes faster, ${KB('W')} steadies you.`, 'The green bar is your balance. When it runs out, you roll.', `${KB('Space')} jumps over walls, molehills and the brook. ${KB('E')} shoves your neighbours.`, `If you are rolling, press ${KB('Space')} when your feet are down.`],
   /* you may put your own cheese down the hill instead of the town's */
   ask(real, go) { const id = ['wheel', 'cheese'].find(k => countItem(k) > 0); if (!real || !id) { go(null); return; } UI.ask('Whose cheese?', `You have ${many(id, countItem(id))} in your bag. If you win gold with your own cheese, you get it back as a champion. If you do not, the crowd eats it and pays you for it.`, [['Roll the town\'s cheese', () => go(null)], ['Roll mine', () => { takeItem(id, 1); go(id); }]]); },

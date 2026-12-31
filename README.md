@@ -18,6 +18,7 @@ Open `index.html` in any modern browser. There is nothing to install and no buil
 - Eight animals that come to stay, each with a job: a dog who fetches, a cat who brings presents, a snail who waters the crops when nobody is looking, an otter who fishes, a bat with a candle, a very young treasure chest, a hermit crab in a teapot and a goose who fights. One walks with you, the rest live on the farm.
 - Farms are kept on your account when the game runs as a Claude artifact, so you can carry on from another computer or a phone. When a farm was played in two places, you choose which version to carry on with and the other is kept.
 - A roll of honour with nine boards and 37 names to go past, a mailbox with letters from the townsfolk, sixteen tricks they teach you when they like you, and parcels between friends who are not online at the same time.
+- Four festivals, on day 4 of each season, when the whole town turns out in the square. Each has its own game: rolling down a hill after a cheese, weaving a pattern down a maypole in time with the band, knocking down a plank castle with a trebuchet loaded from your own fields, and a snowball war of four against four. There are ribbons, four hats that each do something, a long table to bring a dish to, fireworks after dark, and a pedlar who comes on no other day. The Master of Revels stages any of them for you out of season, for a fee.
 - Slimes that keep whatever they swallow. You can see it in there, and it falls out when the slime does.
 - A guided first morning, and a full soundscape made in code.
 
@@ -61,6 +62,7 @@ Plain scripts in `js/`, loaded in order by `index.html`. They share one scope, s
 | `vault` | Farms in the browser and on the account: when to save, which version is newer, what to do when two disagree |
 | `roll`, `post` | The roll of honour and titles; the mailbox, friends' tricks and parcels |
 | `pets` | The eight animals: their art, jobs, hearts and how each one turns up |
+| `fair`, `cheese`, `maypole`, `siege`, `snowwar`, `square` | The festivals: the calendar, the stage and the prizes; the four games; the square on the day, the pedlar and what she sells |
 | `audio`, `ambient` | Music, sound effects, and the living soundscape |
 | `net`, `friends` | Multiplayer, trading and parties |
 | `ui`, `market`, `guide`, `title` | Panels, the boards and stores, tips and arrows, the title screen |
@@ -77,6 +79,7 @@ These need Node and Playwright. They drive the real page with time sped up. `nod
 - `node tools/vault.js follow,old,twins,lost,bad,many,big,tail,idler,rate,both` plays one farm on several pretend devices with a slow, broken or full account. `tools/account.js` is that account.
 - `node tools/post.js roll,perks,letters,nights,old,fame,parcel,rude` checks the roll of honour, letters, tricks and parcels, broken and rude ones too.
 - `node tools/pets.js arrive,work,quiet,along,keep,pages` checks how every animal turns up, does its job, follows and fits on a phone.
+- `node tools/fair.js cheese,pole,siege,snow,idle,square,stall,pages` plays every festival with a simple player, puts the square up and takes it down again, and tries what the pedlar sells.
 - `node tools/firstrun.js` plays the guided first morning from a new game.
 - `node tools/story.js sword 60` plays an hour of story and prints the pacing.
 - `node tools/phone.js 390 844` checks the phone layout. Add `lists` for the tourney grounds.
