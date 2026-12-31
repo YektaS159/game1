@@ -99,3 +99,6 @@ SHEETS.brutes = function (cv, s) {
   const it = []; for (const [k, o] of [['treant', { key: 'boss', k: 1.05, boss: 1, eye: R.red[4] }], ['imp', null], ['cinder', { boss: 1 }]]) { for (const [a, f] of [['i', 0], ['i', 1], ['w', 1], ['w', 3], ['a', 0], ['a', 1]]) it.push(beast(k, o, a, f)); it.push('\n'); }
   for (const g of Object.keys(GULP)) for (const [a, f] of [['i', 0], ['w', 1], ['a', 1]]) it.push(beast('slime', { key: 'g' + g, in: g }, a, f)); it.push('\n'); for (const g of ['bone', 'boot', 'sword']) for (const [a, f] of [['i', 0], ['w', 1], ['a', 1]]) it.push(beast('slime', { key: 'b' + g, in: g, R: R.bog, k: 1.25 }, a, f)); this.grid(cv, s, it, 960, 2);
 };
+SHEETS.faces = function (cv, s) { const it = []; for (const k of Object.keys(FACES)) { it.push(faceArt(k, null, 0, 0, 0), faceArt(k, null, 0, 1, 0), faceArt(k, null, 1, 0, 0), faceArt(k, null, 1, 1, 0), faceArt(k, null, 2, 0, 0), faceArt(k, null, 3, 0, 0), faceArt(k, null, 0, 0, 1)); it.push('\n'); } this.grid(cv, s, it, 540, 3, '#241c28'); };
+SHEETS.facesA = function (cv, s) { this.grid(cv, s, Object.keys(FACES).map(k => faceArt(k, null, 0, 0, 0)), 540, 3, '#241c28'); };
+SHEETS.facesB = function (cv, s) { this.grid(cv, s, Object.keys(FACES).map(k => faceArt(k, null, 1, 1, 0)), 540, 3, '#241c28'); };
