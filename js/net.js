@@ -11,7 +11,7 @@ const Net = (() => {
   const i36 = v => Math.round(v).toString(36), n36 = s => { const v = parseInt(s, 36); return Number.isFinite(v) ? v : 0; }, num = (v, a, b, d = 0) => typeof v === 'number' && Number.isFinite(v) ? clamp(v, a, b) : d;
   const tidy = v => typeof v === 'number' ? Math.round(v * 100) / 100 : Array.isArray(v) ? v.map(tidy) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([, x]) => x != null && typeof x !== 'function').map(([k, x]) => [k, tidy(x)])) : v;
   const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '').slice(0, n), push = (k, v) => { if (N.live && N.online) Q[k].push([seq++, now, v]); };
-  const mapKey = () => G.map && G.map.floor ? G.map.floor * 1e7 + G.map.seed % 1e7 : G.map && G.map.isle ? 7 : 0, wilds = () => G.map && G.map.isle ? G.map : G.world, older = r => r.j < N.t0 || (r.j === N.t0 && r.id < N.id), here = r => inPlay && !lost && r.map === mapKey() && !r.away;
+  const mapKey = () => G.map && G.map.floor ? G.map.floor * 1e7 + G.map.seed % 1e7 : G.map && G.map.isle ? 7 : G.map && G.map.home ? homeKey() : 0, wilds = () => G.map && G.map.isle ? G.map : G.world, older = r => r.j < N.t0 || (r.j === N.t0 && r.id < N.id), here = r => inPlay && !lost && r.map === mapKey() && !r.away;
   const mobKeys = () => MK || (MK = Object.keys(MOBS));
 
   /* ---- what I look like and carry ---- */
@@ -166,7 +166,7 @@ const Net = (() => {
   N.here = r => here(r);
   N.stop = () => { inPlay = false; copies.clear(); todo = []; gifts = []; for (const k in Q) Q[k].length = 0; N.crowd = false; for (const r of N.peers.values()) { remove(r); r.ok = null; } if (N.room) { const p = N.room.presence(Object.fromEntries('v j i s a h e c x g o b r f t'.split(' ').map(k => [k, null]))); if (p && p.catch) p.catch(() => { }); } last = {}; };
   N.list = () => [...N.peers.values()].filter(r => !r.fresh).sort((a, b) => a.j - b.j);
-  N.where = r => { if (r.map === 7) return 'The Isle of Knell'; if (r.map) return 'Delve, floor ' + Math.floor(r.map / 1e7); if (r.home) return 'At their homestead'; const b = r.buf[r.buf.length - 1], k = b && G.world ? onLists(b.x >> 4, b.y >> 4) ? 'lists' : G.world.region(b.x, b.y) : null; return k && REG[k] ? REG[k].name : 'Somewhere'; };
+  N.where = r => { if (r.map === 7) return 'The Isle of Knell'; if (r.map >= 9e11) return 'At home, with the door shut'; if (r.map) return 'Delve, floor ' + Math.floor(r.map / 1e7); if (r.home) return 'At their homestead'; const b = r.buf[r.buf.length - 1], k = b && G.world ? onLists(b.x >> 4, b.y >> 4) ? 'lists' : G.world.region(b.x, b.y) : null; return k && REG[k] ? REG[k].name : 'Somewhere'; };
   N.connect = async () => {
     try {
       const c = window.claude; if (!c || !c.use) return; const room = await c.use('room'); if (!room) return; N.room = room; const over = () => { N.live = false; N.crowd = false; N.room = null; for (const r of [...N.peers.values()]) remove(r); N.peers.clear(); N.online = 0; N.host = true; Bus.emit('party'); };

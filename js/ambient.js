@@ -147,5 +147,5 @@ function stepOn(tl, v = 1) {
 
 /* which tune fits: danger first, then night and winter, then the place */
 function songFor(reg, boss) {
-  if (boss) return boss.D.song || 'boss'; if (G.bout && G.bout.stage !== 'over') return G.bout.stage === 'choice' ? 'town' : 'tourney'; if (G.map.floor) return 'mine'; const base = REG[reg] ? REG[reg].music : 'meadow', open = base === 'farm' || base === 'meadow' || base === 'town' || base === 'coast' || base === 'isle'; if (open && (G.time > 20.4 * 60 || G.time < 5.2 * 60)) return 'night'; if (G.season === 3 && (base === 'farm' || base === 'meadow')) return 'winter'; if (G.season === 2 && base === 'farm') return 'harvest'; return base;
+  if (boss) return boss.D.song || 'boss'; if (G.bout && G.bout.stage !== 'over') return G.bout.stage === 'choice' ? 'town' : 'tourney'; if (G.map.floor) return 'mine'; if (G.map.home) return homeSong(); const base = REG[reg] ? REG[reg].music : 'meadow', open = base === 'farm' || base === 'meadow' || base === 'town' || base === 'coast' || base === 'isle'; if (open && (G.time > 20.4 * 60 || G.time < 5.2 * 60)) return 'night'; if (G.season === 3 && (base === 'farm' || base === 'meadow')) return 'winter'; if (G.season === 2 && base === 'farm') return 'harvest'; return base;
 }

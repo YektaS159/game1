@@ -253,7 +253,7 @@ function genWorld() {
   m.add({ id: propId++, k: 'keep', x: 105.5 * 16, y: 95 * 16, spr: lit => keep(lit), box: [-100, -26, 200, 26], solid: 1, tall: 1, win: 1 });
   m.add({ id: propId++, k: 'chapel', x: 117.6 * 16, y: 120.4 * 16, spr: lit => chapel(lit), box: [-60, -22, 118, 22], solid: 1, tall: 1, win: 1 });
   addHouse(m, 'tavern', 91.5, 105.6); addHouse(m, 'smithy', 119.6, 105.2, { forge: 1 }); addHouse(m, 'shop', 90.6, 115.6); addHouse(m, 'carpenter', 95.4, 124.8); addHouse(m, 'cottage', 111.6, 127.6); addHouse(m, 'cottageB', 121.4, 127.4); addHouse(m, 'cottage', 122, 114); addHouse(m, 'cottageB', 88, 97.4); addHouse(m, 'hut', 151.4, 145);
-  m.farmhouse = addHouse(m, 'farm', FARM.house[0], FARM.house[1], { act: 'sleep' }); deco(m, 'bin', FARM.bin[0], FARM.bin[1], { box: [-14, -10, 28, 10], act: 'bin' });
+  m.farmhouse = addHouse(m, 'farm', FARM.house[0], FARM.house[1], { act: 'home' }); deco(m, 'bin', FARM.bin[0], FARM.bin[1], { box: [-14, -10, 28, 10], act: 'bin' });
   m.add({ id: propId++, k: 'mill', x: 84 * 16, y: 141 * 16, spr: () => houseSprite('mill'), box: [-23, -18, 46, 18], solid: 1, tall: 1, sail: 1 }); clear(84, 142.6, 2, T.DIRT);
   deco(m, 'minemouth', POI.mine[0], POI.mine[1], { box: [-40, -30, 80, 26], act: 'mine', tall: 1, glow: 1 }); deco(m, 'crypt', POI.crypt[0], POI.crypt[1], { box: [-32, -30, 64, 30], tall: 1 });
   deco(m, 'fountain', 105.5, 111.6, { box: [-29, -16, 58, 18], act: 'water' }); deco(m, 'board', 100.4, 105.6, { box: [-15, -5, 30, 5], act: 'board' }); deco(m, 'well', 71.5, 106.4, { r: 13, act: 'water' });

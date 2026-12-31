@@ -21,9 +21,9 @@ const gearDef = s => { const i = IT(s); return i && i.def ? (i.def + (i.grow || 
 const wepDmg = s => { const i = IT(s); return i ? (i.dmg || 2) * (1 + QM[s.q || 0]) * (1 + .1 * (s.up || 0)) : 2; };
 const WORN = ['helm', 'chest', 'boots', 'cape', 'ring'];
 function affSum(k) { let v = 0; for (const s of [held(), ...WORN.map(w => P.eq[w])]) if (s && s.aff) for (const a of s.aff) if (a[0] === k) v += a[1]; return v; }
-function buffSum(k) { let v = 0; for (const b of P.buffs) if (b.d[k]) v += b.d[k]; return v; }
+function buffSum(k) { let v = restSum(k); for (const b of P.buffs) if (b.d[k]) v += b.d[k]; return v; }
 function recalc() {
-  let hp = 53 + P.sk.vitality.l * 7 + (G.builds.house2 ? 40 : 0), en = 96 + P.sk.farming.l * 2 + P.sk.mining.l + P.sk.woodcutting.l + (G.builds.house2 ? 40 : 0), def = 0;
+  let hp = 53 + P.sk.vitality.l * 7 + (G.builds.house2 ? 40 : 0), en = 96 + P.sk.farming.l * 2 + P.sk.mining.l + P.sk.woodcutting.l + (G.builds.house2 ? 40 : 0) + restSum('en'), def = 0;
   const wn = {}; for (const k of WORN) { const i = IT(P.eq[k]); if (k !== 'ring') def += gearDef(P.eq[k]); if (i) for (const q of ['hp', 'spd', 'crit', 'thrift', 'gather', 'wade', 'dive', 'candle']) if (i[q]) wn[q] = (wn[q] || 0) + i[q]; } hp += (wn.hp || 0) + affSum('hp') + buffSum('hp'); def += buffSum('def') + (knack('isolde') ? 5 : 0);
   P.maxHp = Math.round(hp); P.maxEn = Math.round(en); P.def = Math.max(0, def); P.hp = Math.min(P.hp, P.maxHp); P.en = Math.min(P.en, P.maxEn);
   P.spd = 94 * (1 + (wn.spd || 0) + buffSum('spd') + affSum('spd')); P.crit = .05 + (wn.crit || 0) + affSum('crit') + buffSum('crit') + (styled('lists') ? .06 : 0); P.thrift = wn.thrift || 0; P.gather = wn.gather || 0; P.wader = wn.wade || 0; P.diver = wn.dive || 0; P.candle = (wn.candle || 0) + (sawScene('anselm') ? .55 : 0); P.trick = (IT(P.eq.helm) || {}).trick || 0;
@@ -154,8 +154,8 @@ function harvestAt(x, y) {
 const seasonSeeds = () => Object.keys(CROPS).filter(k => !CROPS[k].magic && CROPS[k].s.includes(SEASONS[G.season]));
 function placeItem(s) {
   const I = IT(s), [x, y] = targetTile(), k = I.place, wx = x * 16 + 8, wy = y * 16 + 13;
-  if (k === 'bomb') { useSlot(P.hot); const b = { x: wx, y: wy, t: 1.6 }; G.map.bombs = G.map.bombs || []; G.map.bombs.push(b); sfx('plant'); return; }
-  if (!inFarm(x, y)) { hint('Place that on your homestead.'); return; }
+  if (k === 'bomb') { if (G.map.home) { hint('Not indoors. You live here.'); sfx('no'); return; } useSlot(P.hot); const b = { x: wx, y: wy, t: 1.6 }; G.map.bombs = G.map.bombs || []; G.map.bombs.push(b); sfx('plant'); return; }
+  if (!inFarm(x, y)) { hint(G.map.home ? 'Press B to furnish the house. What you carry can go there as well.' : 'Place that on your homestead.'); return; }
   if (k === 'cloche') { const t = G.map.soil.get(tIdx(x, y)); if (!t || t.g) { hint(t ? 'There is one there already.' : 'Set it over tilled soil.'); sfx('no'); return; } t.g = 1; useSlot(P.hot); sfx('clang'); burst(wx, wy, 8, 'ice', 8, 40); return; }
   if (SOLID[G.map.tile(x, y)] || tileBusy(x, y) || (G.map.soil.get(tIdx(x, y)) || {}).c || ((MACH[k] && MACH[k].box || k === 'flinger') && (tileBusy(x - 1, y) || tileBusy(x + 1, y)))) { hint('Something is in the way.'); return; }
   G.map.soil.delete(tIdx(x, y)); addPlaced(k, wx, wy); useSlot(P.hot); sfx('chop'); burst(wx, wy, 2, 'dust', 6, 40);
@@ -182,13 +182,13 @@ function newDay(pass) {
   }
   const ab = absDay(); G.regrow = G.regrow.filter(q => { if (q.d > ab || dist(q.a[0] === +q.a[0] ? q.a[0] : q.a[1], q.a[1], P.x, P.y) < 0) return true; if (onLists((q.k === 'tree' ? q.a[1] : q.a[0]) / 16, (q.k === 'tree' ? q.a[2] : q.a[1]) / 16)) return false; if (q.k === 'tree') addTree(W, ...q.a); else if (q.k === 'rock') addRock(W, ...q.a); else if (q.k === 'weed') addWeed(W, ...q.a); else if (q.k === 'bush') addBush(W, ...q.a); else if (q.k === 'log') W.add({ id: propId++, k: 'log', x: q.a[0], y: q.a[1], spr: logSpr, r: 9, solid: 1, hp: 60 }); else if (q.k === 'crate') deco(W, 'crate', q.a[0] / 16, q.a[1] / 16, { r: 7, hp: 14, k: 'crate', loot: 1 }); return false; });
   for (const p of W.props.slice()) if (p.pk === 'sapling' && ++p.age >= 4) { W.remove(p); addTree(W, 'oak', p.x, p.y, rnd.int(0, 11)); }
-  rep.eggs = 0; for (const a of G.animals) { a.days = (a.days || 0) + 1; if (a.fed || G.season < 3) { if (a.days >= ANIMALS[a.k].days) { a.ready = 1; rep.eggs++; } } a.pet = 0; } spawnForage(); P.gift = {}; G.today = {}; P.hp = P.maxHp; P.en = pass ? P.maxEn * .5 : P.maxEn; P.water = 24 + (P.inv.filter(s => s && ITEMS[s.id].tool === 'can').reduce((a, s) => Math.max(a, ITEMS[s.id].tier), 0)) * 16; for (const s of W.spawns) if (!s.boss) s.timer = 0; refreshAnimals(); goodsDay(rep); listsMorning(rep); petDay(rep); dressSquare(); sceneNights(); fairMorning(); fairPost(); postDay(rep); recalc(); saveGame(1); return rep;
+  rep.eggs = 0; for (const a of G.animals) { a.days = (a.days || 0) + 1; if (a.fed || G.season < 3) { if (a.days >= ANIMALS[a.k].days) { a.ready = 1; rep.eggs++; } } a.pet = 0; } spawnForage(); P.gift = {}; G.today = {}; homeNight(rep); recalc(); P.hp = P.maxHp; P.en = pass ? P.maxEn * .5 : P.maxEn; P.water = 24 + (P.inv.filter(s => s && ITEMS[s.id].tool === 'can').reduce((a, s) => Math.max(a, ITEMS[s.id].tier), 0)) * 16; for (const s of W.spawns) if (!s.boss) s.timer = 0; refreshAnimals(); goodsDay(rep); listsMorning(rep); petDay(rep); dressSquare(); sceneNights(); fairMorning(); fairPost(); postDay(rep); recalc(); saveGame(1); return rep;
 }
 function spawnForage() {
   const W = G.world; for (const p of W.props.filter(p => p.k === 'forage')) W.remove(p); const sea = G.season, tries = 900; let n = 0;
   for (let i = 0; i < tries && n < 70; i++) { const x = rnd.range(80, W.w * 16 - 80), y = rnd.range(80, 185 * 16), t = W.tile(x >> 4, y >> 4), r = W.region(x, y); if (W.hits(x, y, 6) || W.near(x, y, 14, () => true) || r === 'town' || onLists(x >> 4, y >> 4)) continue; let k = null, it = null; if (t === T.FOREST) [k, it] = rnd() < .5 ? ['mush', 'mush'] : rnd() < .5 ? ['berry', 'berry'] : ['herb', 'herb']; else if (t === T.GRASS && sea < 3) [k, it] = rnd() < .5 ? ['berry', 'berry'] : ['herb', 'herb']; else if (t === T.SAND) [k, it] = ['shell', 'shell']; else if (t === T.MUD) [k, it] = ['herb', 'herb']; else if (t === T.SNOW) [k, it] = ['frost', 'frostcap']; else if (t === T.DGRASS && rnd() < .25) [k, it] = ['moon', 'moonpetal']; else if (t === T.ASH && rnd() < .2) [k, it] = ['ember', 'emberroot']; if (k) { addForage(W, x, y, k, it); n++; } }
 }
-function sleep(pass) { if (G.sleeping) return; G.sleeping = 1; P.horse = 0; fadeTo(() => { if (G.map !== G.world) enterWorld(FARM.house[0] * 16, FARM.house[1] * 16 + 10); P.x = FARM.house[0] * 16; P.y = FARM.house[1] * 16 + 10; P.aim = Math.PI / 2; if (pass) { const l = Math.min(P.gold, Math.round(P.gold * .08)); P.gold -= l; } const r = newDay(pass); G.sleeping = 0; UI.summary(r); }); }
+function sleep(pass) { if (G.sleeping) return; G.sleeping = 1; P.horse = 0; fadeTo(() => { wakeHome(); if (pass) { const l = Math.min(P.gold, Math.round(P.gold * .08)); P.gold -= l; } const r = newDay(pass); G.sleeping = 0; UI.summary(r); }); }
 
 /* ---- quests ---- */
 const questReady = id => QUESTS[id].goal.every((g, i) => goalNow(id, i) >= g[2]);
@@ -249,7 +249,7 @@ function dropGold(x, y, n) { n = Math.round(n); const k = Math.min(6, 1 + Math.f
 /* ---- maps ---- */
 const PLACED = {};
 function fadeTo(fn) { if (G.fadeDir) return; G.fadeDir = 1; G.fadeFn = fn; }
-function leaveMap() { for (const a of [P, ...P.party]) a.dp = 0; if (G.map) { G.map.actors = G.map.actors.filter(a => a !== P && !(a.party)); G.map.projs.length = 0; } G.zones.length = 0; FX.p.length = 0; }
+function leaveMap() { if (P.sit) standUp(1); for (const a of [P, ...P.party]) a.dp = 0; if (G.map) { G.map.actors = G.map.actors.filter(a => a !== P && !(a.party)); G.map.projs.length = 0; } G.zones.length = 0; FX.p.length = 0; }
 function enterWorld(x, y) { const pt = P.party; leaveMap(); G.map = G.world; P.x = x; P.y = y; P.fly = 0; G.map.actors.push(P); for (const b of pt) { b.x = x + rnd.range(-14, 14); b.y = y + rnd.range(4, 14); if (!G.map.actors.includes(b)) G.map.actors.push(b); b.path = null; } G.cam.x = x; G.cam.y = y; Bus.emit('map'); }
 function enterMine(f) {
   const pt = P.party; leaveMap(); P.horse = 0; const sd = Net.floorSeed(f), m = genMine(f, sd ?? (G.seed + absDay() * 31)); m.seed = sd ?? (G.seed + absDay() * 31); m.own = sd == null; m.rocks = m.props.filter(p => p.k === 'rock' || p.k === 'ore' || p.k === 'crate'); G.map = m; G.maxFloor = Math.max(G.maxFloor, f); questNudge(); P.x = m.start[0]; P.y = m.start[1]; m.actors.push(P); for (const b of pt) { b.x = P.x + rnd.range(-10, 10); b.y = P.y + rnd.range(-4, 6); b.path = null; m.actors.push(b); }
@@ -257,7 +257,7 @@ function enterMine(f) {
 }
 function revealLadder(x, y) { if (G.map.ladder) return; G.map.ladder = deco(G.map, 'ladder', x / 16, y / 16, { r: 6, solid: 0, act: 'minedown', light: [0, -6, 40, 'warm'] }); sfx('quest'); hint('A ladder down!'); burst(x, y, 4, 'dust', 20, 80); }
 function refreshAnimals() { const W = G.world; W.actors = W.actors.filter(a => a.kind !== 'animal'); G.animals.forEach((a, i) => { const h = a.k === 'chicken' ? [49, 104] : [57, 105]; W.actors.push({ kind: 'animal', type: a.k, src: a, x: (h[0] + (i % 4) * 1.6 - 2) * 16, y: (h[1] + 1.6 + (i % 3)) * 16, r: 4, spd: 16, home: [h[0] * 16, h[1] * 16 + 30], t: rnd() * 3, vx: 0, vy: 0, kx: 0, ky: 0, team: 2, walk: 0, hp: 1, st: {} }); }); }
-function applyBuilds() { const W = G.world; for (const p of W.props.filter(p => p.bld)) W.remove(p); if (G.builds.coop) addHouse(W, 'coop', 48, 103, { bld: 1 }); if (G.builds.barn) addHouse(W, 'barn', 56, 103.6, { bld: 1 }); if (G.builds.house2 && W.farmhouse.key !== 'farm2') { W.remove(W.farmhouse); W.farmhouse = addHouse(W, 'farm2', FARM.house[0], FARM.house[1], { act: 'sleep' }); } const cl = (x0, y0, x1, y1) => { for (const p of W.props.slice()) if (['tree', 'rock', 'weed', 'log', 'bush'].includes(p.k) && p.x > x0 * 16 && p.x < x1 * 16 && p.y > y0 * 16 && p.y < y1 * 16) { W.remove(p); G.gone.push([p.x, p.y]); } }; if (G.builds.coop) cl(45, 99, 52, 108); if (G.builds.barn) cl(52, 99, 60, 108); }
+function applyBuilds() { const W = G.world; for (const p of W.props.filter(p => p.bld)) W.remove(p); if (G.builds.coop) addHouse(W, 'coop', 48, 103, { bld: 1 }); if (G.builds.barn) addHouse(W, 'barn', 56, 103.6, { bld: 1 }); if (G.builds.house2 && W.farmhouse.key !== 'farm2') { W.remove(W.farmhouse); W.farmhouse = addHouse(W, 'farm2', FARM.house[0], FARM.house[1], { act: 'home' }); } const cl = (x0, y0, x1, y1) => { for (const p of W.props.slice()) if (['tree', 'rock', 'weed', 'log', 'bush'].includes(p.k) && p.x > x0 * 16 && p.x < x1 * 16 && p.y > y0 * 16 && p.y < y1 * 16) { W.remove(p); G.gone.push([p.x, p.y]); } }; if (G.builds.coop) cl(45, 99, 52, 108); if (G.builds.barn) cl(52, 99, 60, 108); }
 
 /* ---- timers ---- */
 const timers = []; function later(t, fn) { timers.push({ t, fn }); }

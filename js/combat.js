@@ -80,7 +80,7 @@ function dropLoot(b) {
   if (b.elite) { dropGold(b.x, b.y, 12 + lv * 4); dropItem(b.x, b.y, rollGear(clamp(Math.floor(lv / 7), 0, 4), .5), { shine: 1 }); }
 }
 function playerDies(a) {
-  if (boutDown(a) || petSave(a)) return;
+  if (boutDown(a) || petSave(a) || bedSave()) return;
   P.st = {}; P.act = P.atk = null; P.roll = 0; G.stats.deaths++; sfx('die'); shake(6); FX.flash = 1; FX.flashC = '#4a0c18'; burst(P.x, P.y, 10, 'blood', 30, 120, { life: .9 }); P.buffs.length = 0; const lost = knack('anselm') ? 0 : Math.min(P.gold, Math.round(P.gold * .08)); P.gold -= lost; const kept = G.stats.scn && G.stats.scn.loveday; if (kept && lost) kept.k = (kept.k || 0) + lost; post('death');
   UI.death(a && a.name ? (a.boss ? '' : a.kind === 'mob' ? 'a ' : '') + a.name : 'the valley', lost);
 }

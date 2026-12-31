@@ -85,7 +85,7 @@ Guide.pinned = () => { const L = Object.keys(P.quests); if (P.pin && P.quests[P.
 Guide.pin = id => { P.pin = id; Guide.gt = 0; sfx('ui'); UI.dirty = 1; };
 function findGoal() {
   Guide.want.clear(); for (const id of Object.keys(P.quests)) QUESTS[id].goal.forEach((g, i) => { if ((g[0] === 'kill' || g[0] === 'boss') && P.quests[id].p[i] < g[2]) Guide.want.add(g[1]); });
-  if (G.map.floor || G.set.arrow === 0) { Guide.goal = null; return; } const id = Guide.pinned(); if (id) { Guide.goal = Guide.find(id); return; }
+  if (G.map.floor || G.map.home || G.set.arrow === 0) { Guide.goal = null; return; } const id = Guide.pinned(); if (id) { Guide.goal = Guide.find(id); return; }
   const s = STEPS[P.guide.s]; if (s && s.id !== 'work') { Guide.goal = null; return; } const n = nearestOf(Object.keys(NPCS).filter(k => !NPCS[k].map === !G.map.isle && questAvail(k).length).map(k => ({ x: NPCS[k].x * 16, y: NPCS[k].y * 16, n: NPCS[k].name, npc: 1 }))); Guide.goal = n && (s || dist(n.x, n.y, P.x, P.y) < 700) ? n : null;
 }
 
