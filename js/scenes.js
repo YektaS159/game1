@@ -8,7 +8,7 @@ const sawScene = k => !!(P && G.stats && G.stats.scn && G.stats.scn[k]);
 /* is somebody waiting to show you something? */
 const sceneDue = k => !!(SCN[k] && P && !sawScene(k) && P.met && P.met[k] && hearts(k) >= (SCN[k].at || 5) && !G.scn && !G.show && !G.bout && !G.event && !fairDay() && G.time > (SCN[k].from || 6) * 60 && G.time < (SCN[k].till || 23) * 60 && (!SCN[k].when || SCN[k].when()));
 function sceneInvite(k) { const N = NPCS[k], D = SCN[k], end = (D.end || 0) * 60, w = end - G.time > 90 ? `You will be back at about ${hourText(end)}.` : 'It will not take long.'; UI.dialog({ npc: k, who: N.name, role: N.role, look: N.look, tone: N.tone, hearts: hearts(k), mood: D.mood || 0, text: D.ask, extra: `<p class="foot">${w}</p>`, opts: [[D.go || 'Yes', () => openScene(k), 'y love'], ['Another time', null]] }); }
-const hourText = m => { const h = Math.floor(m / 60) % 24, q = Math.round(m % 60); return `${h % 12 || 12}${q ? ':' + String(q).padStart(2, '0') : ''} ${h < 12 ? 'am' : 'pm'}`; };
+const hourText = m => { const h = Math.floor(m / 60) % 24, q = Math.round(m % 60); if (!q && (h === 12 || !h)) return h ? 'noon' : 'midnight'; return `${h % 12 || 12}${q ? ':' + String(q).padStart(2, '0') : ''} ${h < 12 ? 'am' : 'pm'}`; };
 
 /* ---- waiting: everything becomes something with a tick that says when it is over ---- */
 function waitOf(w) {
@@ -245,7 +245,7 @@ Object.assign(SFX, { gallop(v) { for (let i = 0; i < 4; i++) for (const [d, k] o
 /* a scene can leave something behind: SCN[k].dress(W, saved) puts it in the valley, SCN[k].stir(dt, saved) keeps it going, SCN[k].night(saved) runs each morning */
 function sceneStays() { if (!G.world) return; guestsGo(); for (const p of G.world.props.filter(p => p.stayed)) G.world.remove(p); for (const k in G.stats && G.stats.scn || {}) if (SCN[k] && SCN[k].dress) SCN[k].dress(G.world, G.stats.scn[k]); }
 const stayProp = (k, x, y, o) => deco(G.world, k, x, y, Object.assign({ solid: 0, stayed: 1 }, o));
-function stayTick(dt) { const S = G.stats.scn; if (S) for (const k in S) if (SCN[k] && SCN[k].stir) SCN[k].stir(dt, S[k]); }
+function stayTick(dt) { if ((G.callT = (G.callT || 0) + dt) > 2.5) { G.callT = 0; sceneCalls(); } const S = G.stats.scn; if (S) for (const k in S) if (SCN[k] && SCN[k].stir) SCN[k].stir(dt, S[k]); }
 /* what the remembered scenes do overnight */
 function sceneNights() { const S = G.stats.scn; if (S) for (const k in S) if (SCN[k] && SCN[k].night) SCN[k].night(S[k]); }
 UI.remember = k => { toast(SCN[k].n, ['heart'], 'You will remember this'); if (SCN[k].stay) later(1.2, () => hint(SCN[k].stay)); };

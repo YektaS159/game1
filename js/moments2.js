@@ -79,7 +79,7 @@ Object.assign(PROP, {
   }]
 });
 SCN.pip = {
-  n: 'Three Is Close', from: 12, till: 21.5, end: 23, leave: [113.6, 130.2],
+  n: 'Three Is Close', from: 12, till: 21.5, end: 23, leave: [113.3, 129.2],
   hail: 'You haven\'t seen a horse, have you? She\'s white. She\'s BIG.', yes: 'Have you lost a horse?', ask: 'I haven\'t LOST her. I know that she\'s outside. But it\'s going to thunder tonight, and she\'s scared of it, and it\'s dark, and you\'ve got a sword. Will you come?', go: 'I\'ll come', mood: 3, stay: 'Thunder has a house of her own now, by the graves behind the chapel. She would not say no to a carrot.',
   *play(s) {
     const { me } = s, W = G.world, L = { fl: 0, n: 0 }, flash = (v = 1) => { L.fl = .3 * v; FX.flash = .3 * v; }, bang = v => { s.hear('thunder', v); if (v > .5) { s.shake(4); sfx('boom', null, null, v * .4); } }; s.zoom(1.42); s.rain(1); s.at(W, 111, 129.4, 20.6); s.man('pip', 111.6, 129.4, 'w', { pose: 'hold', item: TH.rope() }); s.put(me, 106.4, 130.4, 'e'); me.lamp = [70, 'fire', .9];
@@ -199,7 +199,7 @@ Object.assign(PROP, {
   tun: [36, 44, 18, 39, p => { p.cap(0, -9, 0, -23, 12, 11, R.wood, { d: .6, tex: x => (x % 5 === 0 ? -.2 : 0) }); p.ell(0, -29, 10, 4, R.wood, { hi: .5 }); p.rect(-11, -25, 23, 2, R.iron[2]).rect(-12, -9, 24, 2, R.iron[1]); }], tuno: [36, 44, 18, 39, p => { p.cap(0, -9, 0, -23, 12, 11, R.wood, { d: .6, tex: x => (x % 5 === 0 ? -.2 : 0) }); p.ell(0, -29, 10, 4, R.wood, { hi: .5 }); p.ell(0, -28.6, 7.6, 2.6, [R.black[0]]); p.rect(-11, -25, 23, 2, R.iron[2]).rect(-12, -9, 24, 2, R.iron[1]); }]
 });
 SCN.jape = {
-  n: 'Most Accomplished', from: 8, till: 19.4, end: 21.6, leave: [99.4, 105.6],
+  n: 'Most Accomplished', from: 8, till: 19.4, end: 21.6, leave: [98.7, 105.2],
   hail: 'YOU! You have arms! Two of them! I have need of a drummer!', yes: 'What for?', ask: 'Tonight I perform for Lady Rosamund. Seven years I have been at it, and never one laugh. I need somebody on the drum. I did ask the goose.', go: 'I\'ll do the drum', stay: 'There is a sign by Jape\'s wagon now, about the most important night of his life. He chalks up a new joke on it every day.',
   *play(s) {
     const { me } = s, W = G.world, O = { egg: 0, legs: 0, spl: 0 }; s.zoom(1.42); s.hide(p => p.k === 'board' || ['bush', 'weed', 'rock', 'forage', 'flowerbed'].includes(p.k) && Math.abs(p.x / 16 - 100.5) < 6 && Math.abs(p.y / 16 - 105) < 3); s.at(W, 100.6, 104.6, 20.1); s.prop('planks', 99, 104.1); const J = s.man('jape', 98.7, 103.75, 'e', { z: 7, lamp: [64, 'warm', .7] }), Rs = s.man('rosamund', 102.7, 104.7, 'w', { lamp: [40, 'warm', .4] }); let tun = s.prop('tun', 100.8, 104.5);

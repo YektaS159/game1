@@ -79,6 +79,7 @@ These need Node and Playwright. They drive the real page with time sped up. `nod
 - `node tools/vault.js follow,old,twins,lost,bad,many,big,tail,idler,rate,both` plays one farm on several pretend devices with a slow, broken or full account. `tools/account.js` is that account.
 - `node tools/post.js roll,perks,letters,nights,old,fame,parcel,rude` checks the roll of honour, letters, tricks and parcels, broken and rude ones too.
 - `node tools/pets.js arrive,work,quiet,along,keep,pages` checks how every animal turns up, does its job, follows and fits on a phone.
+- `node tools/moments.js play,phone,skip,again,stays,book` plays every scene with the townsfolk with every answer, on a computer and on a phone, skips them, sees them again, and tries what they leave behind.
 - `node tools/fair.js cheese,pole,siege,snow,idle,square,stall,pages` plays every festival with a simple player, puts the square up and takes it down again, and tries what the pedlar sells.
 - `node tools/firstrun.js` plays the guided first morning from a new game.
 - `node tools/story.js sword 60` plays an hour of story and prints the pacing.
