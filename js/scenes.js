@@ -5,6 +5,10 @@
 const SCN = {};
 const scnS = () => G.stats.scn || (G.stats.scn = {});
 const sawScene = k => !!(P && G.stats && G.stats.scn && G.stats.scn[k]);
+/* is somebody waiting to show you something? */
+const sceneDue = k => !!(SCN[k] && P && !sawScene(k) && P.met && P.met[k] && hearts(k) >= (SCN[k].at || 5) && !G.scn && !G.show && !G.bout && !G.event && !fairDay() && G.time > (SCN[k].from || 6) * 60 && G.time < (SCN[k].till || 23) * 60 && (!SCN[k].when || SCN[k].when()));
+function sceneInvite(k) { const N = NPCS[k], D = SCN[k], end = (D.end || 0) * 60, w = end - G.time > 90 ? `You will be back at about ${hourText(end)}.` : 'It will not take long.'; UI.dialog({ npc: k, who: N.name, role: N.role, look: N.look, tone: N.tone, hearts: hearts(k), mood: D.mood || 0, text: D.ask, extra: `<p class="foot">${w}</p>`, opts: [[D.go || 'Yes', () => openScene(k), 'y love'], ['Another time', null]] }); }
+const hourText = m => { const h = Math.floor(m / 60) % 24, q = Math.round(m % 60); return `${h % 12 || 12}${q ? ':' + String(q).padStart(2, '0') : ''} ${h < 12 ? 'am' : 'pm'}`; };
 
 /* ---- waiting: everything becomes something with a tick that says when it is over ---- */
 function waitOf(w) {
@@ -47,14 +51,14 @@ const CASTD = {
 };
 const castBody = (look, o) => Object.assign({ kind: 'cast', human: 1, look, r: 6, st: {}, aim: Math.PI / 2, walk: 0, moving: 0, seed: rnd() * 9, D: CASTD, path: [], v: 46, vx: 0, vy: 0 }, o);
 const castBeast = (type, opt, o) => Object.assign({ kind: 'cast', type, r: 7, st: {}, aim: 0, walk: 0, moving: 0, seed: rnd() * 9, D: { s: [type, opt || null] }, path: [], v: 40, vx: 0, vy: 0 }, o);
-const DIRS = { e: 0, s: Math.PI / 2, w: Math.PI, n: -Math.PI / 2, se: Math.PI / 4, sw: Math.PI * 3 / 4, ne: -Math.PI / 4, nw: -Math.PI * 3 / 4 };
+const FACING = { e: 0, s: Math.PI / 2, w: Math.PI, n: -Math.PI / 2, se: Math.PI / 4, sw: Math.PI * 3 / 4, ne: -Math.PI / 4, nw: -Math.PI * 3 / 4 };
 
 /* ================= the stage manager =================
    Places are in tiles. In a room they count from the corner of its floor. */
 class Stagehand {
   constructor(k, D, again) {
     Object.assign(this, { k, D, again, cast: [], own: [], hid: [], side: [], t: 0, ox: 0, oy: 0, black: 1, blackTo: 1, blackV: 2, cx: 0, cy: 0, lift: 0, liftTo: 0, pan: null, fol: null, tune: 'none', joy: 0, near: null, pick: {}, titleT: 0, mist: 0 });
-    this.was = { map: G.map, time: G.time, rain: G.rain, x: G.cam.x, y: G.cam.y, season: G.season }; this.me = castBody(P.look, { me: 1 }); this.main = null;
+    this.was = { map: G.map, time: G.time, rain: G.rain, x: G.cam.x, y: G.cam.y, season: G.season }; this.me = castBody(P.look, { me: 1, lamp: [78, 'warm', .55] }); this.main = null;
   }
   /* ---- where and when ---- */
   at(m, x, y, h) { if (m !== G.map) this.strike(); G.map = m; const p = m.room ? ROOMPAD : 0; this.ox = this.oy = p; this.cx = (x + p) * 16; this.cy = (y + p) * 16; this.fol = null; this.pan = null; this.aimCam(0); if (h != null) this.hour(h); View.snap = 1; return this; }
@@ -77,7 +81,7 @@ class Stagehand {
   hide(fn) { for (const p of G.map.props) if (!p.hid && fn(p)) { p.hid = 1; this.hid.push(p); } }
   strike() { for (const p of this.own) if (p.map) p.map.remove(p); this.own.length = 0; for (const p of this.hid) p.hid = 0; this.hid.length = 0; this.cast.length = 0; }
   /* ---- moving ---- */
-  face(a, to) { a.aim = typeof to === 'number' ? to : typeof to === 'string' ? DIRS[to] : Array.isArray(to) ? Math.atan2(this.Y(to[1]) - a.y, this.X(to[0]) - a.x) : Math.atan2(to.y - a.y, to.x - a.x); return a; }
+  face(a, to) { a.aim = typeof to === 'number' ? to : typeof to === 'string' ? FACING[to] : Array.isArray(to) ? Math.atan2(this.Y(to[1]) - a.y, this.X(to[0]) - a.x) : Math.atan2(to.y - a.y, to.x - a.x); return a; }
   look(a, b) { this.face(a, b); this.face(b, a); }
   /* everybody in the list turns to look */
   turn(L, to) { for (const a of L) this.face(a, to); }
@@ -90,6 +94,8 @@ class Stagehand {
   follow(a, dy = -10) { this.fol = a; this.folY = dy; this.pan = null; }
   also(g) { const w = waitOf(g); this.side.push(w); return w; }
   shake(n) { FX.shake = Math.max(FX.shake, n); }
+  /* any sound of the game or of the valley, wherever it comes from */
+  hear(k, v = 1, pan = 0) { if (!Snd.ctx) return; if (SFX[k]) sfx(k, null, null, v); else if (SONGBIRD[k] && Snd.world) sing(k, pan, v); }
   /* ---- talking ---- */
   who(w) { if (w && w.kind === 'cast') return { n: w.n || '', k: w.npc || w.face_, look: w.look, tone: w.npc ? NPCS[w.npc].tone : w.tone, a: w }; if (typeof w === 'string') { const N = NPCS[w]; return { n: N.name, k: w, look: N.look, tone: N.tone, a: this[w] }; } return Object.assign({ tone: 1 }, w); }
   say(w, text, mood = 0) { return sceneLine(this, this.who(w), text, mood); }
@@ -143,7 +149,7 @@ function sceneLine(s, w, text, mood, opts) {
   const pickOne = i => { if (done || since < .16) return; self.result = i; done = 1; sfx('ui'); }, mark = () => { [...box().querySelectorAll('.opts .btn')].forEach((b, i) => b.classList.toggle('sel', i === sel && !Input.touch)); };
   const self = {
     line: 1, opts, text: T, tick(dt) {
-      if (!up) { up = 1; paint = sceneTalk(s, w, opts); if (w && w.a) s.speaker = w.a; } const L = $('scl'), E = [...T]; if (!typed()) { if (hold > 0) hold -= dt; else { n += dt * 54; const i = Math.min(T.length, Math.floor(n)); if (i !== L.n) { L.n = i; L.textContent = T.slice(0, i); const c = T[i - 1]; if (PAUSE[c] && (T[i] === ' ' || i === T.length)) hold = PAUSE[c]; if (i % 3 === 0 && w && !w.mute) { Snd.tp = w.tone || 1; sfx('talk'); } } } } else if (L.n !== T.length) { L.n = T.length; L.textContent = T; }
+      if (!up) { up = 1; paint = sceneTalk(s, w, opts); if (w && w.a) s.speaker = w.a; } const L = $('scl'), E = [...T]; if (!typed()) { if (hold > 0) hold -= dt; else { n += dt * 54; const i = Math.min(T.length, Math.floor(n)); if (i !== L.n) { L.n = i; L.innerHTML = esc(T.slice(0, i)) + (i < T.length ? `<s>${esc(T.slice(i))}</s>` : ''); const c = T[i - 1]; if (PAUSE[c] && (T[i] === ' ' || i === T.length)) hold = PAUSE[c]; if (i % 3 === 0 && w && !w.mute) { Snd.tp = w.tone || 1; sfx('talk'); } } } } else if (L.n !== T.length) { L.n = T.length; L.textContent = T; }
       if (paint) paint(mood, !typed() && hold <= 0 && Math.floor(n) % 6 < 4 && /[a-z]/i.test(T[Math.floor(n)] || '') ? 1 : 0); if (typed()) { if (!since) { box().classList.add('done'); if (opts) { const b = box().querySelector('.opts'); b.innerHTML = opts.map((q, i) => btnH(esc(q), '', `data-o="${i}"`)).join(''); for (const e of b.querySelectorAll('[data-o]')) { e.addEventListener('pointerdown', v => v.stopPropagation()); e.onclick = () => pickOne(+e.dataset.o); } mark(); } } since += dt; } return !!done;
     },
     press(c) { if (!typed()) { if (c === 'go') { n = T.length; hold = 0; } return; } if (!opts) { if (c === 'go') { done = 1; sfx('ui'); } return; } if (c === 'up' || c === 'left') { sel = (sel + opts.length - 1) % opts.length; mark(); sfx('ui'); } else if (c === 'down' || c === 'right') { sel = (sel + 1) % opts.length; mark(); sfx('ui'); } else if (c === 'go') pickOne(sel); else if (/^n\d$/.test(c) && opts[c[1] - 1]) pickOne(c[1] - 1); }
@@ -190,6 +196,8 @@ Stagehand.prototype.aimCam = function (dt) {
   /* the box they talk from covers the bottom of the picture, so the people move up a little */
   const b = $('scd'), up = b && b.classList.contains('on') ? Math.min(b.offsetHeight * (View.dpr || 1) / View.S * .42, 70) : 0; this.lift += (up - this.lift) * (dt ? 1 - Math.exp(-6 * dt) : 1); G.cam.x = this.cx; G.cam.y = this.cy + this.lift;
 };
+/* the others are still in the real valley while you are away in a scene */
+function sceneNet(dt) { const s = G.scn; if (!s) { Net.tick(dt); return; } const m = G.map; G.map = s.was.map; Net.tick(dt); if (G.scn === s) G.map = m; }
 function sceneTick(dt) {
   const s = G.scn; Snd.want = s.tune; if (UI.modal || G.fadeDir > 0 || s.over_) { updateFX(dt); return; } s.t += dt; if (s.titleT > 0) s.titleT -= dt; const d = s.blackTo - s.black; if (d) s.black = Math.abs(d) <= dt * s.blackV ? s.blackTo : s.black + Math.sign(d) * dt * s.blackV;
   stepCast(s, dt); for (const w of s.side) if (!w.ok) w.ok = !!w.tick(dt); s.side = s.side.filter(w => !w.ok); const end = s.main.tick(dt); if (G.scn !== s) return; const b = $('scd'); if (!s.main.line && b.classList.contains('on')) { b.className = ''; b.key = null; b.innerHTML = ''; }
@@ -203,7 +211,7 @@ function sceneEnd() {
 }
 /* put the valley back exactly as it was */
 function sceneOver() {
-  const s = G.scn; if (!s) return; if (joy) { joy = null; Input.jx = Input.jy = 0; $('joy').classList.remove('on'); } $('pads').prepend($('joy')); s.strike(); G.scn = null; G.map = s.was.map; G.time = s.was.time; G.rain = s.was.rain; G.cam.x = s.was.x; G.cam.y = s.was.y; for (const q of ['p', 'text', 'rings', 'slashes', 'bolts']) FX[q].length = 0; FX.shake = FX.stop = FX.flash = 0;
+  const s = G.scn; if (!s) return; if (joy) { joy = null; Input.jx = Input.jy = 0; $('joy').classList.remove('on'); } $('pads').prepend($('joy')); s.strike(); roomsClear(); G.scn = null; G.map = s.was.map; G.time = s.was.time; G.rain = s.was.rain; G.cam.x = s.was.x; G.cam.y = s.was.y; for (const q of ['p', 'text', 'rings', 'slashes', 'bolts']) FX[q].length = 0; FX.shake = FX.stop = FX.flash = 0;
   for (const id of ['scd', 'scc', 'sct', 'scp']) { const e = $(id); e.innerHTML = ''; e.className = ''; e.h = e.key = null; } document.body.classList.remove('scene'); View.snap = 1; G.region = null; Snd.want = 'none';
 }
 
@@ -222,3 +230,10 @@ function sceneWords(o) {
 /* a scene can paint the whole picture by itself: pic(g, w, h), with the camera set by stageCam */
 function drawScenePic() { const s = G.scn, g = View.b, k = View.S, o = View.g; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = false; View.labels.length = View.lights.length = 0; s.pic(g, View.vw, View.vh); o.setTransform(1, 0, 0, 1, 0, 0); o.imageSmoothingEnabled = false; o.drawImage(View.buf, View.ox, View.oy, View.vw * k, View.vh * k); sceneWords(o); }
 Object.assign(SFX, { emo(v) { tone('triangle', 620, 930, .07, .07 * v); } });
+
+/* ================= what stays, and the book of memories ================= */
+/* a scene can leave something behind: SCN[k].dress(W, saved) puts it in the valley, SCN[k].stir(dt, saved) keeps it going, SCN[k].night(saved) runs each morning */
+function sceneStays() { if (!G.world) return; for (const p of G.world.props.filter(p => p.stayed)) G.world.remove(p); for (const k in G.stats && G.stats.scn || {}) if (SCN[k] && SCN[k].dress) SCN[k].dress(G.world, G.stats.scn[k]); }
+const stayProp = (k, x, y, o) => deco(G.world, k, x, y, Object.assign({ solid: 0, stayed: 1 }, o));
+function stayTick(dt) { const S = G.stats.scn; if (S) for (const k in S) if (SCN[k] && SCN[k].stir) SCN[k].stir(dt, S[k]); }
+UI.remember = k => { toast(SCN[k].n, ['heart'], 'You will remember this'); if (SCN[k].stay) later(1.2, () => hint(SCN[k].stay)); };
