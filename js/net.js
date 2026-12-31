@@ -167,7 +167,6 @@ const Net = (() => {
   N.stop = () => { inPlay = false; copies.clear(); todo = []; gifts = []; for (const k in Q) Q[k].length = 0; N.crowd = false; for (const r of N.peers.values()) { remove(r); r.ok = null; } if (N.room) { const p = N.room.presence(Object.fromEntries('v j i s a h e c x g o b r f t'.split(' ').map(k => [k, null]))); if (p && p.catch) p.catch(() => { }); } last = {}; };
   N.list = () => [...N.peers.values()].filter(r => !r.fresh).sort((a, b) => a.j - b.j);
   N.where = r => { if (r.map === 7) return 'The Isle of Knell'; if (r.map) return 'Delve, floor ' + Math.floor(r.map / 1e7); if (r.home) return 'At their homestead'; const b = r.buf[r.buf.length - 1], k = b && G.world ? onLists(b.x >> 4, b.y >> 4) ? 'lists' : G.world.region(b.x, b.y) : null; return k && REG[k] ? REG[k].name : 'Somewhere'; };
-  N.cloud = () => { };
   N.connect = async () => {
     try {
       const c = window.claude; if (!c || !c.use) return; const room = await c.use('room'); if (!room) return; N.room = room; const over = () => { N.live = false; N.crowd = false; N.room = null; for (const r of [...N.peers.values()]) remove(r); N.peers.clear(); N.online = 0; N.host = true; Bus.emit('party'); };

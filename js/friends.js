@@ -13,7 +13,7 @@ UI.wave = k => { P.emo = [k, 2]; Net.wave(k); };
 UI.giftable = () => { const s = held(), I = IT(s); return s && I.type !== 'key' && I.type !== 'tool' ? s : null; };
 UI.gift = (r, n) => {
   const s = UI.giftable(); if (!s) return; if (!Net.peers.has(r.id)) { hint(`${r.name} has just left.`); return; }
-  const k = Math.min(n, s.n); Net.give(r, Object.assign({}, s, { n: k })); s.n -= k; if (s.n <= 0) P.inv[P.hot] = null; P.atk = null; recalc(); Bus.emit('inv'); toast((k > 1 ? k + ' ' : '') + itemName(s), ITEMS[s.id], `Given to ${r.name}`); sfx('chest'); saveGame();
+  const k = Math.min(n, s.n); Net.give(r, Object.assign({}, s, { n: k })); s.n -= k; if (s.n <= 0) P.inv[P.hot] = null; P.atk = null; recalc(); Bus.emit('inv'); toast((k > 1 ? k + ' ' : '') + itemName(s), ITEMS[s.id], `Given to ${r.name}`); sfx('chest'); saveGame(1);
 };
 UI.peerTalk = a => {
   const r = a.r_, s = UI.giftable(), opts = [['Wave', () => UI.wave('note'), 'g']]; P.aim = Math.atan2(a.y - P.y, a.x - P.x);
