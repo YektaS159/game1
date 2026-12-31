@@ -26,7 +26,7 @@ const ellD = (x, y, cx, cy, a, b) => { const dx = x - cx, dy = y - cy, k = Math.
 const pathD = (L, x, y) => { let b = 1e9; for (let i = 0; i < L.length - 1; i++) { const [ax, ay] = L[i], [bx, by] = L[i + 1], vx = bx - ax, vy = by - ay, t = clamp(((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy), 0, 1); b = Math.min(b, Math.hypot(x - ax - vx * t, y - ay - vy * t)); } return b; };
 /* nothing the sea made is round or straight, so bend the whole island before measuring it */
 const bend = (x, y) => [x + (fbm(x * .085 + 31, y * .085 + 5, 3) - .5) * 11 + (fbm(x * .3, y * .3 + 90, 2) - .5) * 2.4, y + (fbm(x * .085 + 77, y * .085 + 61, 3) - .5) * 9 + (fbm(x * .3 + 40, y * .3, 2) - .5) * 2];
-const mainLand = (x, y) => Math.max(ellD(x, y, 54, 71.5, 33, 10.6), ellD(x, y, 31, 64.6, 9.5, 8.6), ellD(x, y, 82, 68.6, 11, 7.4), ellD(x, y, 49, 76, 12, 9));
+const mainLand = (x, y) => Math.max(ellD(x, y, 54, 71.5, 33, 10.6), ellD(x, y, 31, 64.6, 9.5, 8.6), ellD(x, y, 82, 68.6, 11, 7.4), ellD(x, y, 49, 74.6, 12, 8));
 const abbeyLand = (x, y) => ellD(x, y, 62, 17, 19, 11);
 const inNave = (x, y, p = 0) => x >= ISLE.nave.x0 - p && x < ISLE.nave.x1 + p && y >= ISLE.nave.y0 - p && y < ISLE.nave.y1 + p, onStair = (x, y) => Math.abs(x - 62) < 3 && y >= 21 && y < 30;
 /* height of the ground: 0.05 is the low tide line, 0.8 the high one */

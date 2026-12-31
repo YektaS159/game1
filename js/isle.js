@@ -16,7 +16,7 @@ const lighthouse = lit => sprite('lighthouse' + (lit ? 'L' : ''), 150, 214, 56, 
   doorAt(p, -6, -2, 11, 18, R.darkwood); for (const y of [-52, -88, -116]) { p.rect(-3, y - 7, 6, 9, R.stone[1]); p.rect(-2, y - 6, 4, 7, (i, j) => lit ? R.fire[4 - (j > 4)] : R.blue[1 + (i + j < 4)]); }
   /* the gallery, the lamp and its little copper hat */
   p.part(q => q.poly([[-17, -131], [17, -131], [14, -125], [-14, -125]], R.iron, (x) => .72 - x * .015)); for (let x = -16; x <= 16; x += 4) p.rect(x, -139, 1, 8, R.iron[x < 0 ? 3 : 1]); p.rect(-17, -140, 34, 1, R.iron[4]);
-  p.part(q => q.rect(-10, -155, 20, 24, (i, j) => i % 5 === 0 || j === 12 ? R.iron[1] : lit ? R.fire[clamp(5 - Math.floor(Math.hypot(i - 10, j - 11) / 4.4), 3, 4)] : i + j < 13 ? R.ice[3] : R.blue[2])); if (lit) p.ell(0, -144, 4.4, 5.4, R.fire, { lo: .85 }); else p.ell(0, -144, 3.4, 5, R.gold, { b: .1 });
+  p.part(q => q.rect(-10, -155, 20, 24, (i, j) => i % 5 === 0 && (!lit || j < 4) || j === 12 && !lit ? R.iron[1] : lit ? R.fire[clamp(5 - Math.floor(Math.hypot(i - 10, j - 11) / 4.4), 3, 4)] : i + j < 13 ? R.ice[3] : R.blue[2])); if (lit) p.ell(0, -144, 4.4, 5.4, R.fire, { lo: .85 }); else p.ell(0, -144, 3.4, 5, R.gold, { b: .1 });
   p.part(q => { q.ell(0, -155, 14, 12, VERD, { clip: (x, y) => y < 0 }); q.rect(-14, -156, 28, 2, VERD[1]); }); p.cap(0, -167, 0, -173, 1.4, 1.2, R.gold).ell(0, -175, 2.6, 2.6, R.gold); p.line(0, -178, 0, -186, R.iron[2]).line(-5, -183, 5, -183, R.iron[3]).poly([[5, -186], [10, -183], [5, -180]], R.gold, .7);
   weedOn(p, -21, 21, -5, 9, 4); for (let i = 0; i < 9; i++) p.ell(17 + hash2(i, 1) * 9, -4 - hash2(i, 2) * 24, 2.4, 1.8, R.leafD, { b: .1 });
 });
@@ -59,7 +59,7 @@ Object.assign(PROP, {
     p.part(q => { q.poly([[-70, -96], [-56, -93], [-56, -84], [-70, -87]], R.wood, .7); }); for (let i = 0; i < 5; i++) p.rect(-106 + i * 10, -101 + i * 1.7, 2, 9, R.wood[3]); p.line(-107, -102, -62, -94, R.wood[4]);
     weedOn(p, -92, 24, -9, 26, 3); weedOn(p, 28, 92, -8, 9, 5); barnacles(p, -88, 10, -20, -2, 34, 7); barnacles(p, 30, 90, -14, -4, 10, 9);
   }],
-  whale: [150, 74, 78, 60, p => {
+  whale: [176, 74, 78, 60, p => {
     const B = R.bone, arc = (x, h, w, C, r) => { let a = x, b = -2; for (let i = 1; i <= 7; i++) { const t = i / 7, X = x + w * Math.sin(t * 2.2), Y = -2 - h * Math.sin(t * 1.45); p.cap(a, b, X, Y, r * (1.05 - t * .5), r * (1 - t * .52), C); a = X; b = Y; } }, D = B.map(c => mixc(c, INK, .28));
     for (let i = 0; i < 7; i++) arc(-18 + i * 13, 44 - Math.abs(i - 2) * 5.4, -9, D, 1.9); p.part(q => { for (let i = 0; i < 14; i++) q.ell(-26 + i * 7.4, -2 + Math.sin(i * .5), 4.8 - i * .2, 3.6 - i * .14, B, { b: -.04 }); }); for (let i = 0; i < 7; i++) p.part(q => { const s = q; arc(-14 + i * 13, 48 - Math.abs(i - 2) * 6, 11, B, 2.3); });
     p.part(q => { q.poly([[-70, -4], [-66, -12], [-44, -24], [-27, -21], [-22, -8], [-32, 1], [-60, 3]], B, (x, y) => .78 - (y + 24) * .012 - (x + 70) * .002); q.ell(-34, -12, 4.4, 4, [INK]); q.cap(-70, -2, -40, 4, 1.8, 2.6, B); }); weedOn(p, -60, 60, -5, 14, 6);
@@ -94,3 +94,100 @@ Object.assign(PROP, {
   gorse: [40, 32, 20, 27, p => { p.ell(0, -8, 14, 9, R.leafD, { d: 1.2 }); p.ell(-6, -13, 8, 6.4, R.leafD, { d: 1.2 }); p.ell(7, -12, 7, 6, R.leafD, { d: 1.2 }); for (let i = 0; i < 26; i++) { const a = hash2(i, 1) * TAU, r = Math.sqrt(hash2(i, 2)); p.rect(Math.cos(a) * r * 13 - 1, -10 + Math.sin(a) * r * 9 - 1, 2, 2, R.yellow[2 + i % 3]); } }],
   crabrock: [30, 24, 15, 19, p => { p.ell(0, -7, 11, 8, GROUND.slate, { d: .9 }); p.ell(-3, -10, 6, 4, GROUND.weedy, { d: .9 }); barnacles(p, -8, 8, -12, -2, 9, 4); }]
 });
+
+/* ================= the Unsinkable II ================= */
+/* st: 0 as Tobin keeps her (a hole, no mast), 1 at her mooring, 2 under way. t: how far she leans, -1 to 1 */
+const sailboat = (st, f = 0, t = 0) => sprite('sailboat' + st + f + t, 148, 134, 68, 116, p => {
+  const HB = R.blue, wind = Math.sin(f * 1.57); p.at(68, 116, t * .055);
+  if (st) {
+    p.part(q => q.cap(2, -14, 0, -100, 2.3, 1.7, R.wood, { d: .8 })); p.line(0, -98, 50, -24, R.thatch[1]).line(0, -98, -46, -24, R.thatch[1]);
+    /* mainsail: more patch than sail */
+    p.part(q => q.poly([[-3, -96], [-6, -72], [-22, -52], [-40, -33], [-12, -27], [-2, -26], [0, -60]], TARP, (x, y) => .84 + x * .008 - (Math.abs((x * .5 + y + 200) % 13) < 1.1 ? .16 : 0) + Math.sin((x + y) * .2 + wind) * .05)); p.part(q => q.poly([[4, -92], [10, -64], [28, -44], [44, -28], [6, -26]], R.cream, (x, y) => .74 - x * .008 - (Math.abs((y - x * .5 + 200) % 13) < 1.1 ? .16 : 0) + Math.sin((x - y) * .2 + wind) * .05));
+    for (const [x, y, w, h, C] of [[-22, -46, 9, 8, R.red], [-11, -66, 6, 9, R.blue], [13, -42, 8, 7, R.orange], [-31, -35, 7, 5, R.leaf]]) { p.poly([[x, y], [x + w, y - 1], [x + w + 1, y + h], [x + 1, y + h + 1]], C, .62); for (let i = 0; i < w; i += 2) p.dot(x + i, y, R.cream[4]).dot(x + i + 1, y + h, R.cream[3]); } p.part(q => q.cap(-41, -28, 3, -23, 1.5, 1.7, R.wood));
+    p.part(q => { for (let i = 0; i < 14; i++) { const y = -101 + Math.sin(i * .6 - f * 1.57) * 1.5; q.rect(-2 - i, y, 1, Math.max(2, 6 - (i >> 2)), R.red[clamp(3 - (Math.sin(i * .6 - f * 1.57) > .2 ? 1 : 0), 0, 4)]); } }); p.ell(0, -102, 1.8, 1.8, R.gold);
+  }
+  /* the hull: blue over cream over whatever was left in the tin */
+  p.part(q => { q.poly([[-50, -23], [-44, -8], [-34, 1], [-18, 4], [22, 4], [38, -2], [50, -14], [58, -27], [46, -21], [-30, -18]], HB, (x, y) => { const v = (y + 26) / 30; return v > .8 ? .3 : v > .44 ? .66 - x * .003 - ((y * 2 + 80) % 9 < 1 ? .2 : 0) + (vnoise(x * .2, y * .3) > .74 ? -.2 : 0) : .86 - x * .003; }); q.poly([[-50, -23], [-30, -18], [46, -21], [58, -27], [57, -23], [46, -17], [-30, -14], [-49, -19]], R.cream, .8); });
+  p.part(q => q.cap(58, -27, 66, -32, 1.5, 1, R.wood)); p.line(-46, -12, 48, -15, R.crimson[2]); for (let i = 0; i < 4; i++) p.part(q => q.ell(-30 + i * 19, -11, 3.6, 3.8, [R.white, R.red, R.white, R.orange][i])); if (st) for (let i = 0; i < 4; i++) p.ell(-30 + i * 19, -11, 1.6, 1.8, HB, { hi: .3 }); p.part(q => { q.poly([[-55, -26], [-48, -25], [-47, -3], [-53, -2]], R.wood, .5); });
+  if (!st) { p.part(q => q.poly([[8, -9], [13, -13], [20, -11], [24, -6], [19, -1], [12, -2]], [INK, INK, R.black[1], R.black[2], R.black[3]], (x, y) => .14 + (y > -4 ? .2 : 0))); for (const [x, y, a] of [[8, -10, -.6], [22, -11, .5], [23, -3, 1.2]]) p.cap(x, y, x + Math.cos(a) * 5, y + Math.sin(a) * 5, .9, .6, R.wood); p.part(q => q.cap(-26, -21, 30, -27, 1.3, 1.1, R.wood)); p.part(q => q.ell(33, -27, 4, 2.4, R.wood)); p.part(q => { q.rect(-16, -29, 9, 9, (i, j) => R.iron[j < 1 ? 4 : i > 6 ? 1 : 3]); }); p.line(-16, -29, -12, -34, R.iron[2]).line(-12, -34, -7, -29, R.iron[2]); }
+});
+const boatSpot = [105.8, 190.7]; /* off the end of Tobin's pier */
+
+/* ================= the sea garden ================= */
+/* what grows on salt water: tides to grow, how it looks at each of four stages */
+const SEAART = {
+  samphire(p, s) { for (let i = 0; i < 4 + s * 2; i++) { const x = -9 + i * 18 / (3 + s * 2), h = 3 + s * 3 + (i % 3); p.cap(x, 0, x, -h, 1.1, .9, s > 2 ? R.leaf : R.leafD, { b: .1 }); if (s > 0) p.cap(x, -h * .5, x - 2.4, -h * .8, .9, .7, R.leaf).cap(x, -h * .5, x + 2.4, -h * .85, .9, .7, R.leaf); if (s > 2) p.dot(x, -h - 1, R.pink[3]); } },
+  dulse(p, s) { for (let i = 0; i < 3 + s * 2; i++) { const a = -1.57 + (i - 1 - s) * .32, l = 5 + s * 3 + (i % 2) * 2; p.cap((i - 1 - s) * 2, 0, Math.cos(a) * l * 1.2 + (i - 1 - s), Math.sin(a) * l, 1.8, .9, i % 2 ? R.crimson : R.purple, { b: .08 }); } },
+  seakale(p, s) { if (s < 1) { p.ell(0, -2, 3, 2.4, R.teal, { b: .1 }); return; } for (let i = 0; i < 5 + s * 2; i++) { const a = i * 2.4, r = 3 + s * 1.7; p.ell(Math.cos(a) * r, -4 + Math.sin(a) * r * .5, 3.4 + s * .7, 2.6 + s * .4, R.teal, { b: .14 - (i % 3) * .07, d: 1 }); } if (s > 2) for (let i = 0; i < 9; i++) p.ell(-6 + i * 1.6, -12 - hash2(i, 4) * 5, 1.5, 1.4, R.white); },
+  oyster(p, s) { for (let i = 0; i < 2 + s; i++) { const x = -8 + i * 17 / (1 + s), y = -1 - (i % 2) * 3, r = 2.4 + s * .55; p.part(q => q.ell(x, y - r * .5, r * 1.2, r * .8, R.stone, { tex: (a, b) => (b + 40) % 2 ? -.12 : .06 })); if (s > 2) { p.ell(x, y - r * .8, r * .8, r * .4, R.cream); if (i % 2) p.ell(x, y - r * .9, 1.4, 1.3, R.white, { hi: 1.1 }); } } }
+};
+const seaBed = (id, s) => sprite('seaBed' + (id || '') + s, 62, 48, 31, 40, p => {
+  p.poly([[-25, -20], [25, -20], [25, 3], [-25, 3]], GROUND.flat, (x, y) => .34 + (vnoise(x * .3, y * .5) - .5) * .3 - ((y + 40) % 6 < 1 ? .13 : 0)); for (const [x0, y0, x1, y1] of [[-27, -22, 27, -22], [-27, -22, -27, 3], [27, -22, 27, 3]]) for (let n = 0; n <= 9; n++) { const x = lerp(x0, x1, n / 9), y = lerp(y0, y1, n / 9); p.part(q => q.ell(x, y, 3.6 + hash2(n, x1 & 7) * 1.2, 2.8, GROUND.slate, { b: (hash2(n, y1 & 15) - .5) * .2 }), false); }
+  if (id) for (const y of [-12, 0]) { p.at(31, 40 + y, 0, 1); p.part(q => SEAART[id](q, s)); } p.at(31, 40); for (let n = 0; n <= 10; n++) p.part(q => q.ell(-27 + n * 5.4, 4, 3.6 + hash2(n, 3) * 1.2, 3, GROUND.slate, { b: (hash2(n, 8) - .5) * .2 }), false); weedOn(p, -26, 26, 1, 9, 5); barnacles(p, -26, 26, 2, 6, 9, 3);
+});
+const crabPot = st => sprite('crabPot' + st, 34, 40, 17, 34, p => { p.part(q => { q.ell(0, -8, 11, 9, R.thatch, { clip: (a, b) => b < 6 }); for (let i = -2; i < 3; i++) q.line(i * 4.4, -1, i * 2.6, -16, R.thatch[1]); for (const j of [-4, -8, -12]) q.line(-10, j, 10, j, R.thatch[1]); q.ell(0, -9, 3.6, 3.4, [R.black[0]]); q.rect(-11, -2, 22, 2, R.darkwood[2]); }); p.line(0, -17, 0, -24, R.thatch[2]); p.part(q => q.ell(0, -27, 3.4, 3.8, st === 2 ? R.leaf : st ? R.orange : R.white)); if (st === 2) { p.ell(-4, -6, 3.4, 2.4, R.red); p.line(-7, -8, -10, -11, R.red[3]).line(-1, -8, 2, -11, R.red[3]); } });
+Object.assign(PROP, {
+  digmark: [34, 26, 17, 19, p => { p.ell(0, -5, 13, 7, GROUND.damp, { hi: .7 }); p.part(q => { q.cap(-9, -10, 9, 0, 2, 1.8, DRIFT).cap(9, -10, -9, 0, 1.8, 2, DRIFT); }); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; p.ell(Math.cos(a) * 12, -5 + Math.sin(a) * 6.4, 1.8, 1.5, GROUND.slate); } }],
+  bottleb: [24, 18, 12, 13, p => { p.ell(0, -1, 9, 3, GROUND.damp, { lo: .5 }); p.part(q => { q.cap(-4, -4, 3, -5, 3.4, 3.2, R.green, { hi: .9 }); q.cap(4, -5, 8, -6, 1.4, 1.3, R.green); }); p.rect(-4, -6, 6, 3, R.cream[3]); p.dot(9, -7, R.wood[3]).dot(10, -7, R.wood[3]); p.rect(-5, -7, 4, 1, R.white[4]); }],
+  seaglass: [18, 14, 9, 10, p => { for (const [x, y, C] of [[-3, -2, R.teal], [3, -3, R.blue], [0, 0, R.leaf]]) p.part(q => q.ell(x, y, 2.6, 2, C, { b: .16 })); }],
+  driftbit: [28, 14, 14, 10, p => { p.cap(-9, -2, 7, -4, 2.4, 1.6, DRIFT, { d: .9 }); p.cap(2, -4, 6, -8, 1.1, .6, DRIFT); }],
+  barometer: [26, 44, 13, 39, p => { p.cap(0, 0, 0, -20, 2, 1.8, R.wood, { d: .8 }); p.part(q => { q.ell(0, -27, 9, 9, BRONZE); q.ell(0, -27, 7, 7, R.cream); }); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; p.dot(Math.cos(a) * 5.6, -27 + Math.sin(a) * 5.6, INK); } p.line(0, -27, 3, -31, R.red[2]).dot(0, -27, INK); p.part(q => q.ell(0, -38, 2, 2, BRONZE)); }],
+  figurehead: [44, 62, 20, 56, p => { p.part(q => { q.poly([[-11, 0], [10, 0], [8, -8], [-9, -8]], R.stone, .6); }); p.part(q => { q.cap(-2, -8, 3, -26, 6, 5, R.teal, { d: .8 }); q.poly([[-8, -10], [6, -10], [2, -2], [-10, -3]], R.teal, .5); }); p.part(q => { q.cap(2, -26, 9, -18, 2.4, 1.8, R.skinA); q.ell(5, -30, 5, 5, R.skinA); }); p.part(q => { q.ell(3, -33, 6, 4.4, R.yellow); q.cap(-2, -32, -8, -20, 3, 1.4, R.yellow); }); p.rect(7, -31, 1, 2, INK); p.rect(-6, -10, 9, 1, R.gold[3]); }],
+  shiplamp: [22, 50, 11, 45, p => { p.cap(0, 0, 0, -24, 1.8, 1.6, R.darkwood, { d: .8 }); p.part(q => { q.rect(-6, -38, 12, 13, (i, j) => i < 1 || i > 10 || j < 1 || j > 11 ? BRONZE[i < 2 ? 3 : 1] : R.fire[clamp(5 - Math.floor(Math.hypot(i - 5.5, j - 7) / 2.4), 2, 4)]); q.poly([[-7, -38], [7, -38], [0, -45]], BRONZE, (x) => .7 - x * .04); }); }],
+  gravepole: [20, 30, 10, 26, p => { p.at(10, 26, .08); p.cap(0, 0, 0, -20, 1.6, 1.3, DRIFT); p.cap(-5, -15, 5, -15, 1.3, 1.2, DRIFT); p.at(10, 26); p.ell(0, 0, 5, 1.8, GROUND.damp); }],
+  bench: [40, 24, 20, 19, p => { p.part(q => { q.rect(-15, -9, 30, 4, (i, j) => DRIFT[j < 1 ? 4 : i > 26 ? 1 : 3]); q.rect(-13, -5, 3, 6, DRIFT[1]).rect(10, -5, 3, 6, DRIFT[1]); }); }],
+  seagarden: [34, 40, 17, 36, p => { p.cap(0, 0, 0, -22, 1.6, 1.4, DRIFT); p.part(q => q.rect(-14, -32, 28, 12, (i, j) => DRIFT[j < 1 ? 4 : j > 10 ? 1 : 3 - (i % 9 === 0)])); p.at(17, 10, 0, .7); SEAART.samphire(p, 2); }]
+});
+
+/* ================= what there is to eat, find and carry home ================= */
+Object.assign(ICON_ART, {
+  sea(p, k) { p.at(12, 19, 0, { samphire: 1.04, dulse: .98, seakale: 1, oyster: 1.12 }[k] || 1); SEAART[k](p, 3); },
+  glassbits(p) { for (const [x, y, C, r] of [[-4, 2, R.teal, .4], [4, 0, R.blue, -.3], [0, 6, R.leaf, 0], [1, -5, R.white, .7]]) p.part(q => q.ell(x, y, 4.2, 3, C, { b: .14, rot: r })); },
+  letter(p) { p.at(12, 13, -.5); p.part(q => { q.cap(-6, 0, 4, 0, 5, 4.8, R.green, { hi: .9 }); q.cap(5, 0, 10, 0, 2, 1.8, R.green); }); p.rect(-6, -3, 9, 6, (i, j) => R.cream[j < 1 ? 4 : 3]); p.rect(-4, -1, 5, 1, R.cream[0]).rect(-4, 1, 4, 1, R.cream[0]); p.rect(11, -1, 2, 3, R.wood[3]); p.rect(-8, -4, 5, 1, R.white[4]); },
+  spoon(p) { p.cap(6, 7, -2, -2, 1.1, .9, R.steel); p.part(q => q.ell(-5, -5, 3.6, 4.6, R.steel, { rot: -.7 })); p.dot(-6, -7, R.white[4]); },
+  beads(p) { for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; p.ell(Math.cos(a) * 7.4, -2 + Math.sin(a) * 6.6, 1.5, 1.5, i % 5 ? R.darkwood : R.gold); } p.rect(-1, 5, 2, 6, R.gold[3]).rect(-3, 6, 6, 2, R.gold[4]); },
+  crabmeat(p) { p.part(q => q.ell(0, 1, 8, 5.4, R.red)); for (const s of [-1, 1]) { p.part(q => { q.cap(s * 6, -2, s * 8, -7, 1.7, 1.5, R.red); q.ell(s * 7.4, -9, 3, 2.6, R.red); }); for (let i = 0; i < 3; i++) p.cap(s * 6, 2 + i * 2, s * 10, 4 + i * 2.4, .9, .7, R.red); } p.dot(-2, -2, INK).dot(2, -2, INK); },
+  oil(p) { p.part(q => { q.poly([[-7, 9], [-8, -1], [-3, -5], [3, -5], [8, -1], [7, 9]], BRONZE, (x) => .74 - x * .04); q.rect(-3, -9, 6, 4, BRONZE[3]); }); p.poly([[-4, 6], [-2, 0], [0, -3], [3, 1], [4, 6]], R.fire, .74); },
+  tallow(p) { p.part(q => q.rect(-3, -3, 7, 13, (i) => R.cream[i < 2 ? 4 : i > 4 ? 2 : 3])); p.line(0, -4, 0, -5, INK); p.ell(.4, -8, 2.4, 3.6, R.ice, { b: .1 }); p.ell(.4, -7, 1, 1.8, R.white, { lo: .8 }); p.ell(-4, 0, 1.2, 2.2, R.cream); },
+  amber(p) { p.part(q => q.poly([[-7, 4], [-5, -5], [2, -8], [8, -2], [6, 6], [-1, 8]], R.fire, (x, y) => .74 - x * .03 - y * .02)); p.rect(-1, -1, 3, 1, INK).dot(-2, -2, INK).dot(2, -2, INK).dot(0, 0, INK); p.rect(-4, -4, 2, 3, R.white[4]); },
+  grease(p) { p.part(q => q.rect(-7, -2, 14, 10, (i, j) => R.tileB[j < 1 ? 4 : i > 11 ? 1 : 3])); p.part(q => q.ell(0, -2, 7.4, 3, R.cream)); p.cap(-2, -4, 3, -8, 1.6, 1, R.cream); p.rect(-4, 2, 8, 4, R.cream[4]).rect(-2, 3, 4, 1, INK); },
+  stargazy(p) { p.ell(0, 5, 10, 5, R.iron); p.part(q => q.ell(0, 1, 9.6, 5.4, R.thatch)); for (const [x, y] of [[-6, -2], [0, -4], [6, -2]]) { p.part(q => q.cap(x, y + 2, x, y - 3, 2, 1.7, R.blue)); p.dot(x - 1, y - 3, R.white[4]).dot(x + 1, y - 3, R.white[4]); } for (const x of [-3, 3]) p.line(x, -1, x, 4, R.thatch[3]); },
+  tinychapel(p) { p.part(q => { q.rect(-7, -2, 12, 11, (i, j) => brick(R.stone, i, j, 3)); q.poly([[-9, -1], [-1, -8], [7, -1]], SLATE, .6); q.rect(5, -8, 5, 17, (i, j) => brick(R.stone, i, j, 5)); q.poly([[4, -8], [7.5, -14], [11, -8]], SLATE, .7); }); p.rect(-3, 3, 4, 6, R.darkwood[2]); p.dot(7, -4, R.fire[4]); }
+});
+
+/* what the player has going on over there: beds and pots count tides, which pass whether anybody is looking or not */
+const isleS = () => { const S = G.stats || (G.stats = {}), q = S.isle || (S.isle = {}); for (const k of ['beds', 'pots', 'got']) if (!Array.isArray(q[k])) q[k] = []; return q; };
+const SEACROP = { samphire: { name: 'Samphire', n: 2, val: 46, seed: 34, lvl: 3, give: [2, 4] }, dulse: { name: 'Dulse', n: 3, val: 62, seed: 46, lvl: 4, give: [2, 4] }, seakale: { name: 'Sea Kale', n: 4, val: 118, seed: 84, lvl: 6, give: [2, 3] }, oyster: { name: 'Oysters', n: 8, val: 150, seed: 180, lvl: 8, give: [3, 5] } };
+const bedOf = i => isleS().beds[i] || null, bedStage = b => clamp(Math.floor((Tide.at().n - b.n) / SEACROP[b.id].n * 3), 0, 3), potOf = i => isleS().pots[i] || null, potState = i => { const q = potOf(i); return q ? Tide.at().n > q.n ? 2 : 1 : 0; };
+
+/* ================= putting it all where it goes ================= */
+const FLATS_MARKS = [[35, 44.6, 'Chapel Bank'], [18.6, 43.6, 'The Choir Stalls'], [84, 47.4, 'The Good Intent'], [58.6, 30.4, 'Knell Abbey'], [71, 43.4, 'The Old Whale']];
+function dressIsle(m) {
+  const r = RNG(77), P0 = ISLE.pier, put = (k, x, y, o) => deco(m, k, x, y, o), free = (x, y, q = 9) => !m.hits(x * 16, y * 16, q) && ![m.tile(x | 0, y | 0)].some(t => t === T.PLANK || t === T.DIRT || t === T.WATER || t === T.DEEP || t === T.ROCK || t === T.WALL);
+  /* the hamlet */
+  m.add({ id: propId++, k: 'house', x: ISLE.light[0] * 16, y: ISLE.light[1] * 16, spr: d => lighthouse(!!d), win: 1, r: 24, solid: 1, box: [-22, -14, 96, 14], tall: 1, act: 'cot', sort: 1, lamp: 1, door: [46, 0] });
+  m.add({ id: propId++, k: 'house', x: ISLE.hull[0] * 16, y: ISLE.hull[1] * 16, spr: d => hullhouse(!!d), win: 1, r: 40, solid: 1, box: [-56, -24, 112, 24], tall: 1, smoke: [51, 74] });
+  addHouse(m, 'reeve', ISLE.hut[0], ISLE.hut[1], {}); addHouse(m, 'fishA', 67.4, 72.6, {}); addHouse(m, 'fishB', 73.6, 70.4, {});
+  put('washing', 70.8, 75.4, { r: 0, solid: 0, sway: 0 }); put('netrack', 50.6, 76.4, { r: 8, box: [-28, -3, 56, 5] }); put('netrack', 63.4, 78, { r: 8, box: [-28, -3, 56, 5] }); put('potstack', 60, 76.8, { r: 11 }); put('potstack', 43.2, 73.6, { r: 11 }); put('anchor', 41.2, 71.6, { r: 7 }); put('bench', 37.8, 66.8, { r: 0, box: [-14, -6, 28, 6] }); put('sign', 58.6, 81.2, { r: 3, text: 'KNELL. Population 3, or 43 at high water.' });
+  for (const [x, y] of [[52.4, 90.8], [60.6, 90.8], [55, 87.2]]) put('moor', x, y, { r: 3, dry: 1 }); put('lamp', 58.2, 87.6, { r: 3, dry: 1, light: [0, -30, 60, 'warm'], lampy: 1 }); put('lamp', 58.4, 73.4, { r: 3, light: [0, -30, 60, 'warm'], lampy: 1 }); put('lamp', 36.4, 67.6, { r: 3, light: [0, -30, 60, 'warm'], lampy: 1 });
+  put('boat', 44, 81.8, { r: 0, solid: 0, float: 1 }); put('boat', 70, 80.4, { r: 0, solid: 0, float: 1 }); m.boat = m.add({ id: propId++, k: 'sailhome', x: ISLE.boat[0] * 16 + 26, y: ISLE.boat[1] * 16 + 12, spr: () => sailboat(1, 0), anim: f => sailboat(1, reduceMotion ? 0 : Math.floor(G.clock * 4) & 3), r: 46, solid: 0, act: 'sailhome', float: 1, dry: 1 });
+  /* Merewen's garden of crosses, all facing the abbey: forty of them, and one bench */
+  for (let i = 0; i < 40; i++) put('gravepole', 21.6 + (i % 10) * .92 + (hash2(i, 3) - .5) * .3, 66.4 + Math.floor(i / 10) * 1.1 + (hash2(i, 5) - .5) * .24, { r: 0, solid: 0 });
+  /* the way across: a pole every few paces, so nobody loses it */
+  for (let i = 0; i < ISLE.way.length - 1; i++) { const [ax, ay] = ISLE.way[i], [bx, by] = ISLE.way[i + 1], n = Math.round(dist(ax, ay, bx, by) / 2.7); for (let s = 0; s < n; s++) { const t = s / n, k = (i * 5 + s) % 2 ? 1 : -1, v = (i * 3 + s) % 3; m.add({ id: propId++, k: 'waypole', x: (lerp(ax, bx, t) + k * 1.35) * 16, y: lerp(ay, by, t) * 16, spr: () => wayPole(0, v), anim: f => wayPole(reduceMotion ? 0 : f, v), r: 2.4, solid: 1 }); } }
+  FLATS_MARKS.forEach(([x, y, n], i) => put('gauge', x, y, { r: 4, act: 'gauge', gi: i, name: n })); put('gauge', 60.8, 63.2, { r: 4, act: 'gauge', gi: -1, name: 'Perran\'s own' });
+  /* what the sea has kept */
+  put('wreck', ISLE.wreck[0], ISLE.wreck[1], { r: 60, box: [-92, -16, 184, 16], tall: 1 }); put('anchor', 81.6, 50, { r: 7 }); put('whale', ISLE.whale[0], ISLE.whale[1], { r: 30, box: [-58, -7, 118, 8] });
+  /* the abbey */
+  const N = ISLE.nave; put('rose', 62.5, N.y0 + .3, { r: 40, box: [-60, -8, 120, 8], tall: 1 }); put('seaaltar', 62.5, N.y0 + 2.9, { r: 18, box: [-22, -14, 44, 14] }); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) put(['pillar', 'pillarB', 'pillar', 'pillarB'][(i + (s > 0 ? 1 : 0)) % 4], 62.4 + s * 7.6, N.y0 + 3.4 + i * 2.8, { r: 7, tall: 1 }); put('pillarC', 57.6, 14.8, { r: 9 }); put('pillarC', 68, 17.6, { r: 9 });
+  m.bell = put('knellbell', 76.6, 25.2, { r: 22, act: 'knell', box: [-28, -16, 58, 18] }); for (let i = 0; i < 9; i++) { const a = hash2(i, 41), x = 45 + a * 8 + (i > 5 ? 27 : 0), y = 11 + hash2(i, 43) * 9; if (!m.hits(x * 16, y * 16, 8)) put('cross', x, y, { r: 5 }); }
+  /* the sea garden, in eight walled plots */
+  ISLE.beds.forEach(([x, y], i) => m.add({ id: propId++, k: 'seabed', x: x * 16, y: y * 16 + 16, spr: () => { const b = bedOf(i); return seaBed(b && b.id, b ? bedStage(b) : 0); }, r: 20, solid: 0, act: 'seabed', bi: i, box: [-26, -22, 52, 24], flat: 1 })); put('seagarden', 79.2, 64.6, { r: 4 });
+  for (let i = 0; i < 4; i++) m.add({ id: propId++, k: 'crabpot', x: (52.6 + i * 1.7) * 16, y: 89.2 * 16, spr: () => crabPot(potState(i)), r: 7, solid: 0, act: 'crabpot', pi: i, dry: 1 });
+  /* what grows and what lies about */
+  const scatter = (n, k, x0, y0, x1, y1, ok, o) => { for (let i = 0, t = 0; i < n && t < n * 30; t++) { const x = r.range(x0, x1), y = r.range(y0, y1); if (!ok(x, y) || !free(x, y) || dist(x, y, 57, 62) < 4 || inNave(x, y, 1)) continue; put(typeof k === 'function' ? k(r) : k, x, y, Object.assign({}, o)); i++; } };
+  const on = (...L) => (x, y) => L.includes(m.tile(x | 0, y | 0)); scatter(34, 'gorse', 22, 60, 94, 78, on(T.GRASS), { r: 8 }); scatter(70, 'thrift', 20, 56, 96, 82, on(T.GRASS), { r: 0, solid: 0 }); scatter(60, 'marramtuft', 18, 56, 98, 84, on(T.GRASS, T.SAND), { r: 0, solid: 0, sway: 1 });
+  scatter(20, 'crabrock', 20, 28, 98, 60, on(T.FLAT), { r: 0, solid: 0 }); scatter(16, 'kelpheap', 18, 28, 98, 84, on(T.FLAT, T.SAND), { r: 0, solid: 0 }); scatter(9, 'driftlog', 22, 56, 94, 86, on(T.SAND), { r: 9, box: [-18, -5, 32, 7] }); scatter(12, 'cross', 44, 9, 82, 27, on(T.DGRASS), { r: 5 }); scatter(24, 'marramtuft', 44, 8, 82, 28, on(T.DGRASS), { r: 0, solid: 0, sway: 1 });
+  for (const p of m.props) { p.hh = p.dry ? 9 : landH(m, p.x, p.y - 2); if (p.k === 'house') p.hh = 9; }
+  return m;
+}
