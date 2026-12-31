@@ -139,7 +139,7 @@ class Stagehand {
   /* hold the button until it is done */
   hold(o) {
     const s = this; let u = 0, on = 0; s.pads([['go', o.pad || 'Hold']]);
-    return { holds: 1, tick(dt) { s.task(o.text, o.touch); u = clamp(u + (on ? dt : -dt * (o.slip ?? .5)) / o.t, 0, 1); if (o.tick) o.tick(u, on, dt); if (u < 1) return false; s.task(); s.pads([]); return true; }, press(c) { if (c === 'go') on = 1; }, release(c) { if (c === 'go') on = 0; }, over(q, z, W, H) { sceneMeter(q, z, W, H, u); } };
+    return { holds: 1, tick(dt) { s.task(o.text, o.touch); u = clamp(u + (on ? dt : -dt * (o.slip ?? .5)) / o.t, 0, 1); if (o.tick) o.tick(u, on, dt); if (u < 1) return false; s.task(); s.pads([]); return true; }, press(c) { if (c === 'go') on = 1; }, release(c) { if (c === 'go') on = 0; }, over(q, z, W, H) { sceneMeter(q, z, W, o.low ? H * (Input.touch ? .9 : .68) : H, u); } };
   }
   /* press many times */
   mash(o) { const s = this; let n = 0, k = 0; s.pads([['go', o.pad || 'Go']]); return { mashes: 1, tick(dt) { s.task(o.text, o.touch); k = Math.max(0, k - dt * (o.drop ?? .35)); if (o.tick) o.tick(clamp((n + k) / o.n, 0, 1), dt); if (n < o.n) return false; s.task(); s.pads([]); return true; }, press(c) { if (c !== 'go') return; n++; k = 1; if (o.hit) o.hit(n); }, over(q, z, W, H) { sceneMeter(q, z, W, H, n / o.n); } }; }
@@ -238,8 +238,8 @@ function sceneWords(o) {
   if (s.black > 0) { o.globalAlpha = clamp(s.black, 0, 1); o.fillStyle = '#0d0813'; o.fillRect(0, 0, W, H); o.globalAlpha = 1; }
   if (s.titleT > 0) { const al = clamp((2.3 - s.titleT) * 2.4, 0, 1) * clamp(s.titleT * 2.4, 0, 1), px = Math.min(W * .11, 78 * d, W * 1.5 / s.D.n.length); o.globalAlpha = al; big(o, s.D.n, W / 2, H * .46, px, '#fff3d0'); label(o, NPCS[s.k].name, W / 2, H * .46 + px * .95, '#f4ca4b', Math.max(15 * d, px * .3)); o.globalAlpha = 1; }
 }
-/* a scene can paint the whole picture by itself: pic(g, w, h), with the camera set by stageCam */
-function drawScenePic() { const s = G.scn, g = View.b, k = View.S, o = View.g; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = false; View.labels.length = View.lights.length = 0; s.pic(g, View.vw, View.vh); o.setTransform(1, 0, 0, 1, 0, 0); o.imageSmoothingEnabled = false; o.drawImage(View.buf, View.ox, View.oy, View.vw * k, View.vh * k); sceneWords(o); }
+/* a scene can paint the whole picture by itself: pic(g, w, h). Whoever is in the cast then has x and y in that picture */
+function drawScenePic() { const s = G.scn, g = View.b, k = View.S, o = View.g; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = false; View.labels.length = View.lights.length = 0; View.cx = View.cy = 0; View.snap = 1; s.pic(g, View.vw, View.vh); sceneBars(g, 0, 0, View.labels); o.setTransform(1, 0, 0, 1, 0, 0); o.imageSmoothingEnabled = false; o.drawImage(View.buf, View.ox, View.oy, View.vw * k, View.vh * k); overlay(o); }
 Object.assign(SFX, { gallop(v) { for (let i = 0; i < 4; i++) for (const [d, k] of [[0, .8], [.09, 1], [.17, .7]]) { hiss(.05, .2 * v * k * (1 - i * .18), 'lowpass', 520, 130, 1, i * .34 + d); tone('sine', 120, 62, .06, .16 * v * k * (1 - i * .18), i * .34 + d); } }, emo(v) { tone('triangle', 620, 930, .07, .07 * v); } });
 
 /* ================= what stays, and the book of memories ================= */
