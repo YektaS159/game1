@@ -17,7 +17,7 @@ const held = () => P.inv[P.hot];
 const IT = s => s && ITEMS[s.id];
 
 /* ---- derived stats ---- */
-const gearDef = s => { const i = IT(s); return i && i.def ? i.def * (1 + QM[s.q || 0]) * (1 + .1 * (s.up || 0)) : 0; };
+const gearDef = s => { const i = IT(s); return i && i.def ? (i.def + (i.grow || 0) * P.lvl) * (1 + QM[s.q || 0]) * (1 + .1 * (s.up || 0)) : 0; };
 const wepDmg = s => { const i = IT(s); return i ? (i.dmg || 2) * (1 + QM[s.q || 0]) * (1 + .1 * (s.up || 0)) : 2; };
 const WORN = ['helm', 'chest', 'boots', 'cape', 'ring'];
 function affSum(k) { let v = 0; for (const s of [held(), ...WORN.map(w => P.eq[w])]) if (s && s.aff) for (const a of s.aff) if (a[0] === k) v += a[1]; return v; }
@@ -26,7 +26,7 @@ function recalc() {
   let hp = 53 + P.sk.vitality.l * 7 + (G.builds.house2 ? 40 : 0), en = 96 + P.sk.farming.l * 2 + P.sk.mining.l + P.sk.woodcutting.l + (G.builds.house2 ? 40 : 0), def = 0;
   const wn = {}; for (const k of WORN) { const i = IT(P.eq[k]); if (k !== 'ring') def += gearDef(P.eq[k]); if (i) for (const q of ['hp', 'spd', 'crit', 'thrift', 'gather', 'wade', 'dive', 'candle']) if (i[q]) wn[q] = (wn[q] || 0) + i[q]; } hp += (wn.hp || 0) + affSum('hp') + buffSum('hp'); def += buffSum('def') + (knack('isolde') ? 5 : 0);
   P.maxHp = Math.round(hp); P.maxEn = Math.round(en); P.def = Math.max(0, def); P.hp = Math.min(P.hp, P.maxHp); P.en = Math.min(P.en, P.maxEn);
-  P.spd = 94 * (1 + (wn.spd || 0) + buffSum('spd') + affSum('spd')); P.crit = .05 + (wn.crit || 0) + affSum('crit') + buffSum('crit') + (styled('lists') ? .06 : 0); P.thrift = wn.thrift || 0; P.gather = wn.gather || 0; P.wader = wn.wade || 0; P.diver = wn.dive || 0; P.candle = wn.candle || 0;
+  P.spd = 94 * (1 + (wn.spd || 0) + buffSum('spd') + affSum('spd')); P.crit = .05 + (wn.crit || 0) + affSum('crit') + buffSum('crit') + (styled('lists') ? .06 : 0); P.thrift = wn.thrift || 0; P.gather = wn.gather || 0; P.wader = wn.wade || 0; P.diver = wn.dive || 0; P.candle = wn.candle || 0; P.trick = (IT(P.eq.helm) || {}).trick || 0;
   const b = Math.max(P.sk.melee.l, P.sk.archery.l, P.sk.sorcery.l); P.lvl = Math.max(1, Math.round(b * .6 + P.sk.vitality.l * .4));
   const h = held(), hi = IT(h); P.wep = hi && hi.type === 'weapon' ? h : null;
   const L = Object.assign({}, P.base); for (const k of ['chest', 'boots', 'cape', 'helm']) { const i = IT(P.eq[k]); if (i && i.look) for (const q of Object.keys(i.look)) if (i.look[q]) L[q] = /R$/.test(q) ? (METAL[i.look[q]] || R[i.look[q]]) : i.look[q]; } if (P.eq.chest) { L.tabR = P.base.topR; L.apron = 0; }
@@ -182,7 +182,7 @@ function newDay(pass) {
   }
   const ab = absDay(); G.regrow = G.regrow.filter(q => { if (q.d > ab || dist(q.a[0] === +q.a[0] ? q.a[0] : q.a[1], q.a[1], P.x, P.y) < 0) return true; if (onLists((q.k === 'tree' ? q.a[1] : q.a[0]) / 16, (q.k === 'tree' ? q.a[2] : q.a[1]) / 16)) return false; if (q.k === 'tree') addTree(W, ...q.a); else if (q.k === 'rock') addRock(W, ...q.a); else if (q.k === 'weed') addWeed(W, ...q.a); else if (q.k === 'bush') addBush(W, ...q.a); else if (q.k === 'log') W.add({ id: propId++, k: 'log', x: q.a[0], y: q.a[1], spr: logSpr, r: 9, solid: 1, hp: 60 }); else if (q.k === 'crate') deco(W, 'crate', q.a[0] / 16, q.a[1] / 16, { r: 7, hp: 14, k: 'crate', loot: 1 }); return false; });
   for (const p of W.props.slice()) if (p.pk === 'sapling' && ++p.age >= 4) { W.remove(p); addTree(W, 'oak', p.x, p.y, rnd.int(0, 11)); }
-  rep.eggs = 0; for (const a of G.animals) { a.days = (a.days || 0) + 1; if (a.fed || G.season < 3) { if (a.days >= ANIMALS[a.k].days) { a.ready = 1; rep.eggs++; } } a.pet = 0; } spawnForage(); P.gift = {}; G.today = {}; P.hp = P.maxHp; P.en = pass ? P.maxEn * .5 : P.maxEn; P.water = 24 + (P.inv.filter(s => s && ITEMS[s.id].tool === 'can').reduce((a, s) => Math.max(a, ITEMS[s.id].tier), 0)) * 16; for (const s of W.spawns) if (!s.boss) s.timer = 0; refreshAnimals(); goodsDay(rep); listsMorning(rep); petDay(rep); postDay(rep); recalc(); saveGame(1); return rep;
+  rep.eggs = 0; for (const a of G.animals) { a.days = (a.days || 0) + 1; if (a.fed || G.season < 3) { if (a.days >= ANIMALS[a.k].days) { a.ready = 1; rep.eggs++; } } a.pet = 0; } spawnForage(); P.gift = {}; G.today = {}; P.hp = P.maxHp; P.en = pass ? P.maxEn * .5 : P.maxEn; P.water = 24 + (P.inv.filter(s => s && ITEMS[s.id].tool === 'can').reduce((a, s) => Math.max(a, ITEMS[s.id].tier), 0)) * 16; for (const s of W.spawns) if (!s.boss) s.timer = 0; refreshAnimals(); goodsDay(rep); listsMorning(rep); petDay(rep); fairPost(); postDay(rep); recalc(); saveGame(1); return rep;
 }
 function spawnForage() {
   const W = G.world; for (const p of W.props.filter(p => p.k === 'forage')) W.remove(p); const sea = G.season, tries = 900; let n = 0;
