@@ -202,7 +202,7 @@ Object.assign(ACTS, {
   },
   gauge: {
     label: p => reeveHat() && !Tide.hears(reeveOff()) && !unread(p) ? Tide.at().k ? 'Tell the sea to go out' : 'Tell the sea to come in' : 'Read the tide post', fn(p) {
-      const S = isleS(), n = Tide.at().n, q = P.quests.stakes; if (reeveHat() && !unread(p) && tellSea(p)) return; sfx('ui'); hint(`${p.name}. ${tideWords()}`); if (!q || p.gi < 0) return; if (!S.stk || S.stk.n !== n) { const had = S.stk && S.stk.got.length; S.stk = { n, got: [] }; if (had && q.p[0] < 5) later(1.4, () => hint('The sea has wiped the chalk off the others. Start again from here.')); }
+      const S = isleS(), n = Tide.at().n, q = P.quests.stakes; if (reeveHat() && !unread(p)) { tellSea(p); return; } sfx('ui'); hint(`${p.name}. ${tideWords()}`); if (!q || p.gi < 0) return; if (!S.stk || S.stk.n !== n) { const had = S.stk && S.stk.got.length; S.stk = { n, got: [] }; if (had && q.p[0] < 5) later(1.4, () => hint('The sea has wiped the chalk off the others. Start again from here.')); }
       if (!S.stk.got.includes(p.gi)) { S.stk.got.push(p.gi); burst(p.x, p.y, 20, 'bone', 6, 40); sfx('tick'); } if (q.p[0] < 5) { q.p[0] = S.stk.got.length; questTick('stakes'); }
     }
   },
