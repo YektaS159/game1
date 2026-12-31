@@ -11,15 +11,15 @@ function setMobLevel(m, l) { const D = m.D; m.lvl = l; m.maxHp = m.hp = Math.rou
 
 /* ---- keep the wilds populated near the camera ---- */
 function updateSpawns(dt) {
-  const W = G.map; if (W !== G.world) return; const cx = G.cam.x, cy = G.cam.y, now = G.clock;
+  const W = G.map; if (W !== G.world && !W.isle) return; const cx = G.cam.x, cy = G.cam.y, now = G.clock;
   for (let gi = 0; gi < W.spawns.length; gi++) {
     const s = W.spawns[gi], d = dist(s.x, s.y, cx, cy) - s.rad; s.back = s.back || [];
     if (Net.crowd && Net.taken(s, gi)) continue; if (d > 760) { s.own = 0; if (s.live.length) { for (const m of s.live) { const i = W.actors.indexOf(m); if (i >= 0 && !(m.tgt && m.tgt.party)) W.actors.splice(i, 1); } s.live.length = 0; } s.seen = 0; continue; }
-    if (d > 560) continue; if (!s.own) { s.own = 1; if (Net.live) Net.adopt(s, gi); } s.back = s.back.filter(t => t > now); const want = s.n - s.back.length; if (s.live.length >= want) { s.seen = 1; continue; }
-    for (let k = s.live.length; k < want; k++) for (let i = 0; i < 14; i++) { const a = rnd() * TAU, r = s.boss ? 0 : Math.sqrt(rnd()) * s.rad, x = s.x + Math.cos(a) * r, y = s.y + Math.sin(a) * r * .8; if (s.seen && dist(x, y, cx, cy) < 300) continue; if (!s.boss && (W.hits(x, y, 7) || inFarm(x >> 4, y >> 4) || W.region(x, y) === 'town')) continue; const m = spawnMob(s.t, x, y, W); m.sp = s; m.gi = gi; s.live.push(m); if (s.boss && s.seen) chat('sys', `${m.name} stirs again.`); break; } s.seen = 1;
+    if (d > 560) continue; if (s.when && !s.when()) { sinkAway(s, W); continue; } if (!s.own) { s.own = 1; if (Net.live) Net.adopt(s, gi); } s.back = s.back.filter(t => t > now); const want = s.n - s.back.length; if (s.live.length >= want) { s.seen = 1; continue; }
+    for (let k = s.live.length; k < want; k++) for (let i = 0; i < 14; i++) { const a = rnd() * TAU, r = s.boss ? 0 : Math.sqrt(rnd()) * s.rad, x = s.x + Math.cos(a) * r, y = s.y + Math.sin(a) * r * .8; if (s.seen && dist(x, y, cx, cy) < (s.rise ? 70 : 300) || s.ok && !s.ok(x, y)) continue; if (!s.boss && (W.hits(x, y, 7) || inFarm(x >> 4, y >> 4) || W.region(x, y) === 'town')) continue; const m = spawnMob(s.t, x, y, W); m.sp = s; m.gi = gi; s.live.push(m); if (s.rise) riseUp(m); if (s.boss && s.seen) chat('sys', `${m.name} stirs again.`); break; } s.seen = 1;
   }
   /* the dead walk the meadows after dark */
-  if (G.time > 20.5 * 60 && !G.bout && (G.nightT = (G.nightT || 0) - dt) <= 0) { G.nightT = 9 + rnd() * 8; const r = W.region(P.x, P.y); if (['meadow', 'coast', 'hills', 'forest'].includes(r) && W.actors.filter(a => a.night).length < 5) for (let i = 0; i < 10; i++) { const a = rnd() * TAU, x = P.x + Math.cos(a) * 230, y = P.y + Math.sin(a) * 170; if (W.hits(x, y, 7) || W.region(x, y) === 'town' || inFarm(x >> 4, y >> 4)) continue; const m = spawnMob(G.season === 2 && rnd() < .4 ? 'strawman' : rnd() < .7 ? 'skeleton' : 'bat', x, y, W, { night: 1 }); setMobLevel(m, clamp(P.lvl + rnd.int(-1, 2), 2, 30)); burst(x, y, 2, 'dust', 14, 70, { up: 120 }); break; } }
+  if (G.time > 20.5 * 60 && !G.bout && W === G.world && (G.nightT = (G.nightT || 0) - dt) <= 0) { G.nightT = 9 + rnd() * 8; const r = W.region(P.x, P.y); if (['meadow', 'coast', 'hills', 'forest'].includes(r) && W.actors.filter(a => a.night).length < 5) for (let i = 0; i < 10; i++) { const a = rnd() * TAU, x = P.x + Math.cos(a) * 230, y = P.y + Math.sin(a) * 170; if (W.hits(x, y, 7) || W.region(x, y) === 'town' || inFarm(x >> 4, y >> 4)) continue; const m = spawnMob(G.season === 2 && rnd() < .4 ? 'strawman' : rnd() < .7 ? 'skeleton' : 'bat', x, y, W, { night: 1 }); setMobLevel(m, clamp(P.lvl + rnd.int(-1, 2), 2, 30)); burst(x, y, 2, 'dust', 14, 70, { up: 120 }); break; } }
   if (G.time < 20 * 60) for (const a of W.actors.slice()) if (a.night && !a.puppet) { burst(a.x, a.y, 8, 'soul', 14, 40, { grav: -30 }); W.actors.splice(W.actors.indexOf(a), 1); }
 }
 

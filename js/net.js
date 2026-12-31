@@ -11,7 +11,7 @@ const Net = (() => {
   const i36 = v => Math.round(v).toString(36), n36 = s => { const v = parseInt(s, 36); return Number.isFinite(v) ? v : 0; }, num = (v, a, b, d = 0) => typeof v === 'number' && Number.isFinite(v) ? clamp(v, a, b) : d;
   const tidy = v => typeof v === 'number' ? Math.round(v * 100) / 100 : Array.isArray(v) ? v.map(tidy) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([, x]) => x != null && typeof x !== 'function').map(([k, x]) => [k, tidy(x)])) : v;
   const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '').slice(0, n), push = (k, v) => { if (N.live && N.online) Q[k].push([seq++, now, v]); };
-  const mapKey = () => G.map && G.map.floor ? G.map.floor * 1e7 + G.map.seed % 1e7 : 0, older = r => r.j < N.t0 || (r.j === N.t0 && r.id < N.id), here = r => inPlay && !lost && r.map === mapKey() && !r.away;
+  const mapKey = () => G.map && G.map.floor ? G.map.floor * 1e7 + G.map.seed % 1e7 : G.map && G.map.isle ? 7 : 0, wilds = () => G.map && G.map.isle ? G.map : G.world, older = r => r.j < N.t0 || (r.j === N.t0 && r.id < N.id), here = r => inPlay && !lost && r.map === mapKey() && !r.away;
   const mobKeys = () => MK || (MK = Object.keys(MOBS));
 
   /* ---- what I look like and carry ---- */
@@ -30,7 +30,7 @@ const Net = (() => {
     const farm = m === G.world && inFarm(P.x >> 4, P.y >> 4), out = {
       v: VER, j: N.t0, i: [clean(P.name, 16), packLk(P.look), P.lvl, h ? h.id : '', Object.values(P.sk).reduce((a, s) => a + s.l, 0)],
       s: [mapKey(), Math.round(P.x), Math.round(P.y), Math.round(P.aim * 100) / 100, (P.horse ? 1 : 0) | (P.dead ? 2 : 0) | (UI.modal ? 4 : 0) | (farm ? 8 : 0) | (m.floor && m.own ? 16 : 0) | (G.fish ? 32 : 0) | (away ? 64 : 0) | (G.stats.drape ? 128 : 0), Math.max(0, Math.round(P.hp)), P.maxHp],
-      a: ring('a'), h: ring('h'), e: ring('e'), c: ring('c'), x: ring('x'), g: away || alone ? '' : G.world.spawns.map((s, i) => s.own ? i.toString(36) : '').filter(Boolean).join('.'), o: away || alone ? '' : mobList(), b: away || alone ? '' : botList(),
+      a: ring('a'), h: ring('h'), e: ring('e'), c: ring('c'), x: ring('x'), g: away || alone ? '' : wilds().spawns.map((s, i) => s.own ? i.toString(36) : '').filter(Boolean).join('.'), o: away || alone ? '' : mobList(), b: away || alone ? '' : botList(),
       t: boutWire(), r: G.event && !G.event.far ? [G.event.i, G.event.on ? 1 : 0, G.event.left, Math.round(G.event.t)] : 0, f: m.floor ? [m.floor, m.seed, m.rocks.map((p, i) => p.gone ? i.toString(36) : '').filter(Boolean).join('.'), m.ladder ? [Math.round(m.ladder.x), Math.round(m.ladder.y)] : 0] : 0
     };
     /* the platform takes at most 4 KB: when a fight is huge, drop the farthest monsters and the oldest effects first */
@@ -88,8 +88,8 @@ const Net = (() => {
     calm(m, dt); const by = N.peers.get(m.boss_); if (by && here(by) && by.list && by.list.has(m.nid)) m.heard = now; if (now - m.heard > 1.1) { copies.delete(m.nid); const i = G.map.actors.indexOf(m); if (i >= 0) G.map.actors.splice(i, 1); m.gone = 1; return; } const D = m.D; if (m.fly && !D.hop) m.z = D.boss ? 8 + Math.sin(G.clock * 3 + m.seed) * 4 : 9 + Math.sin(G.clock * 4 + m.seed) * 3; else if (!m.act) m.z = 0; m.tgt = m.eng ? P : null; if (m.act) updateAct(m, dt); if (m.atk) updateAttack(m, dt); glide(m, m.buf, dt, m.human ? 5.4 : 6);
     if (m.eng && D.boss && !m.met && dist(m.x, m.y, P.x, P.y) < 200) { m.met = 1; bannerText(m.name, D.title, m); sfx(D.hail || 'roar', m.x, m.y); shake(5); } if (!m.eng) m.met = 0; if (m.st.burn > 0 && rnd() < .3) part(m.x + rnd.range(-6, 6), m.y, 4 + rnd() * 12, 0, 0, 30, .35, rnd.pick(PAL.fire), 2, -40); if (m.st.poison > 0 && rnd() < .2) part(m.x + rnd.range(-6, 6), m.y, 6 + rnd() * 10, 0, 0, 14, .4, '#74b24a', 1, 0);
   };
-  const claimant = gi => { let best = null; for (const r of N.peers.values()) if (!r.away && r.map === 0 && r.claims.has(gi) && (!best || r.j < best.j)) best = r; return best; };
-  N.taken = (s, gi) => { const r = claimant(gi); if (!r) return false; if (s.own) { if (!older(r)) return false; s.own = 0; for (const m of s.live) { const i = G.world.actors.indexOf(m); if (i >= 0) G.world.actors.splice(i, 1); } s.live.length = 0; } return true; };
+  const claimant = gi => { let best = null; for (const r of N.peers.values()) if (!r.away && r.map === (G.map.isle ? 7 : 0) && r.claims.has(gi) && (!best || r.j < best.j)) best = r; return best; };
+  N.taken = (s, gi) => { const r = claimant(gi); if (!r) return false; if (s.own) { if (!older(r)) return false; s.own = 0; for (const m of s.live) { const i = G.map.actors.indexOf(m); if (i >= 0) G.map.actors.splice(i, 1); } s.live.length = 0; } return true; };
   /* somebody else's monsters become mine to run (a bout goes on when whoever opened it is out) */
   N.seize = fn => { for (const [id, m] of copies) if (!m.dead && fn(m)) { mineNow(m); copies.delete(id); } };
   N.adopt = (s, gi) => { let n = 0; for (const [id, m] of copies) if (m.gi === gi) { mineNow(m); copies.delete(id); m.sp = s; m.home = [s.x + rnd.range(-30, 30), s.y + rnd.range(-24, 24)]; s.live.push(m); n++; } if (n || s.felled > G.clock - 40) { s.back = s.back || []; for (let k = s.live.length; k < s.n; k++) s.back.push(G.clock + s.resp * (.5 + rnd() * .7)); s.seen = 1; } };
@@ -110,8 +110,8 @@ const Net = (() => {
   /* ---- hits and deaths ---- */
   N.strike = (b, raw, ang, kb, o) => { b.hitAt = now; b.ox = (b.ox || 0) + Math.cos(ang) * Math.min(9, kb * .05 / (b.mass || 1)); b.oy = (b.oy || 0) + Math.sin(ang) * Math.min(9, kb * .05 / (b.mass || 1)); const f = (o.crit ? 1 : 0) | (o.stagger ? 2 : 0) | (b.hookd ? 4 : 0); b.hookd = 0; push('h', tidy([b.nid, raw, ang, kb, o.eff || 0, o.eff2 || 0, o.stun || 0, f])); };
   function struck(r, q) { const [id, d, ang, kb, e1, e2, st, f] = q, m = G.map.actors.find(a => a.nid === id && !a.puppet && !a.dead); if (!m || !r.actor) return; const a = r.actor; a.dmg = num(d, 0, 4000); if (f & 4 && (m.mass || 1) < 6) { const an = Math.atan2(a.y - m.y, a.x - m.x), w = Math.max(0, dist(a.x, a.y, m.x, m.y) - 20); m.pull = { t: .22, vx: Math.cos(an) * w / .22, vy: Math.sin(an) * w / .22 }; } hurt(m, a.dmg, a, { ang: num(ang, -99, 99), kb: num(kb, 0, 600), eff: own(STDUR, e1) ? e1 : 0, eff2: own(STDUR, e2) ? e2 : 0, stun: num(st, 0, 4), crit: !!(f & 1), stagger: !!(f & 2) }); }
-  N.fell = (b, a, ang) => { if (b.puppet) return; if (b.gi >= 0 && G.world.spawns[b.gi]) G.world.spawns[b.gi].felled = G.clock; if (N.crowd) push('e', ['x', b.nid, Math.round(ang * 100) / 100, a && a.kind === 'peer' ? a.r_.id : a === P ? 1 : 0, Math.round(b.x), Math.round(b.y)]); };
-  function felled(r, id, a) { N.gone = N.gone || new Set(); N.gone.add(id); if (N.gone.size > 300) N.gone.clear(); const m = copies.get(id); if (!m || m.dead) return; copies.delete(id); if (m.gi >= 0 && G.world.spawns[m.gi]) G.world.spawns[m.gi].felled = G.clock; const k = a[1] === N.id ? P : a[1] === 1 ? r.actor : null; m.x = num(a[2], 0, 9e3, m.x); m.y = num(a[3], 0, 9e3, m.y); die(m, k, num(a[0], -99, 99)); }
+  N.fell = (b, a, ang) => { if (b.puppet) return; if (b.gi >= 0 && G.map.spawns[b.gi]) G.map.spawns[b.gi].felled = G.clock; if (N.crowd) push('e', ['x', b.nid, Math.round(ang * 100) / 100, a && a.kind === 'peer' ? a.r_.id : a === P ? 1 : 0, Math.round(b.x), Math.round(b.y)]); };
+  function felled(r, id, a) { N.gone = N.gone || new Set(); N.gone.add(id); if (N.gone.size > 300) N.gone.clear(); const m = copies.get(id); if (!m || m.dead) return; copies.delete(id); if (m.gi >= 0 && G.map.spawns[m.gi]) G.map.spawns[m.gi].felled = G.clock; const k = a[1] === N.id ? P : a[1] === 1 ? r.actor : null; m.x = num(a[2], 0, 9e3, m.x); m.y = num(a[3], 0, 9e3, m.y); die(m, k, num(a[0], -99, 99)); }
 
   /* ---- adventurers: the longest-present player runs them, except those in somebody's party ---- */
   function botsIn(r, str) { if (r.bk === str) { r.bt = now; return; } r.bk = str; r.bt = now; const S = new Map(); if (str) for (const e of str.split(';', 20)) { const f = e.split(',').map(n36), b = G.bots[f[0]]; if (!b || f.length < 6) continue; S.set(f[0], f); if (b.puppet && b.from === r.id) feed(b, f); } r.bots = S; }
@@ -164,7 +164,7 @@ const Net = (() => {
   N.here = r => here(r);
   N.stop = () => { inPlay = false; copies.clear(); todo = []; gifts = []; for (const k in Q) Q[k].length = 0; N.crowd = false; for (const r of N.peers.values()) { remove(r); r.ok = null; } if (N.room) { const p = N.room.presence(Object.fromEntries('v j i s a h e c x g o b r f t'.split(' ').map(k => [k, null]))); if (p && p.catch) p.catch(() => { }); } last = {}; };
   N.list = () => [...N.peers.values()].filter(r => !r.fresh).sort((a, b) => a.j - b.j);
-  N.where = r => { if (r.map) return 'Delve, floor ' + Math.floor(r.map / 1e7); if (r.home) return 'At their homestead'; const b = r.buf[r.buf.length - 1], k = b && G.world ? onLists(b.x >> 4, b.y >> 4) ? 'lists' : G.world.region(b.x, b.y) : null; return k && REG[k] ? REG[k].name : 'Somewhere'; };
+  N.where = r => { if (r.map === 7) return 'The Isle of Knell'; if (r.map) return 'Delve, floor ' + Math.floor(r.map / 1e7); if (r.home) return 'At their homestead'; const b = r.buf[r.buf.length - 1], k = b && G.world ? onLists(b.x >> 4, b.y >> 4) ? 'lists' : G.world.region(b.x, b.y) : null; return k && REG[k] ? REG[k].name : 'Somewhere'; };
   N.cloud = () => { };
   N.connect = async () => {
     try {

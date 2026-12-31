@@ -22,6 +22,7 @@ UI.peerTalk = a => {
 };
 UI.travel = id => {
   const r = Net.peers.get(id); if (!r || P.dead) return; if (P.combat > 0) { hint('Not while fighting.'); sfx('no'); return; } if (r.away) { hint(`${r.name} has stepped away.`); return; }
+  if (r.map === 7) { if (!isleS().boat) { hint(`${r.name} is out on the Isle of Knell. You need a boat to follow.`); sfx('no'); return; } const b = r.buf[r.buf.length - 1]; UI.close(); sfx('warp'); fadeTo(() => enterIsle(b && b.x, b && b.y)); return; }
   if (r.map) { const f = Math.floor(r.map / 1e7); if (f < 1 || f > 500) return; UI.close(); sfx('warp'); fadeTo(() => enterMine(f)); return; }
   if (r.home) { hint(`${r.name} is on their own land. Meet outside.`); sfx('no'); return; } const b = r.buf[r.buf.length - 1]; if (!b) return; const q = openSpot(b.x, b.y, 30); UI.close(); sfx('warp'); burst(P.x, P.y, 8, 'ice', 40, 90, { up: 160, grav: -40 }); P.horse = 0;
   fadeTo(() => { if (G.map !== G.world) enterWorld(q[0], q[1]); else { P.x = q[0]; P.y = q[1]; for (const m of P.party) { m.x = q[0] + rnd.range(-14, 14); m.y = q[1] + 8; m.path = null; } G.cam.x = P.x; G.cam.y = P.y; } ring(P.x, P.y, 4, 40, .5, '#b5e6ee', 3); });

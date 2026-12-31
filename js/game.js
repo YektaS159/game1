@@ -24,9 +24,9 @@ function affSum(k) { let v = 0; for (const s of [held(), ...WORN.map(w => P.eq[w
 function buffSum(k) { let v = 0; for (const b of P.buffs) if (b.d[k]) v += b.d[k]; return v; }
 function recalc() {
   let hp = 53 + P.sk.vitality.l * 7 + (G.builds.house2 ? 40 : 0), en = 96 + P.sk.farming.l * 2 + P.sk.mining.l + P.sk.woodcutting.l + (G.builds.house2 ? 40 : 0), def = 0;
-  const wn = {}; for (const k of WORN) { const i = IT(P.eq[k]); if (k !== 'ring') def += gearDef(P.eq[k]); if (i) for (const q of ['hp', 'spd', 'crit', 'thrift', 'gather']) if (i[q]) wn[q] = (wn[q] || 0) + i[q]; } hp += (wn.hp || 0) + affSum('hp') + buffSum('hp'); def += buffSum('def');
+  const wn = {}; for (const k of WORN) { const i = IT(P.eq[k]); if (k !== 'ring') def += gearDef(P.eq[k]); if (i) for (const q of ['hp', 'spd', 'crit', 'thrift', 'gather', 'wade', 'dive']) if (i[q]) wn[q] = (wn[q] || 0) + i[q]; } hp += (wn.hp || 0) + affSum('hp') + buffSum('hp'); def += buffSum('def');
   P.maxHp = Math.round(hp); P.maxEn = Math.round(en); P.def = Math.max(0, def); P.hp = Math.min(P.hp, P.maxHp); P.en = Math.min(P.en, P.maxEn);
-  P.spd = 94 * (1 + (wn.spd || 0) + buffSum('spd') + affSum('spd')); P.crit = .05 + (wn.crit || 0) + affSum('crit') + buffSum('crit'); P.thrift = wn.thrift || 0; P.gather = wn.gather || 0;
+  P.spd = 94 * (1 + (wn.spd || 0) + buffSum('spd') + affSum('spd')); P.crit = .05 + (wn.crit || 0) + affSum('crit') + buffSum('crit'); P.thrift = wn.thrift || 0; P.gather = wn.gather || 0; P.wader = wn.wade || 0; P.diver = wn.dive || 0;
   const b = Math.max(P.sk.melee.l, P.sk.archery.l, P.sk.sorcery.l); P.lvl = Math.max(1, Math.round(b * .6 + P.sk.vitality.l * .4));
   const h = held(), hi = IT(h); P.wep = hi && hi.type === 'weapon' ? h : null;
   const L = Object.assign({}, P.base); for (const k of ['chest', 'boots', 'cape', 'helm']) { const i = IT(P.eq[k]); if (i && i.look) for (const q of Object.keys(i.look)) if (i.look[q]) L[q] = /R$/.test(q) ? (METAL[i.look[q]] || R[i.look[q]]) : i.look[q]; } if (P.eq.chest) { L.tabR = P.base.topR; L.apron = 0; }
@@ -55,7 +55,7 @@ const itemName = s => { const I = ITEMS[s.id]; return (I.type === 'crop' ? QCROP
 const itemVal = s => { const I = ITEMS[s.id]; return Math.max(1, Math.round(I.val * (I.type === 'crop' ? 1 + (s.q || 0) * .3 : 1 + QM[s.q || 0] * 2 + (s.up || 0) * .15))); };
 function gold(n, x, y) { P.gold += n; if (n > 0) G.stats.earned += n; if (x != null) floatText(x, y - 20, '+' + n, '#ffe27a', 1); Bus.emit('gold'); }
 const AFFIX = [['crit', .04, '+4% critical'], ['leech', 1, 'heals 1 on hit'], ['hp', 14, '+14 health'], ['spd', .05, '+5% move speed'], ['haste', .08, '+8% attack speed'], ['burn', 1, 'sets foes alight'], ['chill', 1, 'chills foes'], ['poison', 1, 'poisons foes']];
-const knows = k => !!G.stats.bosses[k];
+const knows = k => k === 'knell' ? isleS().trips > 0 : !!G.stats.bosses[k];
 function rollGear(tier, luck = 0) { const kinds = [...ARMS, ...(knows('strawking') ? ['scythe'] : []), 'helm', 'chest', 'boots', 'helm', 'chest', 'boots'], k = rnd.pick(kinds), q = rnd() < .04 + luck * .06 ? 3 : rnd() < .16 + luck * .15 ? 2 : rnd() < .5 ? 1 : 0; return gearSlot(k + tier, q); }
 function gearSlot(id, q) { const o = { id, n: 1 }; if (q) o.q = q; const w = ITEMS[id].type === 'weapon'; if (q >= 2) { o.aff = []; const pool = AFFIX.filter(a => w || !['leech', 'burn', 'chill', 'poison', 'haste'].includes(a[0])); for (let i = 0; i < q - 1; i++) { const a = rnd.pick(pool); if (!o.aff.some(z => z[0] === a[0])) o.aff.push([a[0], a[1]]); } } return o; }
 function dropItem(x, y, s, o = {}) { const a = rnd() * TAU; G.map.drops.push(Object.assign({ x, y, z: 6, vx: Math.cos(a) * 46, vy: Math.sin(a) * 34, vz: 110, s, t: 0 }, o)); }
@@ -79,7 +79,7 @@ function equipBetter() {
   const B = UI.better, i = B ? P.inv.indexOf(B.s) : -1; if (i < 0) return false; const s = P.inv[i], I = IT(s); UI.offer(null); if (I.type === 'armor') { wear(i); return true; }
   const j = P.inv.findIndex((q, k) => k < 10 && q && q !== s && ITEMS[q.id].fam === I.fam); if (j < 0) return false; P.inv[i] = P.inv[j]; P.inv[j] = s; P.hot = j; P.atk = null; sfx('clang'); burst(P.x, P.y, 14, 'spark', 14, 80); recalc(); Bus.emit('inv'); return true;
 }
-const buffText = b => Object.keys(b).filter(k => k !== 't').map(k => ({ atk: `+${Math.round(b.atk * 100)}% damage`, def: `${b.def > 0 ? '+' : ''}${b.def} armour`, spd: `+${Math.round(b.spd * 100)}% speed`, regen: `heals ${b.regen} a second`, fish: 'easier fishing', burn: 'attacks burn', chill: 'attacks chill', crit: `+${Math.round(b.crit * 100)}% critical`, leech: `heals ${b.leech} a hit`, hp: `+${b.hp} health`, undead: `+${Math.round(b.undead * 100)}% damage to the dead` }[k])).join(', ') + ` for ${b.t < 60 ? b.t + ' seconds' : Math.round(b.t / 60) + ' min'}`;
+const buffText = b => Object.keys(b).filter(k => k !== 't').map(k => ({ atk: `+${Math.round(b.atk * 100)}% damage`, def: `${b.def > 0 ? '+' : ''}${b.def} armour`, spd: `+${Math.round(b.spd * 100)}% speed`, swim: `swim for ${b.swim > .7 ? 'much' : 'a good deal'} longer`, regen: `heals ${b.regen} a second`, fish: 'easier fishing', burn: 'attacks burn', chill: 'attacks chill', crit: `+${Math.round(b.crit * 100)}% critical`, leech: `heals ${b.leech} a hit`, hp: `+${b.hp} health`, undead: `+${Math.round(b.undead * 100)}% damage to the dead` }[k])).join(', ') + ` for ${b.t < 60 ? b.t + ' seconds' : Math.round(b.t / 60) + ' min'}`;
 
 /* ---- farm ---- */
 const tIdx = (x, y) => y * G.map.w + x;
@@ -104,6 +104,7 @@ function useTool(I) {
   if (t === 'hoe') {
     let n = 0; for (const [x, y] of toolArea(I.tier)) { if (!inFarm(x, y)) continue; const g = m.tile(x, y); if ((g !== T.GRASS && g !== T.DIRT) || m.soil.has(tIdx(x, y)) || tileBusy(x, y)) continue; m.soil.set(tIdx(x, y), { w: G.rain ? 1 : 0, c: null }); n++; burst(x * 16 + 8, y * 16 + 10, 0, 'dust', 5, 40); } if (n) { sfx('till'); P.en -= cost; addXP('farming', n * 1.2); bump('till', n); } else { sfx('step', null, null, 2); if (!inFarm(tx, ty) && G.map === G.world) hint('You can only till soil on your homestead.'); }
   } else if (t === 'can') {
+    if (m.hc && Tide.depth(cx, cy) > .05) { hint('Sea water. Your turnips would never forgive you.'); sfx('no'); return; }
     if (LIQ[m.tile(tx, ty)] || m.near(cx, cy, 16, p => p.act === 'water' && dist(p.x, p.y, P.x, P.y) < 48)) { P.water = canMax(I); sfx('splash'); floatText(P.x, P.y - 26, 'Filled', '#b5e6ee'); return; }
     if (P.water <= 0) { hint('The can is empty. Fill it at the well, pond or river.'); sfx('no'); return; }
     let n = 0; for (const [x, y] of toolArea(I.tier)) { const s = m === G.world && m.soil.get(tIdx(x, y)); for (let i = 0; i < 6; i++) part(x * 16 + rnd() * 16, y * 16 + rnd() * 12, 12, 0, 0, -20, .3, rnd.pick(PAL.water), 1); if (s && !s.w && P.water > 0) { s.w = 1; P.water--; n++; if (s.c) bump('water'); } } sfx('water'); P.en -= cost * .6; if (n) addXP('farming', n * .8); else P.water = Math.max(0, P.water - 1); Bus.emit('inv');
@@ -159,7 +160,7 @@ function placeItem(s) {
 function addPlaced(k, x, y, o = {}) {
   const W = G.world; if (k === 'sapling') { const p = W.add({ id: propId++, k: 'sapling', x, y, age: o.age || 0, spr: () => iconSprite(['sapling']), r: 3, solid: 0, placed: 'sapling', pk: k }); return p; }
   if (MACH[k]) { const M = MACH[k], p = { id: propId++, k: 'placed', pk: k, x, y, solid: 1, placed: k, act: 'work', r: M.r, tall: M.box ? 1 : 0, store: o.store || (M.days ? { d: 0 } : null), over: machOver }; if (M.box) p.box = M.box; p.spr = () => { const st = machState(p); return machSprite(k, st, st === 1 && k !== 'hive' && k !== 'press' ? Math.floor(G.clock * 4 + x) % 4 : 0); }; return W.add(p); }
-  const D = { sprinkler: { spr: () => iconSprite(['sprinkler']), r: 4 }, sprinkler2: { spr: () => propSprite('sprinkler2'), r: 7 }, goldturnip: { spr: () => propSprite('goldturnip'), r: 7, light: [0, -20, 34, 'warm'] }, goldgoose: { spr: () => propSprite('goldgoose'), r: 7, light: [0, -20, 34, 'warm'] }, champflag: { spr: () => propSprite('champflag'), r: 4 }, scarecrow: { spr: () => beast('scarecrow', null, 'i', Math.floor(G.clock * 1.4) % 2), r: 5, act: 'crow' }, chest: { spr: () => propSprite('chest'), r: 7, act: 'store', store: o.store || new Array(24).fill(null) }, torch: { anim: torchSpr, r: 3, light: [0, -20, 66, 'fire'] }, fence: { spr: () => fence('h'), r: 6 } }[k];
+  const D = { sprinkler: { spr: () => iconSprite(['sprinkler']), r: 4 }, sprinkler2: { spr: () => propSprite('sprinkler2'), r: 7 }, goldturnip: { spr: () => propSprite('goldturnip'), r: 7, light: [0, -20, 34, 'warm'] }, goldgoose: { spr: () => propSprite('goldgoose'), r: 7, light: [0, -20, 34, 'warm'] }, champflag: { spr: () => propSprite('champflag'), r: 4 }, scarecrow: { spr: () => beast('scarecrow', null, 'i', Math.floor(G.clock * 1.4) % 2), r: 5, act: 'crow' }, chest: { spr: () => propSprite('chest'), r: 7, act: 'store', store: o.store || new Array(24).fill(null) }, torch: { anim: torchSpr, r: 3, light: [0, -20, 66, 'fire'] }, fence: { spr: () => fence('h'), r: 6 } }[k] || PLACED[k]();
   return W.add(Object.assign({ id: propId++, k: 'placed', pk: k, x, y, solid: 1, placed: k === 'fence' ? 'fencei' : k }, D));
 }
 
@@ -171,7 +172,7 @@ function newDay(pass) {
   const rep = { items: [], total: 0, day: `${cap1(SEASONS[G.season])} ${G.day}`, pass }; const M = {};
   for (const s of G.ship) { const v = itemVal(s) * s.n; rep.total += v; const k = itemName(s); (M[k] = M[k] || { s, n: 0, v: 0 }).n += s.n; M[k].v += v; } rep.items = Object.values(M).sort((a, b) => b.v - a.v); G.ship = []; if (rep.total) gold(rep.total); addXP('farming', rep.items.reduce((a, i) => a + (ITEMS[i.s.id].type === 'crop' ? i.v * .02 : 0), 0));
   G.day++; if (G.day > SEASON_LEN) { G.day = 1; const n = (G.season + 1) % 4; if (!n) G.year++; setSeason(n); rep.season = SEASONS[n]; chat('sys', `${cap1(SEASONS[n])} has come to the valley.`); }
-  G.time = 6 * 60; const W = G.world, sea = SEASONS[G.season], wasRain = G.rain; G.rain = rnd() < (G.season === 3 ? .3 : .22) && absDay() > 2; rep.grown = 0; rep.died = 0;
+  G.time = 6 * 60; const W = G.world, sea = SEASONS[G.season], wasRain = G.rain; const roll = () => rnd() < (G.season === 3 ? .3 : .22) ? 1 : 0; G.rain = absDay() > 2 && !!(G.stats.sky ?? roll()); G.stats.sky = roll(); rep.grown = 0; rep.died = 0;
   for (const p of W.props) { const n = p.pk === 'sprinkler' ? 1 : p.pk === 'sprinkler2' ? 2 : 0; if (n) for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) { const s = W.soil.get(((p.y - 5 >> 4) + j) * W.w + (p.x >> 4) + i); if (s) s.sp = 1; } }
   for (const [i, s] of W.soil) {
     if (s.c) { const C = CROPS[s.c.id]; if (!C.s.includes(sea) && !s.g) { s.c = null; rep.died++; } else if (s.w && !cropReady(s.c)) { s.c.a += s.f === 'speedfert' ? 1.34 : 1; if (cropReady(s.c)) rep.grown++; } } s.w = G.rain && G.season < 3 || s.sp ? 1 : 0; s.sp = 0; if (!s.c && !s.f && !s.g && rnd() < .1) W.soil.delete(i);
@@ -188,7 +189,7 @@ function sleep(pass) { if (G.sleeping) return; G.sleeping = 1; P.horse = 0; fade
 
 /* ---- quests ---- */
 const questReady = id => QUESTS[id].goal.every((g, i) => goalNow(id, i) >= g[2]);
-const questAvail = npc => Object.keys(QUESTS).filter(k => QUESTS[k].by === npc && !P.done[k] && !P.quests[k] && (!QUESTS[k].after || P.done[QUESTS[k].after]) && (QUESTS[k].lvl || 0) <= P.lvl);
+const questAvail = npc => Object.keys(QUESTS).filter(k => QUESTS[k].by === npc && !P.done[k] && !P.quests[k] && (!QUESTS[k].after || P.done[QUESTS[k].after]) && (QUESTS[k].lvl || 0) <= P.lvl && (!QUESTS[k].when || QUESTS[k].when()));
 function startQuest(id) { P.quests[id] = { p: QUESTS[id].goal.map(() => 0) }; sfx('quest'); toast(QUESTS[id].name, ['scroll'], 'New quest'); questTick(id); }
 function questTick(id) { Bus.emit('quest'); if (questReady(id) && !P.quests[id].told) { P.quests[id].told = 1; sfx('quest'); toast(QUESTS[id].name, ['scroll'], QUESTS[id].by === 'board' ? 'Claim it at the notice board' : 'Return to ' + NPCS[QUESTS[id].by].name.split(' ').pop()); } }
 function finishQuest(id) {
@@ -243,8 +244,9 @@ function interact(second) {
 function dropGold(x, y, n) { n = Math.round(n); const k = Math.min(6, 1 + Math.floor(n / 12)); for (let i = 0; i < k; i++) { const a = rnd() * TAU; G.map.drops.push({ x, y, z: 6, vx: Math.cos(a) * 60, vy: Math.sin(a) * 45, vz: 130, gold: Math.max(1, Math.round(n / k)), t: 0 }); } }
 
 /* ---- maps ---- */
+const PLACED = {};
 function fadeTo(fn) { if (G.fadeDir) return; G.fadeDir = 1; G.fadeFn = fn; }
-function leaveMap() { if (G.map) { G.map.actors = G.map.actors.filter(a => a !== P && !(a.party)); G.map.projs.length = 0; } G.zones.length = 0; FX.p.length = 0; }
+function leaveMap() { for (const a of [P, ...P.party]) a.dp = 0; if (G.map) { G.map.actors = G.map.actors.filter(a => a !== P && !(a.party)); G.map.projs.length = 0; } G.zones.length = 0; FX.p.length = 0; }
 function enterWorld(x, y) { const pt = P.party; leaveMap(); G.map = G.world; P.x = x; P.y = y; P.fly = 0; G.map.actors.push(P); for (const b of pt) { b.x = x + rnd.range(-14, 14); b.y = y + rnd.range(4, 14); if (!G.map.actors.includes(b)) G.map.actors.push(b); b.path = null; } G.cam.x = x; G.cam.y = y; Bus.emit('map'); }
 function enterMine(f) {
   const pt = P.party; leaveMap(); P.horse = 0; const sd = Net.floorSeed(f), m = genMine(f, sd ?? (G.seed + absDay() * 31)); m.seed = sd ?? (G.seed + absDay() * 31); m.own = sd == null; m.rocks = m.props.filter(p => p.k === 'rock' || p.k === 'ore' || p.k === 'crate'); G.map = m; G.maxFloor = Math.max(G.maxFloor, f); questNudge(); P.x = m.start[0]; P.y = m.start[1]; m.actors.push(P); for (const b of pt) { b.x = P.x + rnd.range(-10, 10); b.y = P.y + rnd.range(-4, 6); b.path = null; m.actors.push(b); }
@@ -260,8 +262,8 @@ function tickTimers(dt) { for (let i = timers.length - 1; i >= 0; i--) if ((time
 
 /* ---- fishing ---- */
 function startFish(I) {
-  const m = G.map; let hit = null; for (let d = 30; d < 92; d += 8) { const x = P.x + Math.cos(P.aim) * d, y = P.y + Math.sin(P.aim) * d; if (LIQ[m.tile(x >> 4, y >> 4)] && m.tile(x >> 4, y >> 4) !== T.LAVA) { hit = [x, y]; if (d > 50) break; } } sfx('swing');
-  if (!hit) { hint('Face open water and cast again.'); return; } const r = m.floor ? 'cave' : hit[1] > 172 * 16 ? 'sea' : m.region(hit[0], hit[1]) === 'swamp' ? 'swamp' : 'river'; G.fish = { s: 'wait', x: hit[0], y: hit[1], t: rnd.range(1.6, 5) / (1 + I.tier * .2), water: r, tier: I.tier, cast: 0 }; P.en -= 2; later(.25, () => sfx('splash'));
+  const m = G.map; let hit = null; for (let d = 30; d < 92; d += 8) { const x = P.x + Math.cos(P.aim) * d, y = P.y + Math.sin(P.aim) * d; if ((m.hc ? Tide.depth(x, y) > .3 : LIQ[m.tile(x >> 4, y >> 4)]) && m.tile(x >> 4, y >> 4) !== T.LAVA) { hit = [x, y]; if (d > 50) break; } } sfx('swing');
+  if (!hit) { hint('Face open water and cast again.'); return; } const r = m.floor ? 'cave' : m.isle || hit[1] > 172 * 16 ? 'sea' : m.region(hit[0], hit[1]) === 'swamp' ? 'swamp' : 'river'; G.fish = { s: 'wait', x: hit[0], y: hit[1], t: rnd.range(1.6, 5) / (1 + I.tier * .2), water: r, tier: I.tier, cast: 0 }; P.en -= 2; later(.25, () => sfx('splash'));
 }
 function hookFish() {
   const f = G.fish; if (!f) return; if (f.s === 'wait') { G.fish = null; sfx('reel'); return; } if (f.s !== 'bite') return; const l = P.sk.fishing.l + buffSum('fish') + f.tier; const pool = Object.values(ITEMS).filter(i => i.type === 'fish' && (i.water === f.water || i.water === 'any') && i.fishLvl <= l + 2); f.item = rnd.weighted(pool, i => i.id === 'goldcarp' ? .04 + l * .004 : 1 + i.fishLvl * .1 + (i.id === 'minnow' ? .3 : 0)); f.s = 'reel'; f.dif = clamp(.35 + f.item.fishLvl * .075 - l * .03, .22, 1.25); f.w = clamp(.27 + l * .012, .2, .5); f.pos = .3; f.v = 0; f.fp = .5; f.ft = .5; f.prog = .35; f.tm = 0; sfx('bite');

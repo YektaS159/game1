@@ -308,7 +308,7 @@ function genWorld() {
   sp('skeleton', 166, 108, 7, 5); sp('skeleton', 186, 112, 7, 5); sp('skelarch', 176, 116, 7, 3); sp('ghost', 190, 96, 7, 4); sp('ghost', 166, 90, 7, 3); sp('hollow', 178, 100, 6, 3); sp('ooze', 164, 154, 8, 5); sp('ooze', 182, 164, 8, 4); sp('witch', 176, 150, 7, 3); sp('witch', 170, 172, 6, 2); sp('ogre', 188, 150, 7, 2); sp('ogre', 160, 168, 6, 2);
   sp('frostwolf', 82, 32, 7, 5); sp('frostwolf', 50, 34, 8, 4); sp('raider', 66, 22, 6, 5); sp('raider', 52, 20, 6, 3); sp('yeti', 38, 26, 7, 2); sp('yeti', 92, 18, 6, 2); sp('imp', 164, 46, 7, 5); sp('imp', 180, 44, 7, 4); sp('cultist', 170, 30, 6, 4); sp('golem', 192, 44, 6, 2); sp('golem', 166, 20, 6, 2);
   for (const k of Object.keys(POI.boss)) if (!MOBS[k].lists) sp(k, POI.boss[k][0], POI.boss[k][1], 1, 1, { resp: k === 'ashwyrm' ? 420 : 150, boss: 1 });
-  for (const k of Object.keys(NPCS)) { const n = NPCS[k]; if (m.hits(n.x * 16, n.y * 16, 5)) console.warn('npc blocked', k); }
+  for (const k of Object.keys(NPCS)) { const n = NPCS[k]; if (!n.map && m.hits(n.x * 16, n.y * 16, 5)) console.warn('npc blocked', k); }
   return m;
 }
 

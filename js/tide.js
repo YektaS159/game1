@@ -113,6 +113,22 @@ function drawSea(g, m, X, Y, vw, vh) {
 }
 /* how much of something standing in the water is out of sight below it, in pixels */
 const sunkPx = (d, cap = 18) => d < .03 ? 0 : Math.min(cap, Math.round(2 + d * 34));
+/* deep enough to swim; and how much slower water makes you. Creatures of the sea do not mind it */
+const swims = a => (a.dp || 0) > TIDE.swim && !(a.D && a.D.sea);
+const wetK = a => { const d = a.dp || 0; if (d < TIDE.ankle || a.fly || a.D && a.D.sea) return 1; const w = a === P && P.wader; return d < TIDE.wade ? w ? 1 : .9 : d < TIDE.swim ? w ? .94 : .64 : w ? .6 : .48; };
+/* someone standing in the sea: whatever is under the surface is hidden, and the surface closes round them */
+function inWater(g, a, draw) {
+  const cut = a.z > 3 ? 0 : sunkPx(a.dp || 0, a.D && a.D.sea ? a.D.sea : 18); if (!cut) return draw(g, a); const x = a.x - View.cx, y = Math.round(a.y - View.cy) - cut, z = a.z, s = swims(a);
+  if (s && !reduceMotion) a.z = (z || 0) + Math.round(Math.sin(G.clock * 2.8 + (a.seed || 0)) * .9); g.save(); g.beginPath(); g.rect(-10, y - 400, View.vw + 20, 400); g.clip(); draw(g, a); g.restore(); a.z = z; if (!(a.D && a.D.hush)) ripple(g, x, y, (a.r || 6) * (a.boss ? 1.2 : 1) + 2, a.seed || 0, a.moving > 0);
+}
+/* the same for things: hide what is under, and draw a line of foam where the water meets them */
+const WLINE = new WeakMap();
+function foamRuns(s, row) { let M = WLINE.get(s); if (!M) WLINE.set(s, M = {}); if (M[row]) return M[row]; const d = s.getContext('2d').getImageData(0, row, s.width, 1).data, L = []; for (let x = 0, a = -1; x <= s.width; x++) { const on = x < s.width && d[x * 4 + 3] > 120; if (on && a < 0) a = x; else if (!on && a >= 0) { if (L.length && a - L[L.length - 1][1] < 5) L[L.length - 1][1] = x; else L.push([a, x]); a = -1; } } return M[row] = L; }
+function wetProp(g, p, s, x, y) {
+  const d = Tide.L - p.hh, X = Math.round(x) - s.ax, Y = Math.round(y) - s.ay; if (p.float) { if (d < .05) return false; g.drawImage(s, X, Y + (reduceMotion ? 0 : Math.round(Math.sin(G.clock * 1.6 + p.x * .3) * 1.3))); g.globalAlpha = 1; return true; }
+  if (p.dry || !(d > .03)) return false; const row = s.ay - sunkPx(d, 999); if (row < 2) { g.globalAlpha = 1; return true; } g.drawImage(s, 0, 0, s.width, row, X, Y, s.width, row); const w = reduceMotion ? 0 : Math.round(Math.sin(G.clock * 2.6 + p.x) * .5 + .5); g.fillStyle = '#e8f7fa';
+  for (const [a, b] of foamRuns(s, row - 1)) { g.globalAlpha = .8; g.fillRect(X + a - 1 - w, Y + row, b - a + 2 + w * 2, 1); g.globalAlpha = .32; g.fillRect(X + a - 4 + w, Y + row + 2, b - a + 8 - w * 2, 1); } g.globalAlpha = 1; return true;
+}
 function ripple(g, x, y, r, seed = 0, wake) { const u = reduceMotion ? .5 : (G.clock * .8 + seed * .37) % 1; g.globalAlpha = .55; g.fillStyle = '#e6f6fa'; pxRing(g, x, y, r, r * .42, 1); g.globalAlpha = (1 - u) * (wake ? .5 : .26); pxRing(g, x, y, r + 2 + u * (wake ? 11 : 6), (r + 2 + u * (wake ? 11 : 6)) * .44, 1); g.globalAlpha = 1; }
 
 /* ---- drawing up the island ---- */

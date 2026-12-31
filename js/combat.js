@@ -46,7 +46,7 @@ function tickStatus(b, dt) {
   const s = b.st; b.flash = Math.max(0, (b.flash || 0) - dt); b.barT = Math.max(0, (b.barT || 0) - dt); b.sq = Math.max(0, (b.sq || 0) - dt); if (b.iv > 0) b.iv -= dt; if (b.emo && (b.emo[1] -= dt) <= 0) b.emo = null; if (b.rage > 0) { b.rage -= dt; if (rnd() < .3) part(b.x + rnd.range(-6, 6), b.y, 6, 0, 0, 40, .4, '#e5543e', 1, -30); }
   for (const k in s) if (s[k] > 0) s[k] -= dt; if (s.burn > 0 || s.poison > 0) { b.dotT = (b.dotT || 0) - dt; if (b.dotT <= 0) { b.dotT = .5; const bu = s.burn > 0; hurt(b, (b.dotD || 1) * (30 + (b === P ? P.def : b.armor || 0) * 1.2) / 30, b.dotS, { dot: 1, kb: 0, col: bu ? '#fb9a2c' : '#a5e86a' }); } if (rnd() < .35) s.burn > 0 ? part(b.x + rnd.range(-6, 6), b.y, 4 + rnd() * 12, 0, 0, 30, .35, rnd.pick(PAL.fire), 2, -40) : part(b.x + rnd.range(-6, 6), b.y, 6 + rnd() * 10, 0, 0, 14, .4, '#74b24a', 1, 0); } if (s.freeze > 0 && rnd() < .1) part(b.x + rnd.range(-6, 6), b.y, 4 + rnd() * 14, 0, 0, 0, .4, '#f2ffff', 1, 0);
 }
-const slowK = b => (b.st.chill > 0 ? .55 : 1) * (b.st.slow > 0 ? .55 : 1);
+const slowK = b => (b.st.chill > 0 ? .55 : 1) * (b.st.slow > 0 ? .55 : 1) * wetK(b);
 const helpless = b => b.st.stun > 0 || b.st.freeze > 0;
 
 /* ---- death ---- */
@@ -82,7 +82,7 @@ function playerDies(a) {
   P.st = {}; P.act = P.atk = null; P.roll = 0; G.stats.deaths++; sfx('die'); shake(6); FX.flash = 1; FX.flashC = '#4a0c18'; burst(P.x, P.y, 10, 'blood', 30, 120, { life: .9 }); P.buffs.length = 0; const lost = Math.min(P.gold, Math.round(P.gold * .08)); P.gold -= lost;
   UI.death(a && a.name ? (a.boss ? '' : a.kind === 'mob' ? 'a ' : '') + a.name : 'the valley', lost);
 }
-function revive() { fadeTo(() => { enterWorld(113.2 * 16, 123.6 * 16); P.dead = 0; P.hp = Math.round(P.maxHp * .7); P.en = Math.max(P.en, P.maxEn * .4); P.iv = 2; P.aim = Math.PI / 2; Bus.emit('gold'); }); }
+function revive() { fadeTo(() => { if (G.map.isle) enterIsle(); else enterWorld(113.2 * 16, 123.6 * 16); P.dead = 0; P.hp = Math.round(P.maxHp * .7); P.en = Math.max(P.en, P.maxEn * .4); P.iv = 2; P.aim = Math.PI / 2; Bus.emit('gold'); }); }
 
 /* ---- zones that warn before they hurt ---- */
 function zone(o) { o.t = 0; o.map = G.map; G.zones.push(o); if (o.src && o.src.boss && !Net.mute) Net.recZone(o); return o; }
@@ -126,7 +126,7 @@ function updateProjs(dt) {
 /* ---- basic attacks ---- */
 const colOf = I => I && I.glow ? (SLASHC[I.glow] ? I.glow : 'white') : I && I.tier === 4 ? 'fire' : I && I.tier === 3 ? 'ice' : 'white';
 function startAttack(a) {
-  const f = famOf(a), F = FAM[f]; if (!F || a.atk || a.act || a.roll > 0 || helpless(a)) return false; const dur = F.dur / hasteOf(a) * (a === P ? 1 : 1.15); a.swing = -(a.swing || 1);
+  const f = famOf(a), F = FAM[f]; if (!F || a.atk || a.act || a.roll > 0 || helpless(a) || swims(a)) return false; const dur = F.dur / hasteOf(a) * (a === P ? 1 : 1.15); a.swing = -(a.swing || 1);
   if (a === P || a.kind === 'bot') Net.did(a, 'a', a.aim);
   a.atk = { fam: f, t: 0, dur, hitU: F.ranged ? .52 : F.thrust ? .4 : f === 'hammer' || f === 'axe' ? .46 : .34, ang: a.aim, dir: a.swing, arc: F.arc, kind: F.ranged ? (f === 'staff' ? 'cast' : 'shoot') : F.thrust ? 'thrust' : 'swing', done: 0 }; if (!F.ranged) later(dur * a.atk.hitU * .55, () => { if (!a.dead) sfx(F.two ? 'heavy' : 'swing', a.x, a.y, a === P ? 1 : .4); }); return true;
 }
@@ -171,9 +171,9 @@ const SPEC = {
   chain(a) { act(a, .3, { pose: 'cast' }); sfx('zap', a.x, a.y); const S = new Set(); let x = a.x + Math.cos(a.aim) * 18, y = a.y + Math.sin(a.aim) * 14, T = nearestFoe(a, 90, a.x + Math.cos(a.aim) * 80, a.y + Math.sin(a.aim) * 80), m = 1.7; if (!T) { lightning(x, y - 12, x + Math.cos(a.aim) * 90, y + Math.sin(a.aim) * 90 - 8); return; } for (let i = 0; i < 6 && T; i++) { lightning(x, y - 10, T.x, T.y - 10); S.add(T); hit(a, T, m, { stun: .35, kb: 20 }); burst(T.x, T.y, 10, 'spark', 8, 90); x = T.x; y = T.y; m *= .86; T = nearestFoe(a, 76, x, y, S); } }
 };
 function special(a, slot) {
-  const F = FAM[famOf(a)]; if (!F || a.act || helpless(a) || a.roll > 0 || a.dead) return false; const k = F[slot], S = SPECIALS[k]; a.cd = a.cd || {}; if ((a.cd[k] || 0) > 0) return false;
+  const F = FAM[famOf(a)]; if (!F || a.act || helpless(a) || a.roll > 0 || a.dead || swims(a)) return false; const k = F[slot], S = SPECIALS[k]; a.cd = a.cd || {}; if ((a.cd[k] || 0) > 0) return false;
   if (a === P) { if (P.en < S.en) { hint('Not enough energy. Eat something.'); sfx('no'); return false; } P.en -= S.en; P.combat = 4; P.used = 1; } a.cd[k] = S.cd; if (a === P) P.cdm[k] = S.cd; const t = a === P ? [G.mouse.wx, G.mouse.wy] : a.tgt ? [a.tgt.x, a.tgt.y] : [a.x + Math.cos(a.aim) * 60, a.y + Math.sin(a.aim) * 60]; Net.did(a, slot, a.aim, t[0], t[1]); SPEC[k](a, t[0], t[1]); return true;
 }
 function updateAct(a, dt) { const k = a.act; if (!k) return; k.t += dt; if (k.tick) k.tick(a, dt, k); if (k.t >= k.dur && a.act === k) { a.act = null; if (k.done) k.done(a, k); } }
-function dodge(a, ang) { if (a.roll > 0 || a.rollCd > 0 || a.dead || helpless(a) || (a.act && a.act.leap)) return; a.atk = null; if (a.act && !a.act.spin) a.act = null; if (a === P) Net.did(a, 'd', ang); a.roll = .3; a.rollA = ang; a.rollCd = .75; a.iv = Math.max(a.iv || 0, .28); sfx('roll', a.x, a.y); burst(a.x, a.y, 1, 'dust', 6, 40); }
+function dodge(a, ang) { if (swims(a) || a.roll > 0 || a.rollCd > 0 || a.dead || helpless(a) || (a.act && a.act.leap)) return; a.atk = null; if (a.act && !a.act.spin) a.act = null; if (a === P) Net.did(a, 'd', ang); a.roll = .3; a.rollA = ang; a.rollCd = .75; a.iv = Math.max(a.iv || 0, .28); sfx('roll', a.x, a.y); burst(a.x, a.y, 1, 'dust', 6, 40); }
 function knock(b, dt) { if (b.pull) { G.map.move(b, b.pull.vx * dt, b.pull.vy * dt); if ((b.pull.t -= dt) <= 0) b.pull = null; } if (Math.abs(b.kx) + Math.abs(b.ky) > 4) { G.map.move(b, b.kx * dt, b.ky * dt); const f = Math.exp(-9 * dt); b.kx *= f; b.ky *= f; } else b.kx = b.ky = 0; }

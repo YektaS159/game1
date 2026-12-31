@@ -48,7 +48,7 @@ const CHORUS = [
   ['cuckoo', [26, 70], e => e.day && !e.rain && e.season === 0 && (e.reg === 'forest' || e.reg === 'meadow' || e.reg === 'farm'), .6, 1],
   ['pigeon', [18, 44], e => e.day && !e.rain && (e.reg === 'town' || e.reg === 'farm' || e.reg === 'forest') && e.season < 3, .75],
   ['lark', [16, 40], e => e.day && !e.rain && (e.reg === 'meadow' || e.reg === 'hills') && e.season < 2, .8],
-  ['gull', [5, 16], e => e.day && e.reg === 'coast', .9],
+  ['gull', [5, 16], e => e.day && (e.reg === 'coast' || e.reg === 'isle'), .9],
   ['crow', [10, 30], e => e.day && (e.reg === 'barrow' || e.season === 3 && GREEN.has(e.reg)), .8, .5],
   ['owl', [14, 40], e => e.night && !e.rain && (e.reg === 'forest' || e.reg === 'farm' || e.reg === 'meadow' || e.reg === 'barrow'), .9, 1],
   ['frog', [2, 7], e => e.reg === 'swamp' || (e.night || e.rain) && Amb.near.river > .1 && e.season < 3 && !e.floor, .9],
@@ -81,7 +81,7 @@ function bedTo(k, v, f, pan) { const b = Amb.beds[k], n = Snd.ctx.currentTime; i
 const RINGS = []; for (const r of [1.5, 4, 7, 10, 14]) for (let i = 0; i < 12; i++) RINGS.push([Math.cos(i / 12 * TAU) * r, Math.sin(i / 12 * TAU) * r, 1 / (1 + r * .32)]);
 function ambScan(x, y) {
   const N = Amb.near, m = G.map; let sea = 0, riv = 0, lav = 0, sx = 0, rx = 0; const tx = x / 16, ty = y / 16, salt = m.region(x, y) === 'coast' || ty > 164;
-  for (const [a, b, w] of RINGS) { const px = tx + a, py = ty + b; if (px < 0 || py < 0 || px >= m.w || py >= m.h) continue; const t = m.tile(px | 0, py | 0); if (t === T.WATER || t === T.DEEP) { if (salt && py > 166) { sea += w; sx += a * w; } else { riv += w; rx += a * w; } } else if (t === T.LAVA) lav += w; }
+  for (const [a, b, w] of RINGS) { const px = tx + a, py = ty + b; if (px < 0 || py < 0 || px >= m.w || py >= m.h) continue; if (m.hc) { if (Tide.L - landH(m, px * 16, py * 16) > .04) { sea += w; sx += a * w; } continue; } const t = m.tile(px | 0, py | 0); if (t === T.WATER || t === T.DEEP) { if (salt && py > 166) { sea += w; sx += a * w; } else { riv += w; rx += a * w; } } else if (t === T.LAVA) lav += w; }
   N.sea = Math.min(1, sea / 9); N.river = Math.min(1, riv / 9); N.lava = Math.min(1, lav / 8); N.sx = sea ? sx / sea / 8 : 0; N.rx = riv ? rx / riv / 8 : 0; if (m.floor) N.sea = 0;
   let f = 0, fx = 0; m.near(x, y, 150, p => { if (p.light && p.light[3] === 'fire' && !p.gone) { const d = dist(p.x, p.y, x, y), w = clamp(1 - d / 150, 0, 1) ** 2 * (p.k === 'torch' || p.k === 'lamp' ? .3 : 1); if (w > f) { f = w; fx = (p.x - x) / 150; } } }); N.fire = f; N.fx = fx;
 }
@@ -98,11 +98,11 @@ function ambTick(dt) {
   const e = { reg, h, day: h > 5.6 && h < 19.4, night: h > 20.3 || h < 4.7, rain: play && G.rain && !floor, season: play ? G.season : 1, floor }, N = Amb.near;
   if ((Amb.scan -= step) <= 0) { Amb.scan = .6; if (play) ambScan(x, y); else { N.sea = N.river = N.lava = 0; N.fire = .8; N.fx = 0; } }
   const c = Amb.clock, gust = .35 + .65 * vnoise(c * .16, 3.7), g2 = vnoise(c * .5, 9.1); Amb.gust = gust; const snow = reg === 'frost' || e.season === 3 && GREEN.has(reg);
-  const W = floor ? 0 : ({ meadow: .3, farm: .22, town: .15, forest: .26, barrow: .5, swamp: .24, frost: .95, cinder: .6, coast: .55, hills: .6 }[reg] || .3) * (e.rain ? 1.4 : 1);
+  const W = floor ? 0 : ({ meadow: .3, farm: .22, town: .15, forest: .26, barrow: .5, swamp: .24, frost: .95, cinder: .6, coast: .55, hills: .6, isle: .62, flats: .78, bank: .7, wreck: .7, stacks: .8, abbey: .5 }[reg] || .3) * (e.rain ? 1.4 : 1);
   bedTo('wind', W * gust * .17, 260 + gust * 260 + (reg === 'frost' ? 140 : reg === 'cinder' ? -90 : 0), (g2 - .5) * .8); bedTo('whistle', floor ? 0 : (reg === 'frost' ? .1 : reg === 'barrow' ? .055 : reg === 'hills' ? .025 : 0) * Math.max(0, gust - .45) * 2, 620 + g2 * 560, (g2 - .5) * 1.2);
   bedTo('leaves', floor || snow ? 0 : (reg === 'forest' ? .055 : reg === 'swamp' ? .03 : reg === 'meadow' || reg === 'farm' ? .018 : 0) * Math.max(0, gust - .3) * 1.5); const wet = e.rain && !snow && reg !== 'cinder' ? 1 : 0; bedTo('rain', wet * .085); bedTo('patter', wet * .16);
   const sw = swell(c / 9.2), sw2 = swell(c / 13.7 + .4); bedTo('sea', N.sea * (.1 + .24 * sw + .1 * sw2), 380 + 420 * sw, N.sx); bedTo('foam', N.sea * .05 * Math.max(0, sw - .25), 0, N.sx); bedTo('river', N.river * .07 * (floor ? 1.2 : 1), 950 + g2 * 500, N.rx);
-  bedTo('cave', floor ? .19 : 0); const cr = !floor && !snow && !e.rain && reg !== 'cinder' && reg !== 'barrow' ? clamp((h > 12 ? h - 19.2 : 5.2 - h) / 1.6, 0, 1) * (e.season === 2 ? .55 : 1) * (reg === 'town' ? .4 : reg === 'coast' ? .5 : 1) : 0; bedTo('cricket', cr * .085); bedTo('cricket2', cr * .05);
+  bedTo('cave', floor ? .19 : 0); const cr = !floor && !snow && !(play && G.map.isle) && !e.rain && reg !== 'cinder' && reg !== 'barrow' ? clamp((h > 12 ? h - 19.2 : 5.2 - h) / 1.6, 0, 1) * (e.season === 2 ? .55 : 1) * (reg === 'town' ? .4 : reg === 'coast' ? .5 : 1) : 0; bedTo('cricket', cr * .085); bedTo('cricket2', cr * .05);
   bedTo('fire', N.fire * .3, 0, N.fx); bedTo('hearth', N.fire * .1, 0, N.fx); bedTo('lava', N.lava * .14);
   if (Snd.sfxSend) Snd.sfxSend.gain.setTargetAtTime(floor ? .34 : reg === 'barrow' ? .07 : 0, C.currentTime, .4);
   if (play && !floor) { const b = heard('boar', x, y, 230) * (h > 16 || h < 1 ? 1 : h > 11 && h < 14 ? .6 : 0); const near = Crowd.on ? clamp(1.35 - dist(x, y, RING.cx, RING.cy) / 420, 0, 1) : 0; bedTo('crowd', Math.max(b * .085, near * (.07 + Crowd.cheer * .1 + Crowd.boo * .06)), 0, near > .1 ? clamp((RING.cx - x) / 300, -.7, .7) : side('boar', x)); if (b > .1 && Math.random() < step / 9) sing(Math.random() < .6 ? 'laugh' : 'mug', side('boar', x) + R2(-.2, .2), b);
@@ -146,5 +146,5 @@ function stepOn(tl, v = 1) {
 
 /* which tune fits: danger first, then night and winter, then the place */
 function songFor(reg, boss) {
-  if (boss) return boss.D.song || 'boss'; if (G.bout && G.bout.stage !== 'over') return G.bout.stage === 'choice' ? 'town' : 'tourney'; if (G.map.floor) return 'mine'; const base = REG[reg] ? REG[reg].music : 'meadow', open = base === 'farm' || base === 'meadow' || base === 'town' || base === 'coast'; if (open && (G.time > 20.4 * 60 || G.time < 5.2 * 60)) return 'night'; if (G.season === 3 && (base === 'farm' || base === 'meadow')) return 'winter'; if (G.season === 2 && base === 'farm') return 'harvest'; return base;
+  if (boss) return boss.D.song || 'boss'; if (G.bout && G.bout.stage !== 'over') return G.bout.stage === 'choice' ? 'town' : 'tourney'; if (G.map.floor) return 'mine'; const base = REG[reg] ? REG[reg].music : 'meadow', open = base === 'farm' || base === 'meadow' || base === 'town' || base === 'coast' || base === 'isle'; if (open && (G.time > 20.4 * 60 || G.time < 5.2 * 60)) return 'night'; if (G.season === 3 && (base === 'farm' || base === 'meadow')) return 'winter'; if (G.season === 2 && base === 'farm') return 'harvest'; return base;
 }
