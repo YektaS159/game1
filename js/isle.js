@@ -161,7 +161,7 @@ const SEACROP = { samphire: { name: 'Samphire', n: 2, val: 46, seed: 34, lvl: 3,
 const bedOf = i => isleS().beds[i] || null, bedStage = b => clamp(Math.floor((Tide.at().n - b.n) / SEACROP[b.id].n * 3), 0, 3), potOf = i => isleS().pots[i] || null, potState = i => { const q = potOf(i); return q ? Tide.at().n > q.n ? 2 : 1 : 0; };
 
 /* ================= putting it all where it goes ================= */
-const FLATS_MARKS = [[35, 44.6, 'Chapel Bank'], [18.6, 43.6, 'The Choir Stalls'], [84, 47.4, 'The Good Intent'], [58.6, 30.4, 'Knell Abbey'], [69.6, 44.6, 'The Old Whale']];
+const FLATS_MARKS = [[30.4, 44.4, 'Chapel Bank'], [18.6, 43.6, 'The Choir Stalls'], [84, 47.4, 'The Good Intent'], [58.6, 30.4, 'Knell Abbey'], [69.6, 44.6, 'The Old Whale']];
 function dressIsle(m) {
   const r = RNG(77), P0 = ISLE.pier, put = (k, x, y, o) => deco(m, k, x, y, o), free = (x, y, q = 9) => !m.hits(x * 16, y * 16, q) && ![m.tile(x | 0, y | 0)].some(t => t === T.PLANK || t === T.DIRT || t === T.WATER || t === T.DEEP || t === T.ROCK || t === T.WALL);
   /* the hamlet */
@@ -188,6 +188,7 @@ function dressIsle(m) {
   const scatter = (n, k, x0, y0, x1, y1, ok, o) => { for (let i = 0, t = 0; i < n && t < n * 30; t++) { const x = r.range(x0, x1), y = r.range(y0, y1); if (!ok(x, y) || !free(x, y) || dist(x, y, 57, 62) < 4 || inNave(x, y, 1) || x > 71 && x < 88 && y > 54 && y < 64 || x > 27 && x < 41 && y > 69.5 && y < 77.5) continue; put(typeof k === 'function' ? k(r) : k, x, y, Object.assign({}, o)); i++; } };
   const on = (...L) => (x, y) => L.includes(m.tile(x | 0, y | 0)); scatter(34, 'gorse', 22, 60, 94, 78, on(T.GRASS), { r: 8 }); scatter(70, 'thrift', 20, 56, 96, 82, on(T.GRASS), { r: 0, solid: 0 }); scatter(60, 'marramtuft', 18, 56, 98, 84, on(T.GRASS, T.SAND), { r: 0, solid: 0, sway: 1 });
   scatter(20, 'crabrock', 20, 28, 98, 60, on(T.FLAT), { r: 0, solid: 0 }); scatter(16, 'kelpheap', 18, 28, 98, 84, on(T.FLAT, T.SAND), { r: 0, solid: 0 }); scatter(9, 'driftlog', 22, 56, 94, 86, on(T.SAND), { r: 9, box: [-18, -5, 32, 7] }); scatter(12, 'cross', 44, 9, 82, 27, on(T.DGRASS), { r: 5 }); scatter(24, 'marramtuft', 44, 8, 82, 28, on(T.DGRASS), { r: 0, solid: 0, sway: 1 });
+  tenancy(m, put); chapelry(m);
   for (const p of m.props) { p.hh = p.dry ? 9 : landH(m, p.x, p.y - 2); if (p.k === 'house') p.hh = 9; }
   return m;
 }

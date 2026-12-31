@@ -18,7 +18,8 @@ const FAM = {
   bow: { name: 'Longbow', skill: 'archery', mult: 1.2, dur: .5, reach: 200, arc: 0, kb: 50, two: 1, ranged: 'arrow', spd: 330, desc: 'Draw, loose, reposition. Never fight fair.', q: 'volley', r: 'split' },
   crossbow: { name: 'Crossbow', skill: 'archery', mult: 2.05, dur: .92, reach: 220, arc: 0, kb: 130, two: 1, ranged: 'bolt', spd: 430, pierce: 1, desc: 'One heavy bolt that goes straight through.', q: 'powder', r: 'repeat' },
   staff: { name: 'Hexstaff', skill: 'sorcery', mult: 1.15, dur: .52, reach: 170, arc: 0, kb: 60, two: 1, ranged: 'orb', spd: 230, splash: 18, desc: 'Bottled weather, cold fire and bad manners.', q: 'nova', r: 'chain' },
-  scythe: { name: 'War Scythe', skill: 'melee', mult: 1.42, dur: .56, reach: 42, arc: 3.3, kb: 90, two: 1, reaps: 1, secret: 'strawking', desc: 'Wide, patient arcs. Brings in ripe crops and cuts down weeds as it swings.', q: 'reap', r: 'flock' }
+  scythe: { name: 'War Scythe', skill: 'melee', mult: 1.42, dur: .56, reach: 42, arc: 3.3, kb: 90, two: 1, reaps: 1, secret: 'strawking', desc: 'Wide, patient arcs. Brings in ripe crops and cuts down weeds as it swings.', q: 'reap', r: 'flock' },
+  trident: { name: 'Trident', skill: 'melee', mult: 1.22, dur: .46, reach: 49, arc: .95, kb: 60, two: 1, thrust: 1, prongs: 1, wet: 1, secret: 'landlord', desc: 'Three points and a long reach. Every third thrust drags the foe in. The only weapon you can use while swimming.', q: 'riptide', r: 'gig' }
 };
 /* the kinds anybody can start with; a secret kind has to be won from the boss it names */
 const ARMS = Object.keys(FAM).filter(f => !FAM[f].secret);
@@ -42,7 +43,9 @@ const SPECIALS = {
   nova: { name: 'Frost Nova', cd: 9, en: 15, desc: 'Freeze everything around you.', ic: ['shard', 'ice'] },
   chain: { name: 'Chain Lightning', cd: 7, en: 14, desc: 'Lightning that leaps between foes.', ic: ['shard', 'yellow'] },
   reap: { name: 'Harvest Home', cd: 7, en: 13, desc: 'A full circle. Heals you for each foe it cuts and takes in every ripe crop.', ic: ['sheaf'] },
-  flock: { name: 'Murder of Crows', cd: 9, en: 14, desc: 'Six crows hunt down whatever is nearest.', ic: ['crow'] }
+  flock: { name: 'Murder of Crows', cd: 9, en: 14, desc: 'Six crows hunt down whatever is nearest.', ic: ['crow'] },
+  riptide: { name: 'Riptide', cd: 7, en: 13, desc: 'Ride a wave forward, take foes with you, and break it over them.', ic: ['sea', 'dulse'] },
+  gig: { name: 'Gig', cd: 6, en: 10, desc: 'Throw it on a line. Whatever it hits comes back with it.', ic: ['held', { type: 'trident', m: 'steel' }] }
 };
 
 /* days: growth time; re: regrow days; val: sale price; seed: seed price */

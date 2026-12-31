@@ -85,3 +85,11 @@ SHEETS.drowned = function (cv, s) {
   for (const k of ['anchorp', 'curl']) for (const a of [0, .8, 2.4]) it.push(projSprite(k, a)); it.push('\n'); for (const l of ['monk', 'sailor', 'bosun']) for (const v of [0, 1, 2]) it.push(body(LOOKS[l], v, 0, 2)); for (const t of ['oar', 'anchor', 'censer']) for (const a of [0, -.78, 2.4]) it.push(heldSprite({ type: t, m: 'iron', k: t === 'anchor' ? 1.45 : 1 }, a)); it.push(iconSprite(ITEMS.bower.ic));
   this.grid(cv, s, it, 620, 3, '#b09a72');
 };
+SHEETS.landlord = function (cv, s) {
+  const it = [], K = (h, a, f, o = {}) => beast('landlord', Object.assign({ key: 'k' + h + (o.crk || 0) + (o.lit || 0), h, boss: 1 }, o), a, f); it.push(K(0, 'i', 0), K(0, 'i', 1), K(1, 'i', 0), K(1, 'w', 1), '\n', K(1, 'w', 3), K(1, 'a', 0), K(1, 'a', 1, { crk: 1 }), K(2, 'i', 0), '\n', K(2, 'a', 0), K(2, 'w', 1), K(3, 'i', 0), K(3, 'a', 1), '\n');
+  for (const m of ['copper', 'iron', 'steel', 'moon', 'ember', 'gold']) for (const a of [0, -.78]) it.push(heldSprite({ type: 'trident', m, g: 'gold' }, a)); it.push(propSprite('upboat'), iconSprite(['held', { type: 'trident', m: 'steel' }]), iconSprite(['held', { type: 'anchor', m: 'iron' }])); this.grid(cv, s, it, 880, 3, '#b09a72');
+};
+SHEETS.abbot = function (cv, s) {
+  const it = [], K = (k, a, f, o = {}) => beast('abbot', Object.assign({ key: 'a' + k + (o.dark || 0) + (o.shut || 0) + (o.bare || 0), po: k, boss: 1 }, o), a, f); it.push(K(0, 'i', 0), K(0, 'i', 1), K(0, 'w', 1), K(0, 'w', 3), '\n', K(0, 'a', 0), K(0, 'a', 1), K(1, 'i', 0), K(1, 'i', 1), '\n', K(2, 'i', 0), K(3, 'i', 1, { shut: 1 }), K(0, 'i', 0, { dark: 1 }), K(0, 'i', 0, { bare: 1, warm: 1 }), '\n');
+  it.push(thurible(), beast('handbell', { key: 'b0' }, 'i', 0), beast('handbell', { key: 'b1', on: 1 }, 'i', 0), beast('handbell', { key: 'b1', on: 1 }, 'i', 1), brother(0, 0, 1), brother(0, 1, 2), brother(1, 0, 1), brother(1, 0, 1, 1), brother(2, 0, 1), brother(1, 4, 1)); this.grid(cv, s, it, 880, 3, '#46505e');
+};

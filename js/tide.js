@@ -118,7 +118,7 @@ const swims = a => (a.dp || 0) > TIDE.swim && !(a.D && a.D.sea);
 const wetK = a => { const d = a.dp || 0; if (d < TIDE.ankle || a.fly || a.D && a.D.sea) return 1; const w = a === P && P.wader; return d < TIDE.wade ? w ? 1 : .9 : d < TIDE.swim ? w ? .94 : .64 : w ? .6 : .48; };
 /* someone standing in the sea: whatever is under the surface is hidden, and the surface closes round them */
 function inWater(g, a, draw) {
-  const cut = a.z > 3 ? 0 : sunkPx(a.dp || 0, a.D && a.D.sea ? a.D.sea : 18); if (!cut) return draw(g, a); const x = a.x - View.cx, y = Math.round(a.y - View.cy) - cut, z = a.z, s = swims(a);
+  const cut = a.z > 3 ? 0 : a.z < -2 ? Math.max(3, sunkPx(a.dp || 0, 6)) : sunkPx(a.dp || 0, a.D && a.D.sea ? a.D.sea : 18); if (!cut) return draw(g, a); const x = a.x - View.cx, y = Math.round(a.y - View.cy) - cut, z = a.z, s = swims(a);
   if (s && !reduceMotion) a.z = (z || 0) + Math.round(Math.sin(G.clock * 2.8 + (a.seed || 0)) * .9); g.save(); g.beginPath(); g.rect(-10, y - 400, View.vw + 20, 400); g.clip(); draw(g, a); g.restore(); a.z = z; if (!(a.D && a.D.hush)) ripple(g, x, y, (a.r || 6) * (a.boss ? 1.2 : 1) + 2, a.seed || 0, a.moving > 0);
 }
 /* the same for things: hide what is under, and draw a line of foam where the water meets them */

@@ -148,10 +148,10 @@ function tideSay(k) {
 }
 function isleTick(dt) {
   const m = G.map; if (!m.isle) { if (Isle.on) { Isle.on = 0; document.body.classList.remove('knell'); } return; } if (!Isle.on) { Isle.on = 1; Isle.t = 0; Isle.text = ''; document.body.classList.add('knell'); }
-  const turned = Tide.set(dt), k = Math.min(1, dt * 7); for (const a of m.actors) { const d = a.fly ? 0 : Tide.depth(a.x, a.y, m), o = a.dp || 0; a.dp = Math.abs(o - d) < .004 ? d : o + (d - o) * k; if (a.rise > 0) { a.rise -= dt; a.z = a.rise > 0 ? -28 * (a.rise / .9) ** 1.6 : 0; } }
+  const turned = Tide.set(dt), k = Math.min(1, dt * 7); for (const a of m.actors) { const d = a.fly ? 0 : Tide.depth(a.x, a.y, m), o = a.dp || 0; a.dp = Math.abs(o - d) < .004 ? d : o + (d - o) * k; if (a.rise > 0) { a.rise -= dt; a.z = a.rise > 0 ? -(a.D.deep || 28) * (a.rise / (a.riseT || .9)) ** 1.6 : 0; } else if (a.under > 0) { a.under = Math.max(.001, a.under - dt); a.z = -(a.D.deep || 28) * (1 - a.under / .7) ** 1.4; } }
   if (Tide.k === 0 && Tide.left < 21 && Isle.said !== Tide.n) { Isle.said = Tide.n; tideSay('bell'); } if (turned) { tideSay(Tide.k); Bus.emit('tide', Tide.k); }
-  if (!P.dead && swims(P)) { P.horse = 0; P.atk = null; P.en = Math.max(0, P.en - 3.5 * (buffSum('swim') ? .45 : 1) * (P.diver ? .35 : 1) * dt); if (P.en < 16 && !Isle.tired) { Isle.tired = 1; hint('Your arms are getting heavy. Make for the shore.'); } if (P.en <= 0) washUp(); } else if (P.en > 30) Isle.tired = 0;
-  if ((Isle.t -= dt) > 0) return; Isle.t = .25; const h = Tide.k & 1 ? '' : clockOf(Tide.left), s = `<i style="height:${Math.round((Tide.L - TIDE.lo) / (TIDE.hi - TIDE.lo) * 100)}%"></i>`, w = ['Sea is out', 'Coming in', 'Sea is in', 'Going out'][Tide.k]; if (Isle.text !== w + h) { Isle.text = w + h; const e = $('tide'); e.className = 'k' + Tide.k + (Tide.k === 0 && Tide.left < 21 ? ' soon' : ''); e.innerHTML = `<u>${s}</u>${w}${h ? ` <b>${h}</b>` : ''}`; } wrackTick(m);
+  if (!P.dead && swims(P)) { P.horse = 0; if (adrift(P)) P.atk = null; P.en = Math.max(0, P.en - 3.5 * (buffSum('swim') ? .45 : 1) * (P.diver ? .35 : 1) * dt); if (P.en < 16 && !Isle.tired) { Isle.tired = 1; hint('Your arms are getting heavy. Make for the shore.'); } if (P.en <= 0) washUp(); } else if (P.en > 30) Isle.tired = 0;
+  if ((Isle.t -= dt) > 0) return; Isle.t = .25; lordTick(m); massTick(m); const h = Tide.k & 1 ? '' : clockOf(Tide.left), s = `<i style="height:${Math.round((Tide.L - TIDE.lo) / (TIDE.hi - TIDE.lo) * 100)}%"></i>`, w = ['Sea is out', 'Coming in', 'Sea is in', 'Going out'][Tide.k]; if (Isle.text !== w + h) { Isle.text = w + h; const e = $('tide'); e.className = 'k' + Tide.k + (Tide.k === 0 && Tide.left < 21 ? ' soon' : ''); e.innerHTML = `<u>${s}</u>${w}${h ? ` <b>${h}</b>` : ''}`; } wrackTick(m);
 }
 
 /* ================= what the sea leaves behind ================= */
@@ -208,7 +208,7 @@ Object.assign(ACTS, {
   },
   knell: {
     label: () => 'Ring the great bell', fn(p) {
-      if (G.clock < (Isle.rang || 0)) return; Isle.rang = G.clock + 2.6; sfx('knell', null, null, 1); shake(5); ring(p.x, p.y - 20, 12, 90, .9, '#ecce86', 3); later(.18, () => ring(p.x, p.y - 20, 10, 150, 1.2, '#b9dcb6', 2)); burst(p.x, p.y, 20, 'dust', 14, 60); bump('knell'); Net.bell(); if (bellRung(p)) return; if (!isleS().rung) { isleS().rung = 1; later(1.1, () => hint('Cast into the bronze: I CALL THEM ALL.')); }
+      if (G.clock < (Isle.rang || 0)) return; Isle.rang = G.clock + 2.6; sfx('knell', null, null, 1); shake(5); ring(p.x, p.y - 20, 12, 90, .9, '#ecce86', 3); later(.18, () => ring(p.x, p.y - 20, 10, 150, 1.2, '#b9dcb6', 2)); burst(p.x, p.y, 20, 'dust', 14, 60); bump('knell'); Net.bell(); if (callMass(p) || bellRung(p)) return; if (!isleS().rung) { isleS().rung = 1; later(1.1, () => hint('Cast into the bronze: I CALL THEM ALL.')); }
     }
   }
 });
@@ -216,8 +216,8 @@ Object.assign(ACTS, {
 /* ================= drawing the place ================= */
 /* the light itself, sweeping over sea and sand */
 function beam(l, X, Y, k) {
-  const x = ISLE.light[0] * 16 - X, y = ISLE.light[1] * 16 - 144 - Y, a = reduceMotion ? .5 : G.clock * .5; if (!Isle.glow) { const c = Isle.glow = mkCanvas(2, 2); c.g = l.createRadialGradient(0, 0, 8, 0, 0, 980); c.g.addColorStop(0, 'rgba(255,238,190,.95)'); c.g.addColorStop(.25, 'rgba(255,226,160,.5)'); c.g.addColorStop(1, 'rgba(255,214,140,0)'); }
-  l.save(); l.translate(x, y); l.scale(1, .78); l.fillStyle = Isle.glow.g; for (const s of [0, Math.PI]) for (const [w, v] of [[.15, .3], [.085, .45]]) { l.globalAlpha = v * k; l.beginPath(); l.moveTo(0, 0); l.arc(0, 0, 980, a + s - w, a + s + w); l.closePath(); l.fill(); } l.restore(); const s = lightSprite(52, 'warm'); l.globalAlpha = k; l.drawImage(s, Math.round(x - s.width / 2), Math.round(y - s.height / 2));
+  const x = ISLE.light[0] * 16 - X, y = ISLE.light[1] * 16 - 144 - Y, q = G.map.gloom || 0, a = reduceMotion && !q ? .5 : beamA(), far = q ? 1.62 : 1; if (!Isle.glow) { const c = Isle.glow = mkCanvas(2, 2); c.g = l.createRadialGradient(0, 0, 8, 0, 0, 980); c.g.addColorStop(0, 'rgba(255,238,190,.95)'); c.g.addColorStop(.25, 'rgba(255,226,160,.5)'); c.g.addColorStop(1, 'rgba(255,214,140,0)'); }
+  l.save(); l.translate(x, y); l.scale(far, .78 * far); l.fillStyle = Isle.glow.g; for (const s of Isle.hold ? [0] : [0, Math.PI]) for (const [w, v] of [[.15, .3], [.085, .45]]) { l.globalAlpha = v * k; l.beginPath(); l.moveTo(0, 0); l.arc(0, 0, 980, a + s - w, a + s + w); l.closePath(); l.fill(); } l.restore(); const s = lightSprite(52, 'warm'); l.globalAlpha = k; l.drawImage(s, Math.round(x - s.width / 2), Math.round(y - s.height / 2));
 }
 /* the island as a chart, once with the sands dry and once without them */
 function isleImage(m) {

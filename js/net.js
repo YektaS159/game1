@@ -99,11 +99,11 @@ const Net = (() => {
   /* ---- monster attacks: recorded where they are decided, replayed everywhere else ---- */
   N.newId = () => tag + (ids++).toString(36);
   N.rec = (m, k, a) => { if (N.mute || !N.crowd || m.puppet || !m.nid) return; push('e', [k, m.nid, ...tidy(a)]); };
-  const ZK = ['shape', 'x', 'y', 'r', 'dur', 'mult', 'eff', 'fx', 'kb', 'stun', 'ang', 'len', 'w', 'arc', 'free', 'fall'];
+  const ZK = ['shape', 'x', 'y', 'r', 'dur', 'mult', 'eff', 'fx', 'kb', 'stun', 'ang', 'len', 'w', 'arc', 'free', 'fall', 'inner'];
   N.recZone = o => { if (!N.crowd || o.src.puppet) return; const L = ZK.map(k => o[k] == null ? 0 : k === 'mult' ? o[k] * (o.src.enr || 1) : o[k]); while (L.length && !L[L.length - 1]) L.pop(); push('e', ['zone', o.src.nid, ...tidy(L)]); };
   function replay(r, q) {
     const [k, id, ...a] = q; if (k === 'x') { felled(r, id, a); return; } const m = copies.get(id); if (!m || m.dead || !own(MOVE, k) || m.boss_ !== r.id) return; for (const v of a) if (typeof v === 'number' && !Number.isFinite(v)) return; N.mute++; try {
-      if (k === 'zone') { const o = {}; ZK.forEach((z, i) => { if (a[i]) o[z] = a[i]; }); if (!['c', 'l', 's'].includes(o.shape)) return; o.r = num(o.r, 1, 140, 20); o.dur = num(o.dur, .05, 6, .5); o.mult = num(o.mult, 0, 4); if (o.fx && !own(FXZ, o.fx)) o.fx = 0; if (o.shape === 'l') { o.len = num(o.len, 1, 400, 60); o.w = num(o.w, 1, 120, 20); } zone(Object.assign(o, { src: m })); }
+      if (k === 'zone') { const o = {}; ZK.forEach((z, i) => { if (a[i]) o[z] = a[i]; }); if (!['c', 'l', 's'].includes(o.shape)) return; o.r = num(o.r, 1, 140, 20); o.inner = num(o.inner, 0, 139, 0); o.dur = num(o.dur, .05, 6, .5); o.mult = num(o.mult, 0, 4); if (o.fx && !own(FXZ, o.fx)) o.fx = 0; if (o.shape === 'l') { o.len = num(o.len, 1, 400, 60); o.w = num(o.w, 1, 120, 20); } zone(Object.assign(o, { src: m })); }
       else if (k === 'ring' || k === 'fan') { a[k === 'ring' ? 0 : 1] = clamp(a[k === 'ring' ? 0 : 1] | 0, 1, 40); MOVE[k](m, ...a); } else if (k === 'line') { a[1] = clamp(a[1] | 0, 1, 20); MOVE.line(m, ...a); } else if (k === 'breath') { a[1] = clamp(a[1] | 0, 1, 40); MOVE.breath(m, ...a); } else MOVE[k](m, ...a);
     } catch (e) { /* a move this version does not know */ } finally { N.mute--; }
   }

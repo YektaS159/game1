@@ -130,9 +130,9 @@ function isleWilds(m) {
   for (const [x, y, n] of [[50, 48, 2], [67, 45, 1], [45, 32, 2], [84, 36, 1], [31, 53, 1]]) sp('eel', x, y, 6, n, { when: sandsOut, rise: 1, ok: creek });
   for (const [x, y, n] of [[60, 41, 2], [39, 48, 2], [72, 32, 2], [56, 54, 1]]) sp('wisp', x, y, 6, n, { when: () => sandsOut() && lateHours(), rise: 1 });
   sp('gull', ISLE.stacks[0], ISLE.stacks[1], 9, 6, { resp: 22 }); sp('gull', 85, 40, 5, 2, { resp: 22 });
-  for (const [x, y, n] of [[57, 53, 2], [60, 39, 3], [49, 44, 2]]) sp('monk', x, y, 5, n, { when: () => !sandsOut(), rise: 1, to: C });
-  for (const [x, y, n] of [[50, 25, 3], [76, 17, 2], [62, 25, 3]]) sp('monk', x, y, 5, n, { rise: 1, ok: (x, y) => h(x, y) > .5 });
-  sp('sailor', 84, 49, 5, 2, { rise: 1, ok: (x, y) => h(x, y) > .3 }); sp('sailor', 94, 47, 5, 2, { rise: 1, ok: (x, y) => h(x, y) > .3 }); sp('bosun', 89.5, 49.4, 1, 1, { boss: 1, resp: 200 });
+  for (const [x, y, n] of [[57, 53, 2], [60, 39, 3], [49, 44, 2]]) sp('monk', x, y, 5, n, { when: () => !sandsOut() && !m.mass, rise: 1, to: C });
+  for (const [x, y, n] of [[50, 25, 3], [76, 17, 2], [62, 25, 3]]) sp('monk', x, y, 5, n, { when: () => !m.mass, rise: 1, ok: (x, y) => h(x, y) > .5 });
+  sp('sailor', 84, 49, 5, 2, { rise: 1, ok: (x, y) => h(x, y) > .3 }); sp('sailor', 94, 47, 5, 2, { rise: 1, ok: (x, y) => h(x, y) > .3 }); sp('bosun', 89.5, 49.4, 1, 1, { boss: 1, resp: 200 }); sp('landlord', LORD[0], LORD[1], 1, 1, { boss: 1, resp: 240 });
 }
 /* the great bell: it is the one thing the Brethren can still hear */
 function bellRung(p) { let n = 0; for (const m of G.map.actors) if (m.type === 'monk' && !m.dead && !m.puppet && dist(m.x, m.y, p.x, p.y) < 700) { addStatus(m, 'stun', P, 6); m.emo = ['...', 3]; m.tgt = null; m.state = 'idle'; n++; } if (n && !isleS().hush) { isleS().hush = 1; later(2.2, () => hint('The Brethren have stopped to listen.')); } return 0; }
