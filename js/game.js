@@ -141,7 +141,7 @@ function mine(p, d) {
 }
 function plantSeed(s) {
   const I = IT(s), C = CROPS[I.crop], [x, y] = targetTile(), t = G.map === G.world && G.map.soil.get(tIdx(x, y)); if (!t) { hint('Seeds need tilled soil. Use the hoe first.'); return; } if (t.c) return;
-  if (!C.s.includes(SEASONS[G.season]) && !t.g) { hint(`${C.name} won't grow in ${SEASONS[G.season]}.`); sfx('no'); return; }
+  if (!C.s.includes(SEASONS[G.season]) && !t.g && !snowKept(x, y)) { hint(`${C.name} won't grow in ${SEASONS[G.season]}.`); sfx('no'); return; }
   t.c = { id: I.crop, a: 0 }; useSlot(P.hot); sfx('plant'); burst(x * 16 + 8, y * 16 + 10, 0, 'dust', 4, 30); bump('plant'); addXP('farming', 1.5);
 }
 const cropReady = c => c.a >= CROPS[c.id].days;
@@ -175,14 +175,14 @@ function newDay(pass) {
   const rep = { items: [], total: 0, day: `${cap1(SEASONS[G.season])} ${G.day}`, pass }; const M = {};
   for (const s of G.ship) { const v = itemVal(s) * s.n; rep.total += v; const k = itemName(s); (M[k] = M[k] || { s, n: 0, v: 0 }).n += s.n; M[k].v += v; } rep.items = Object.values(M).sort((a, b) => b.v - a.v); G.ship = []; if (rep.total) gold(rep.total); addXP('farming', rep.items.reduce((a, i) => a + (ITEMS[i.s.id].type === 'crop' ? i.v * .02 : 0), 0));
   G.day++; if (G.day > SEASON_LEN) { G.day = 1; const n = (G.season + 1) % 4; if (!n) G.year++; setSeason(n); rep.season = SEASONS[n]; chat('sys', `${cap1(SEASONS[n])} has come to the valley.`); }
-  G.time = 6 * 60; const W = G.world, sea = SEASONS[G.season], wasRain = G.rain; const roll = () => rnd() < (G.season === 3 ? .3 : .22) ? 1 : 0; G.rain = absDay() > 2 && !!(G.stats.sky ?? roll()); G.stats.sky = roll(); rep.grown = 0; rep.died = 0;
+  G.time = 6 * 60; const W = G.world, sea = SEASONS[G.season], wasRain = G.rain; const roll = () => rnd() < (G.season === 3 ? .3 : .22) ? 1 : 0; G.rain = absDay() > 2 && !!(G.stats.sky ?? roll()); G.stats.sky = G.day === FAIRDAY - 1 ? 0 : roll(); rep.grown = 0; rep.died = 0;
   for (const p of W.props) { const n = p.pk === 'sprinkler' ? 1 : p.pk === 'sprinkler2' ? 2 : 0; if (n) for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) { const s = W.soil.get(((p.y - 5 >> 4) + j) * W.w + (p.x >> 4) + i); if (s) s.sp = 1; } }
   for (const [i, s] of W.soil) {
-    if (s.c) { const C = CROPS[s.c.id]; if (!C.s.includes(sea) && !s.g) { s.c = null; rep.died++; } else if (s.w && !cropReady(s.c)) { s.c.a += (s.f === 'speedfert' ? 1.34 : 1) * (knack('marta') && rnd() < .1 ? 2 : 1); if (cropReady(s.c)) rep.grown++; } } s.w = G.rain && G.season < 3 || s.sp ? 1 : 0; s.sp = 0; if (!s.c && !s.f && !s.g && rnd() < .1) W.soil.delete(i);
+    if (s.c) { const C = CROPS[s.c.id]; if (!C.s.includes(sea) && !s.g && !snowKept(i % W.w, i / W.w | 0)) { s.c = null; rep.died++; } else if (s.w && !cropReady(s.c)) { s.c.a += (s.f === 'speedfert' ? 1.34 : 1) * (knack('marta') && rnd() < .1 ? 2 : 1); if (cropReady(s.c)) rep.grown++; } } s.w = G.rain && G.season < 3 || s.sp ? 1 : 0; s.sp = 0; if (!s.c && !s.f && !s.g && rnd() < .1) W.soil.delete(i);
   }
   const ab = absDay(); G.regrow = G.regrow.filter(q => { if (q.d > ab || dist(q.a[0] === +q.a[0] ? q.a[0] : q.a[1], q.a[1], P.x, P.y) < 0) return true; if (onLists((q.k === 'tree' ? q.a[1] : q.a[0]) / 16, (q.k === 'tree' ? q.a[2] : q.a[1]) / 16)) return false; if (q.k === 'tree') addTree(W, ...q.a); else if (q.k === 'rock') addRock(W, ...q.a); else if (q.k === 'weed') addWeed(W, ...q.a); else if (q.k === 'bush') addBush(W, ...q.a); else if (q.k === 'log') W.add({ id: propId++, k: 'log', x: q.a[0], y: q.a[1], spr: logSpr, r: 9, solid: 1, hp: 60 }); else if (q.k === 'crate') deco(W, 'crate', q.a[0] / 16, q.a[1] / 16, { r: 7, hp: 14, k: 'crate', loot: 1 }); return false; });
   for (const p of W.props.slice()) if (p.pk === 'sapling' && ++p.age >= 4) { W.remove(p); addTree(W, 'oak', p.x, p.y, rnd.int(0, 11)); }
-  rep.eggs = 0; for (const a of G.animals) { a.days = (a.days || 0) + 1; if (a.fed || G.season < 3) { if (a.days >= ANIMALS[a.k].days) { a.ready = 1; rep.eggs++; } } a.pet = 0; } spawnForage(); P.gift = {}; G.today = {}; P.hp = P.maxHp; P.en = pass ? P.maxEn * .5 : P.maxEn; P.water = 24 + (P.inv.filter(s => s && ITEMS[s.id].tool === 'can').reduce((a, s) => Math.max(a, ITEMS[s.id].tier), 0)) * 16; for (const s of W.spawns) if (!s.boss) s.timer = 0; refreshAnimals(); goodsDay(rep); listsMorning(rep); petDay(rep); fairPost(); postDay(rep); recalc(); saveGame(1); return rep;
+  rep.eggs = 0; for (const a of G.animals) { a.days = (a.days || 0) + 1; if (a.fed || G.season < 3) { if (a.days >= ANIMALS[a.k].days) { a.ready = 1; rep.eggs++; } } a.pet = 0; } spawnForage(); P.gift = {}; G.today = {}; P.hp = P.maxHp; P.en = pass ? P.maxEn * .5 : P.maxEn; P.water = 24 + (P.inv.filter(s => s && ITEMS[s.id].tool === 'can').reduce((a, s) => Math.max(a, ITEMS[s.id].tier), 0)) * 16; for (const s of W.spawns) if (!s.boss) s.timer = 0; refreshAnimals(); goodsDay(rep); listsMorning(rep); petDay(rep); dressSquare(); fairMorning(); fairPost(); postDay(rep); recalc(); saveGame(1); return rep;
 }
 function spawnForage() {
   const W = G.world; for (const p of W.props.filter(p => p.k === 'forage')) W.remove(p); const sea = G.season, tries = 900; let n = 0;

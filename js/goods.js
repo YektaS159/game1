@@ -145,7 +145,7 @@ const MANY = { barley: 'barley', garlic: 'garlic', grape: 'bunches of grapes', b
 const many = (id, n) => { if (MANY[id]) return `${n} ${MANY[id]}`; const w = ITEMS[id].name.toLowerCase(); if (id.startsWith('wine_')) return `${n} bottle${n > 1 ? 's' : ''} of ${id === 'wine_hops' ? 'Hearthmoor Bitter' : w}`; if (id.startsWith('jar_')) return `${n} jar${n > 1 ? 's' : ''} of ${w}`; if (id.startsWith('honey')) return `${n} pot${n > 1 ? 's' : ''} of ${w}`; return `${n} ${n < 2 || /s$/.test(w) ? w : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's'}`; };
 const plain = (id, n = 1) => n > 1 ? many(id, n) : ITEMS[id].name.toLowerCase().replace('hearthmoor', 'Hearthmoor');
 /* glass in hand or on the field means seeds of every season are worth stocking */
-const glassy = () => countItem('cloche') > 0 || [...G.world.soil.values()].some(s => s.g);
+const glassy = () => countItem('cloche') > 0 || G.world.props.some(p => p.pk === 'staysnow') || [...G.world.soil.values()].some(s => s.g);
 const ORDER_SAYS = {
   crop: ['The cook says the last lot were "philosophical". She would like solid ones.', 'For the Thursday soup, which is served on Tuesdays.', 'The goose has been at the stores again.', 'Lady Rosamund will be counting them herself.', 'Muddy is fine. Nibbled is not.', 'Forty people, one pot. Please hurry.'],
   goods: ['For the high table, where people notice.', 'A baron is visiting. Make it the good stuff.', 'The steward tried to make his own. We have buried the pot.', 'For medicinal purposes, says the chaplain.', 'The ambassador finished ours and asked for the recipe. There is no recipe. Hurry.', 'Somebody\'s birthday. Nobody will say whose.'],

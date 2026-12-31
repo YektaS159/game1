@@ -223,8 +223,8 @@ Object.assign(QUESTS, {
 for (const k of CHAMPS) POI.boss[k] = [RING.l / 16 - 1, RING.gy / 16];
 item('rose', { name: 'Thrown Rose', type: 'mat', val: 30, ic: ['rose'], desc: 'Somebody meant it. Makes a good present.' });
 NPCS.marta.likes.push('rose'); NPCS.rosamund.likes.push('rose'); NPCS.tobin.likes.push('oldcabbage');
-NPCS.aldith.extra = () => { const r = Net.bout(); return r ? [[`Join ${r.name}`, () => joinBout(r), 'g']] : [['Into the ring', () => UI.lists(), 'g']]; };
-NPCS.crake.extra = () => [['Place a wager', () => UI.bets(), 'g']];
+NPCS.aldith.extra = () => { if (fairDay()) return []; const r = Net.bout(); return r ? [[`Join ${r.name}`, () => joinBout(r), 'g']] : [['Into the ring', () => UI.lists(), 'g']]; };
+NPCS.crake.extra = () => fairDay() ? [] : [['Place a wager', () => UI.bets(), 'g']];
 const patchCost = () => r5(6 + P.lvl * 3);
 Object.assign(ACTS, {
   lists: { label: () => { const r = Net.bout(); return r ? `Join ${r.name}` : 'Enter the Lists'; }, when: () => !G.bout, fn: () => { const r = Net.bout(); if (r) joinBout(r); else UI.lists(); } },

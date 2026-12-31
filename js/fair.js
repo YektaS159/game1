@@ -50,7 +50,7 @@ FACES.jape = ['revels', (p, m, o, s) => {
   p.part(q => { q.cap(37, 40.2, 29, 41, 1.8, 1.3, H).cap(29, 41, 23.4, 37.4, 1.3, .9, H).cap(23.4, 37.4, 26, 34.8, .9, .7, H); q.cap(38.8, 40.2, 45, 40.8, 1.8, 1.2, H).cap(45, 40.8, 49.4, 37, 1.2, .9, H).cap(49.4, 37, 47, 34.4, .9, .7, H); });
 }];
 NPCS.jape = {
-  tone: 1.36, name: 'Ambrose Jape', role: 'Master of Revels', x: 111, y: 118.3, look: L_({ skinR: R.skinA, hair: 'curly', hairR: R.orange, top: 'tunic', topR: R.purple, legR: R.yellow, bootR: R.red, helm: 'revel', capeR: R.patch }), loves: ['wheel', 'rose'], likes: ['ale', 'pie', 'strawberry', 'cheese', 'honey'],
+  tone: 1.36, name: 'Ambrose Jape', role: 'Master of Revels', x: 98.9, y: 103.3, look: L_({ skinR: R.skinA, hair: 'curly', hairR: R.orange, top: 'tunic', topR: R.purple, legR: R.yellow, bootR: R.red, helm: 'revel', capeR: R.patch }), loves: ['wheel', 'rose'], likes: ['ale', 'pie', 'strawberry', 'cheese', 'honey'],
   talk: ['A quiet square is only an audience that has not been told.', 'I was booed once for eleven minutes. I timed it. It is still the longest run that I have ever had.', 'The castle pays me by the smile. I count them myself, so it comes out about right.', 'People say that nobody likes a maypole. And yet, take the maypole away! I did. They were very cross.', 'This hat has been in four fires and one christening.', 'I never repeat a joke. I bring it back by popular demand.'],
   extra: () => fairHours() ? [[`Take part: ${fairNow().n.replace(/^The /, 'the ')}`, () => fairOffer(fairNow().k, 1), 'g'], ['The Year\'s Revels', () => UI.revels()]] : [['The Year\'s Revels', () => UI.revels(), 'g']]
 };

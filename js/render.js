@@ -127,7 +127,7 @@ function render() {
     else if (o.keys) drawProp(g, o, dark); else if (o.kind) inWater(g, o, o.human || o.kind === 'player' || o.kind === 'npc' || o.kind === 'peer' ? drawHuman : drawBeast); else if (o.src && o.spr) drawProj(g, o); else if (o.s || o.gold) drawDrop(g, o); else if (o.lob) drawLob(g, o.lob); else if (o.keg && o.keg.lit) { const s = beast('powder', LITKEG, 'i', Math.floor(o.keg.t * 14) & 1); g.drawImage(s, Math.round(o.x - X) - s.ax + (Math.floor(o.keg.t * 30) & 1), Math.round(o.y - Y) - s.ay); } else if (o.keg) { const s = iconSprite(['bomb']); g.drawImage(s, Math.round(o.x - X - 12), Math.round(o.y - Y - 20 + (Math.floor(o.keg.t * 12) % 2))); } else if (o.bob) drawLine(g);
   }
   if (P && P.show && P.show.t > 0) { const s = itemIcon(P.show.ic); g.drawImage(s, Math.round(P.x - X - 12), Math.round(P.y - Y - 62)); }
-  drawFX(g, X, Y); weather(g, m, X, Y, vw, vh, dark); light(g, m, X, Y, vw, vh, dark, LT); bars(g, X, Y, L);
+  drawFX(g, X, Y); fairOver(g, X, Y, dark, LT); weather(g, m, X, Y, vw, vh, dark); light(g, m, X, Y, vw, vh, dark, LT); skyDraw(g, X, Y); bars(g, X, Y, L);
   const o = View.g; o.setTransform(1, 0, 0, 1, 0, 0); o.imageSmoothingEnabled = false; o.drawImage(View.buf, View.ox, View.oy, vw * S, vh * S); overlay(o);
 }
 function prePaint(m, c0, c1, r0, r1) { for (let j = r0 - 1; j <= r1 + 1; j++) for (let i = c0 - 1; i <= c1 + 1; i++) if (i >= 0 && j >= 0 && i * 16 < m.w && j * 16 < m.h && !m.chunks.has(i * 1000 + j)) { const px = (i + .5) * CPX, py = (j + .5) * CPX; if (Math.abs(px - G.cam.x) < View.vw / 2 + CPX / 2 + 70 && Math.abs(py - G.cam.y) < View.vh / 2 + CPX / 2 + 70) { m.chunk(i, j); return; } } }
