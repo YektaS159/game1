@@ -3,7 +3,7 @@
 G.bots = []; G.bench = []; G.dt = .016;
 function spawnMob(type, x, y, map = G.map, o = {}) {
   const D = MOBS[type], m = Object.assign({ kind: 'mob', team: 1, type, D, name: D.name, x, y, r: D.r, spd: D.spd * (D.boss ? 1 : .92 + rnd() * .16), home: [x, y], st: {}, vx: 0, vy: 0, kx: 0, ky: 0, aim: rnd() * TAU, walk: rnd() * 4, z: 0, fly: D.fly, mass: D.mass || 1, armor: D.armor || 0, boss: D.boss, state: 'idle', t: rnd() * 2, cd: rnd(), seed: rnd() * 9, tall: D.tall || (D.boss ? 46 : D.r > 11 ? 34 : 22) }, o); if (!m.nid) m.nid = Net.newId();
-  if (D.look) { m.look = LOOKS[D.look]; m.human = 1; m.held = D.wep; } setMobLevel(m, Math.max(1, D.lvl + (D.boss ? 0 : rnd.int(-1, 1))));
+  if (D.look) { let k = 0; for (const c of String(m.nid)) k = (k * 31 + c.charCodeAt(0)) >>> 0; m.look = LOOKS[D.looks ? D.looks[k % D.looks.length] : D.look]; m.human = 1; /* everybody sees the same goblin in the same hat */ m.held = D.wep; } setMobLevel(m, Math.max(1, D.lvl + (D.boss ? 0 : rnd.int(-1, 1))));
   if (!D.boss && !o.plain && rnd() < .035) { m.elite = 1; m.name = rnd.pick(['Grim', 'Savage', 'Ancient', 'Rabid', 'Cursed']) + ' ' + D.name; m.maxHp = m.hp = Math.round(m.hp * 2.4); m.dmg *= 1.35; m.xp *= 3; m.mass *= 1.4; m.tall += 4; }
   map.actors.push(m); return m;
 }

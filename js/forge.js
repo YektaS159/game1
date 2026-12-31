@@ -15,7 +15,7 @@ const R = {
   skinB: ramp('#3b2023', '#5f3529', '#87503a', '#ad7350', '#cf9a73'),
   skinC: ramp('#54302a', '#865037', '#b97a50', '#dba674', '#f3cd9d'),
   skinD: ramp('#5a3a3c', '#a5686a', '#dba08f', '#f7cdb8', '#ffeadb'),
-  goblin: ramp('#1f3a24', '#3b6a2c', '#5f943a', '#93bf50', '#c9e47c'),
+  goblin: ramp('#122e33', '#1d5552', '#2f8571', '#5cb78d', '#a9e6b6'), gobnose: ramp('#5a2338', '#96404f', '#c96a62', '#ec9a83', '#ffc9b0'),
   orc: ramp('#24352c', '#3f5a3e', '#637f4d', '#8ba362', '#b7c988'),
   dead: ramp('#2a3a3f', '#4a6463', '#708f82', '#9bb8a0', '#cbdcc0'),
   steel: ramp('#2b2f45', '#4a5672', '#7688a3', '#aebdcb', '#eef5f7'),

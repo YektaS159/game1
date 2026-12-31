@@ -81,7 +81,12 @@ const CROP_ART = {
   cabbage(p, s) { if (s < 2) return this.leafy(p, s, R.leaf, 4 + s, 2.6); for (const [x, y] of [[-4, -3], [4, -3], [0, -1.6]]) p.part(q => q.ell(x * (s / 4), y, 2 + s * .8, 1.6 + s * .5, R.leafD, { b: .1 })); p.part(q => q.ell(0, -3 - s * .5, 1.6 + s * .8, 1.4 + s * .75, R.leaf, { d: 1, b: .08 })); },
   strawberry(p, s) { for (const [x, y] of [[-3, -3], [3, -3], [0, -5]].slice(0, s < 1 ? 1 : 3)) p.part(q => q.ell(x * (.4 + s * .17), y, 1.4 + s * .55, 1.2 + s * .45, R.leaf)); if (s === 3) p.dot(-2, -5, R.white[4]).dot(3, -4, R.white[4]); if (s === 4) for (const [x, y] of [[-4, -1.6], [3.4, -2], [0, -4]]) { p.part(q => q.ell(x, y, 1.8, 2, R.red)); p.dot(x - .5, y, R.yellow[4]); } },
   onion(p, s) { for (let i = -2; i <= 2; i++) if (Math.abs(i) <= s) p.cap(i * .6, -2, i * 1.4, -5 - s * 2, .7, .5, R.green, { b: .1 }); if (s === 4) p.part(q => q.ell(0, -2.4, 3.8, 3.2, R.orange, { d: .4 })); },
-  barley(p, s) { const n = 2 + s; for (let i = 0; i < n; i++) { const x = (i / (n - 1) - .5) * (6 + s), l = 4 + s * 3; p.line(x, 0, x * 1.15, -l, (s >= 4 ? R.thatch : R.green)[3]); if (s >= 3) p.cap(x * 1.15, -l, x * 1.3, -l - 3.4, 1.1, .7, s === 4 ? R.yellow : R.green); } },
+  /* heavy heads that nod, with whiskers */
+  barley(p, s) {
+    if (s < 2) { for (let i = 0; i < 3 + s; i++) { const x = (i - 1 - s * .5) * 2.6; p.line(x, 0, x * 1.4, -3 - s * 3, R.green[3 + (i % 2)]); } return; }
+    const n = s === 2 ? 5 : 6, l = [0, 0, 9, 12, 13][s], W = s >= 4 ? R.thatch : R.green, H = s >= 4 ? R.yellow : s === 3 ? R.leaf : R.green;
+    for (let i = 0; i < n; i++) { const u = i / (n - 1) - .5, x = u * 9, t = u * 15, y = -l + Math.abs(u) * 4 + (i % 2) * 1.6; p.line(x, 0, t, y, W[i % 2 ? 2 : 3]); if (i % 2 && s < 4) p.line(x, -3, x + (u < 0 ? -3 : 3), -6, W[3]); if (s < 3) continue; const d = u < 0 ? -1 : 1, hx = t + d * 2.2; p.part(q => { q.cap(t, y - .6, hx, y - 4.6, 1.5, 1.7, H).cap(hx, y - 4.6, hx + d * 1.6, y - 2.6, 1.6, 1, H); }); p.line(hx, y - 6, hx + d * 2, y - 9, H[4]).line(hx + d, y - 5, hx + d * 4, y - 7, H[3]); if (s >= 4) p.dot(hx, y - 5, H[4]).dot(t + d, y - 2, H[1]); }
+  },
   beet(p, s) { this.leafy(p, s, R.leaf, 3 + s * 2, 2); if (s > 1) for (let i = -1; i <= 1; i++) p.line(0, -2, i * 2.4, -3 - s * 1.6, R.crimson[3]); if (s === 4) p.part(q => q.ell(0, -2.2, 3.8, 3.2, R.crimson)); },
   hops(p, s) { p.cap(-4, 0, -4, -6 - s * 3, .7, .7, R.wood).cap(4, 0, 4, -6 - s * 3, .7, .7, R.wood); for (let i = 0; i < 2 + s * 2; i++) p.ell(Math.sin(i * 2.1) * 4, -2 - i * 1.7, 2, 1.6, R.leaf); if (s === 4) for (const [x, y] of [[-4, -7], [0, -10], [4, -8], [-2, -14], [3, -15]]) p.part(q => q.cap(x, y, x, y + 2.4, 1.6, .8, R.slime)); },
   melon(p, s) { for (let i = 0; i < 2 + s; i++) p.ell(Math.cos(i * 2.4) * (2 + s), -1.6 - (i % 2), 2, 1.4, R.leaf); if (s >= 3) p.part(q => q.ell(0, s === 4 ? -5 : -3, s === 4 ? 6 : 3, s === 4 ? 5 : 2.6, R.green, { tex: (x) => (x % 4 < 2 ? -.18 : .05) })); },
@@ -196,6 +201,14 @@ const windmillSail = f => sprite('sail' + f, 108, 108, 54, 54, p => {
 
 /* ---- town furniture and landmarks ---- */
 const PROP = {
+  /* what the goblins took from Hearthmoor this week */
+  swagline: [88, 58, 44, 52, p => {
+    for (const x of [-38, 38]) p.cap(x, 0, x, -42, 1.8, 1.5, R.wood, { d: .8 }).cap(x - 4, -40, x + 4, -40, 1.1, 1.1, R.wood); p.line(-38, -40, 0, -36, R.cream[2]).line(0, -36, 38, -40, R.cream[2]);
+    const peg = (x, y) => p.rect(x, y - 2, 1, 4, R.wood[4]); p.part(q => { q.poly([[-34, -38], [-16, -37], [-15, -30], [-14, -21], [-22, -21], [-25, -28], [-28, -21], [-36, -21], [-35, -30]], R.white, (x) => .8 - (x + 34) * .012); q.rect(-34, -38, 18, 2, R.pink[3]); for (const [x, y] of [[-31, -32], [-26, -34], [-20, -32], [-32, -26], [-18, -26], [-24, -30]]) q.dot(x, y, R.red[3]).dot(x + 1, y, R.red[3]); q.rect(-36, -22, 8, 1, R.pink[4]).rect(-22, -22, 8, 1, R.pink[4]); });
+    p.part(q => { for (let j = 0; j < 9; j++) q.rect(-9, -37 + j * 2, 5, 2, (j % 2 ? R.cream : R.blue)[3]); q.rect(-9, -20, 9, 4, R.blue[2]).rect(-1, -20, 2, 4, R.cream[3]); });
+    p.part(q => { q.poly([[4, -36], [16, -37], [18, -12], [2, -12]], R.cream, (x) => .84 - (x - 4) * .03); q.poly([[4, -36], [-1, -28], [2, -26], [5, -30]], R.cream, .8).poly([[16, -37], [21, -29], [18, -26], [15, -30]], R.cream, .5); q.rect(9, -35, 1, 9, R.cream[1]); q.rect(3, -15, 14, 1, R.red[3]); });
+    p.part(q => q.rect(24, -39, 11, 12, (i, j) => ((i >> 2) + (j >> 2)) % 2 ? R.red[3] : R.cream[4])); for (const [x, y] of [[-33, -38], [-18, -37], [-8, -37], [5, -36], [15, -37], [25, -38], [33, -39]]) peg(x, y);
+  }],
   well: [34, 44, 17, 39, p => { p.part(q => { q.ell(0, -5, 13, 6, R.stone); q.rect(-13, -10, 26, 6, (i, j) => brick(R.stone, i, j, 1)); }); p.ell(0, -11, 12.6, 4.6, R.stone, { b: .1 }); p.ell(0, -11, 9.4, 3, R.blue, { hi: .5 }); p.rect(-12, -30, 2, 20, R.wood[2]).rect(10, -30, 2, 20, R.wood[1]); p.cap(0, -24, 0, -18, 1.8, 1.8, R.wood); roof(p, -16, 16, -27, -37, R.tileR, '', 5); }],
   fountain: [68, 62, 34, 54, p => { p.part(q => { q.ell(0, -7, 30, 13, R.stone); q.ell(0, -11, 30, 12, R.stone, { b: .12 }); }); p.ell(0, -11, 26, 9.4, R.blue, { lo: .4, d: 1 }); p.part(q => { q.cap(0, -12, 0, -26, 4, 3, R.stone); q.ell(0, -28, 11, 4.6, R.stone); }); p.ell(0, -29.4, 9, 3, R.blue, { lo: .5 }); p.part(q => { q.cap(0, -30, 0, -38, 2.4, 2, R.stone); q.ell(0, -41, 3.4, 3.4, R.gold); }); for (const x of [-7, 7]) p.line(x, -28, x * 1.6, -13, R.ice[4]).line(x + 1, -28, x * 1.6 + 1, -13, R.ice[2]); }],
   crate: [22, 24, 11, 20, p => { p.rect(-8, -14, 16, 14, (i, j) => i < 2 || i > 13 || j < 2 || j > 11 ? R.wood[i === 0 || j === 0 ? 4 : 3] : R.wood[j % 4 === 3 ? 1 : 2]); p.line(-6, -12, 5, -3, R.wood[4]); }],

@@ -44,7 +44,23 @@ const BEASTS = {
   cow: { w: 64, h: 48, ax: 30, ay: 42, draw(p, an, f) { quad(p, { len: 18, ht: 13, r: 7, r2: 6.6, hr: 4.4, hx: 6.4, hy: 4, snout: 3.6, snr: 2.6, snoutR: R.pink, lr: 1.9, step: 3, ear: 'flop', horn: 1, tail: 'hair', maneR: R.brown, R: R.white, spots: R.brown, hoof: R.black, eye2: 1 }, an, f); } },
   sheep: { w: 52, h: 40, ax: 25, ay: 35, draw(p, an, f) { quad(p, { len: 11, ht: 10, r: 6, r2: 6, hr: 3.5, hx: 5, hy: 2, snout: 2, snr: 1.7, headR: R.black, legR: R.black, lr: 1.3, step: 2.4, ear: 'flop', earR: R.black, wool: 1, R: R.cream, eye: R.white[4] }, an, f); } },
   pig: { w: 52, h: 36, ax: 25, ay: 31, draw(p, an, f) { quad(p, { len: 13, ht: 8, r: 5.8, r2: 5.6, hr: 4, hx: 4.6, hy: 1, snout: 2.4, snr: 2, lr: 1.6, step: 2.4, ear: 'point', tail: 'curl', R: R.skinD, nose: R.pink[1] }, an, f); } },
-  horse: { w: 76, h: 60, ax: 36, ay: 54, draw(p, an, f, o) { quad(p, { len: 21, ht: 18, r: 6.4, r2: 6.6, hr: 3.8, hx: 7, hy: 13, snout: 5.4, snr: 2.4, lr: 1.9, step: 6, ear: 'point', tail: 'hair', mane: 1, maneR: o.mane || R.black, R: o.R || R.brown, hoof: R.black, eye2: 1 }, an, f); if (!o.bare) { p.part(q => q.poly([[-6, -25], [5, -25], [6, -14], [-7, -14]], o.cloth || R.red, (x) => .66 - x * .03)); p.part(q => q.ell(-1, -25, 5, 2.2, R.leather)); } } },
+  horse: {
+    w: 80, h: 64, ax: 36, ay: 58, draw(p, an, f, o) {
+      const C = o.R || R.brown, M = o.mane || R.black, ph = an === 'w' ? f / 4 * TAU : 0, b = an === 'w' ? (f % 2 ? -1 : 0) : f ? .5 : 0, sw = an === 'w' ? Math.sin(ph) : 0, cw = an === 'w' ? Math.cos(ph) : 0, far = { hi: .55 }, sock = o.sock || R.cream;
+      /* a leg with a knee, a white sock and a hoof */
+      const leg = (x, s, up, front, op) => { const fx = x + s * 6.4, kx = x + s * 3 + (front ? 1.2 : -1.2) + (up ? (front ? 1.6 : -.6) : 0), l = up * 2.6; p.part(q => { q.cap(x, -15 + b, kx, -8.4 + b * .5 - l * .6, 2.9, 1.9, C, op); q.cap(kx, -8.4 + b * .5 - l * .6, fx, -3.4 - l, 1.6, 1.4, C, op); q.cap(fx, -4.6 - l, fx + .2, -3 - l, 1.6, 1.8, sock, op); q.poly([[fx - 1.8, -2.4 - l], [fx + 1.8, -2.4 - l], [fx + 2.6, .2 - l], [fx - 1.6, .2 - l]], R.black, op && op.hi ? .4 : .7); }); };
+      leg(-8.6, -sw, an === 'w' && cw < -.3 ? 1 : 0, 0, far); leg(9.4, sw, an === 'w' && cw > .3 ? 1 : 0, 1, far);
+      p.part(q => { q.cap(-14.6, -21 + b, -19.4, -17 + b + sw, 2.2, 2.9, M).cap(-19.4, -17 + b + sw, -19.8 - sw, -8.6 + b, 2.9, 1.5, M).cap(-19.8 - sw, -8.6 + b, -21 - sw, -6 + b, 1.4, .5, M); });
+      p.part(q => { q.cap(-9.4, -17.8 + b, 8.4, -17.6 + b, 6.6, 6.2, C, { d: .6 }); q.ell(-10, -18.6 + b, 6.8, 6.5, C, { d: .6 }); q.ell(9.6, -17.4 + b, 5.9, 6.6, C, { d: .6 }); });
+      leg(-12.4, sw, an === 'w' && cw > .3 ? 1 : 0, 0); leg(7.6, -sw, an === 'w' && cw < -.3 ? 1 : 0, 1);
+      const nod = an === 'w' ? sw * .8 : an === 'i' && f ? .8 : 0, hx = 18.6 + nod * .4, hy = -32 + b + nod;
+      p.part(q => { q.poly([[5, -23 + b], [13.6, -34.6 + b + nod], [20.4, -31.4 + b + nod], [15, -15.4 + b], [9, -13 + b]], C, (x, y) => .74 - (x - 9) * .035 + (y + 24) * -.006, { d: .5 }); });
+      for (let i = 0; i < 6; i++) { const t = i / 5; p.ell(lerp(14.4, 4.6, t), lerp(-36 + nod, -22.4, t) + b, 2.7 - t * .5, 3, M, { b: i % 2 ? .1 : -.05 }); }
+      p.part(q => { q.poly([[hx - 4, hy - 3], [hx - 3.2, hy - 8], [hx - .8, hy - 3.6]], C, .55).poly([[hx - 1.4, hy - 3.4], [hx + .2, hy - 7.8], [hx + 1.6, hy - 2.8]], C, .8); q.ell(hx, hy, 4.1, 3.9, C); q.cap(hx + 1.6, hy + .8, hx + 8, hy + 5.6, 3.2, 2.2, C); q.ell(hx + 8.6, hy + 6, 2.4, 2.1, o.muz || R.darkwood); });
+      if (!o.noblaze) p.line(Math.round(hx + 3), Math.round(hy - 1), Math.round(hx + 8), Math.round(hy + 3), R.cream[4]); p.cap(hx - 1.6, hy - 4, hx + 2.6, hy - 1.6, 1.5, .8, M); p.rect(Math.round(hx + 1), Math.round(hy), 1, 2, INK).dot(Math.round(hx + 9), Math.round(hy + 5), INK);
+      if (!o.bare) { p.line(Math.round(hx + 1), Math.round(hy + 4), Math.round(hx + 6), Math.round(hy), R.leather[2]).line(Math.round(hx + 3), Math.round(hy + 5), Math.round(3), Math.round(-23 + b), R.leather[2]); p.part(q => q.poly([[-6, -25 + b], [5, -25 + b], [6, -13.6 + b], [-7, -13.6 + b]], o.cloth || R.red, (x) => .66 - x * .03)); p.rect(-7, Math.round(-15 + b), 13, 1, R.gold[3]); p.part(q => { q.ell(-1, -25 + b, 5, 2.2, R.leather); q.cap(-5.4, -26 + b, -5.8, -28 + b, 1.4, 1.2, R.leather); }); }
+    }
+  },
   chicken: {
     w: 26, h: 26, ax: 12, ay: 22, draw(p, an, f, o) {
       const b = an === 'w' ? (f % 2 ? -1 : 0) : 0, peck = an === 'i' && f, C = o.R || R.white, s = an === 'w' ? Math.sin(f / 4 * TAU) * 2 : 0;

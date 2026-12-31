@@ -50,6 +50,17 @@ const HELMS = {
   scarf(p, v, b, r) { r = r || R.red; p.ell(0, -22.6 + b, 7, 5.6, r, { clip: (x, y) => y < 1.4 && (v === 2 || y < -.4 || Math.abs(x) > 4.6) }); for (const [x, y] of [[-3, -26], [1, -25], [4, -24], [-5, -23]]) p.dot(x, y + b, R.cream[4]); if (v !== 0) p.poly([[-7, -21 + b], [-4, -20 + b], [-7, -15 + b], [-10, -16 + b]], r, .6); else p.ell(0, -13.4 + b, 2, 1.4, r); },
   diver(p, v, b, r) { r = r || R.copper; p.ell(0, -20.6 + b, 8.6, 8.2, r, { d: .4 }); p.rect(-7, -14 + b, 14, 2, r[1]); if (v !== 2) { const x = v ? 3.4 : 0; p.ell(x, -20.4 + b, v ? 4 : 5, 4.4, r, { b: .2 }); p.ell(x, -20.4 + b, v ? 2.8 : 3.6, 3.2, R.blue, { hi: .9 }); p.rect(x - 2, -22 + b, 2, 1, R.white[4]); } if (v === 0) for (const s of [-1, 1]) p.ell(s * 8, -20 + b, 1.4, 2, r); p.ell(0, -29 + b, 1.8, 1.4, r); },
   mitre(p, v, b, r) { r = r || R.cream; const w = v === 1 ? 5 : 6.6; p.poly([[-w, -22 + b], [w, -22 + b], [w + .8, -29 + b], [0, -38 + b], [-w - .8, -29 + b]], r, (x) => .78 - (x + 5) * .04, { d: .4 }); p.rect(-w, -24 + b, w * 2, 2, R.gold[3]); if (v !== 2) { p.rect(v ? 1 : -1, -35 + b, 2, 12, R.gold[3]).rect(v ? -1 : -3, -31 + b, 6, 2, R.gold[4]); } if (v !== 0) p.poly([[-5, -22 + b], [-2, -22 + b], [-4, -11 + b], [-7, -11 + b]], r, .5); },
+  /* goblins steal washing. This is how they think it is worn */
+  bloomers(p, v, b, r) {
+    r = r || R.white; for (const s of v === 1 ? [-1, .5] : [-1, 1]) p.part(q => { q.cap(s * 3.2, -25 + b, s * 5.4, -31 + b, 3.1, 2.7, r); q.cap(s * 5.4, -31 + b, s * 7.6, -33 + b, 2.7, 2.2, r); for (const [x, y] of [[4.4, -29], [6, -32]]) q.dot(s * x, y + b, R.red[3]); q.cap(s * 6.8, -34.6 + b, s * 9.4, -31.4 + b, .9, .9, R.white, { lo: .7 }); });
+    p.ell(0, -23.6 + b, 7.2, 4.4, r, { clip: (x, y) => y < 1.2 }); p.rect(-7, -23 + b, 14, 2, (i, j) => R.pink[j ? 2 : 3]); for (const x of [-4, 0, 4]) p.dot(x, -26 + b, R.red[3]); if (v !== 2) { const x = v ? 5 : 0; p.dot(x - 1, -22 + b, R.red[3]).dot(x + 1, -22 + b, R.red[3]).dot(x, -22 + b, R.red[2]); }
+  },
+  sock(p, v, b, r) {
+    r = r || R.red; const P = [[1, -25.4], [-1.6, -28.8], [-5, -31], [-8.4, -30.4], [-10.4, -27.4], [-11, -23.6]], w = [5, 3.7, 3.1, 2.8, 2.6, 2.3];
+    p.part(q => { for (let i = 0; i < 5; i++) q.cap(P[i][0], P[i][1] + b, P[i + 1][0], P[i + 1][1] + b, w[i], w[i + 1], i % 2 ? R.cream : r); q.ell(-11, -22.6 + b, 2.5, 2.2, R.cream); }); p.ell(0, -23 + b, 7, 4, r, { clip: (x, y) => y < 1 }); p.rect(-7, -23 + b, 14, 1, R.cream[4]).rect(-7, -22 + b, 14, 1, R.cream[2]);
+  },
+  saucepan(p, v, b, r) { r = r || R.iron; const s = v === 1 ? -1 : 1; p.cap(s * 5, -26 + b, s * 14, -29 + b, 1.2, 1, R.darkwood); p.poly([[-6.4, -31 + b], [6.4, -31 + b], [7.2, -22 + b], [-7.2, -22 + b]], r, (x) => .8 - (x + 6) * .05, { d: .4 }); p.rect(-6, -32 + b, 12, 1, r[4]).rect(-7, -23 + b, 14, 1, r[1]); p.rect(-4, -29 + b, 1, 4, r[4]); },
+  pegs(p, v, b) { for (const [x, h] of v === 1 ? [[-5, 0], [0, 2], [5, 1]] : [[-7, 1], [-2, 2], [3, 0], [7, 2]]) p.part(q => { q.rect(x - 1, -31 - h + b, 3, 8 + h, (i, j) => i === 1 && j > 2 ? INK : R.wood[i ? 2 : 4]); q.rect(x - 1, -28 - h + b, 3, 1, R.iron[4]); }); p.rect(-7, -25 + b, 14, 3, (i, j) => R.thatch[(i + j) % 3 ? 3 : 1]); },
   tonsure(p, v, b) { p.ell(0, -21 + b, 6.9, 5.6, R.brown, { clip: (x, y) => y > -2.6 && y < 1.4 && (v === 2 || Math.abs(x) > 4 || y < -1) }); }
 };
 
@@ -176,11 +187,12 @@ function bodyFrame(look, v, f, arms) {
       return;
     }
     if (look.race === 'goblin') {
-      for (const s of v === 1 ? [-1] : [-1, 1]) q.poly([[s * 5, -21 + b], [s * 12, -24 + b], [s * 5, -17 + b]], sk, (x, y) => .55 + (y + 21) * -.05);
-      q.ell(0, -19.6 + b, 6.6, 5.2, sk);
-      const e = look.eye || R.yellow[4];
-      if (v === 0) { q.rect(-4, -21 + b, 2, 2, e).rect(2, -21 + b, 2, 2, e).rect(-3, -20 + b, 1, 1, INK).rect(2, -20 + b, 1, 1, INK).rect(-1, -19 + b, 2, 2, sk[3]); q.rect(-3, -16 + b, 6, 1, INK).rect(-2, -16 + b, 1, 1, R.bone[4]).rect(1, -16 + b, 1, 1, R.bone[4]); }
-      if (v === 1) { q.rect(2, -21 + b, 2, 2, e).rect(3, -20 + b, 1, 1, INK); q.cap(6, -19 + b, 8, -18 + b, 1.3, .8, sk); q.rect(2, -16 + b, 4, 1, INK); }
+      const e = look.eye || R.yellow[4], nz = look.noseR || R.gobnose, ear = (a, B) => { q.poly([[a * 4, -23 + b], [a * 8.4, -28.6 + b], [a * 12.6, -28 + b], [a * 13, -23 + b], [a * 9.4, -17.4 + b], [a * 4.4, -16.6 + b]], sk, (x, y) => .74 + (y + 22) * -.03); if (B) q.poly([[a * 6, -22 + b], [a * 9, -26 + b], [a * 11.4, -25.6 + b], [a * 11, -22.4 + b], [a * 8.4, -18.8 + b]], nz, .3); };
+      if (v === 1) ear(-1, 1); else { ear(-1, v === 0); ear(1, v === 0); }
+      q.ell(v === 1 ? .6 : 0, -21.2 + b, 5.7, 4.8, sk); q.ell(v === 1 ? 1.6 : 0, -17.4 + b, v === 1 ? 6 : 7, 4.3, sk);
+      if (v === 0) { q.rect(-5, -23 + b, 4, 3, e).rect(-3, -22 + b, 1, 2, INK).rect(2, -22 + b, 2, 2, e).rect(2, -21 + b, 1, 1, INK); q.line(-6, -25 + b, -1, -23 + b, sk[0]).line(1, -23 + b, 4, -24 + b, sk[0]); q.rect(-4, -15 + b, 8, 1, INK).rect(-4, -17 + b, 1, 2, R.bone[4]).rect(3, -16 + b, 1, 1, R.bone[4]).rect(3, -17 + b, 1, 1, R.bone[3]); q.ell(0, -18.6 + b, 2.4, 1.9, nz, { b: .1 }); }
+      if (v === 1) { q.rect(2, -23 + b, 3, 3, e).rect(4, -22 + b, 1, 2, INK); q.line(1, -25 + b, 5, -23 + b, sk[0]); q.rect(2, -15 + b, 4, 1, INK).rect(5, -17 + b, 1, 2, R.bone[4]); q.cap(6, -19.4 + b, 8.4, -18.4 + b, 2.1, 1.9, nz, { b: .1 }); }
+      if (v === 2) q.cap(0, -25 + b, 1, -28 + b, 1.2, .5, R.black).cap(-2, -25 + b, -3, -27.4 + b, 1, .4, R.black);
       return;
     }
     q.ell(v === 1 ? .4 : 0, -20 + b, 6.2, 5.8, sk, { d: .35 });
@@ -188,7 +200,7 @@ function bodyFrame(look, v, f, arms) {
     drawHair(q, look, v, b, 1);
   });
   const helm = look.helm && HELMS[look.helm];
-  if (helm && look.helm !== 'none') { p.part(q => helm(q, v, b, look.helmR)); if (look.eyeGlow && v !== 2) { p.rect(v ? 3 : -3, -21 + b, 2, 1, look.eyeGlow); if (!v) p.rect(2, -21 + b, 2, 1, look.eyeGlow); } }
+  if (helm && look.helm !== 'none') { p.part(q => helm(q, v, look.race === 'goblin' ? b - 3 : b, look.helmR)); if (look.eyeGlow && v !== 2) { p.rect(v ? 3 : -3, -21 + b, 2, 1, look.eyeGlow); if (!v) p.rect(2, -21 + b, 2, 1, look.eyeGlow); } }
   if (v === 1 && arms >= 2) sideArm(1);
   p.outline();
   if (look.ghost) for (let i = 0; i < p.c.length; i++) if (p.c[i]) p.c[i] = (mixc(p.c[i], look.ghost, .55) & 0xffffff | 0xb0000000) >>> 0;

@@ -145,9 +145,12 @@ item('horsewhistle', { name: 'Horse Whistle', type: 'key', stack: 1, val: 0, buy
 const mobHP = l => 14 + l * 9 + l * l * .75, mobDmg = l => 3 + l * 1.08, mobXP = l => 6 + l * 5 + l * l * .22;
 const L_ = o => Object.assign({ legR: R.brown, bootR: R.leather }, o);
 const LOOKS = {
-  goblin: L_({ race: 'goblin', skinR: R.goblin, top: 'rags', topR: R.red, helm: 'none', legR: R.darkwood, k: .92 }),
-  gobarch: L_({ race: 'goblin', skinR: R.goblin, top: 'leather', topR: R.leather, helm: 'band', helmR: R.red, quiver: 1, k: .92 }),
-  gobchief: L_({ race: 'goblin', skinR: R.goblin, top: 'mail', topR: R.iron, helm: 'crown', tabR: R.red, capeR: R.brown, k: 1.5 }),
+  goblin: L_({ race: 'goblin', skinR: R.goblin, top: 'rags', topR: R.red, helm: 'bloomers', legR: R.darkwood, k: .92 }),
+  goblin2: L_({ race: 'goblin', skinR: R.goblin, top: 'robe', topR: R.cream, helm: 'sock', helmR: R.blue, legR: R.darkwood, k: .92 }),
+  goblin3: L_({ race: 'goblin', skinR: R.goblin, top: 'tunic', topR: R.orange, helm: 'saucepan', apron: 1, legR: R.darkwood, k: .92 }),
+  gobarch: L_({ race: 'goblin', skinR: R.goblin, top: 'leather', topR: R.leather, helm: 'sock', helmR: R.red, quiver: 1, k: .92 }),
+  gobarch2: L_({ race: 'goblin', skinR: R.goblin, top: 'leather', topR: R.darkwood, helm: 'pegs', quiver: 1, k: .92 }),
+  gobchief: L_({ race: 'goblin', skinR: R.goblin, top: 'mail', topR: R.iron, helm: 'pegs', tabR: R.red, capeR: R.brown, k: 1.5 }),
   bandit: L_({ skinR: R.skinC, top: 'leather', topR: R.darkwood, helm: 'hood', helmR: R.brown, mask: 1, maskR: R.red }),
   cutthroat: L_({ skinR: R.skinB, top: 'leather', topR: R.black, helm: 'hood', helmR: R.black, mask: 1 }),
   skeleton: { race: 'skeleton', top: 'rags', topR: R.brown, helm: 'none', legR: R.bone },
@@ -165,8 +168,8 @@ const MOBS = {
   rat: { name: 'Field Rat', lvl: 1, s: ['rat'], spd: 52, r: 5, hpM: .7, dM: .7, aggro: 60, atk: { t: 'lunge', rng: 22, wind: .35, cd: 1.4 }, drops: [['meat', .25], ['hide', .15], ['seed_turnip', .08]], gold: [1, 4], mass: .7 },
   boar: { name: 'Wild Boar', lvl: 3, s: ['boar'], spd: 50, r: 8, hpM: 1.2, aggro: 58, atk: { t: 'charge', rng: 90, wind: .6, cd: 2.6 }, drops: [['meat', .8, 1, 2], ['hide', .5]], gold: [2, 7], mass: 1.5 },
   slime: { name: 'Meadow Slime', lvl: 2, s: ['slime'], spd: 38, r: 8, hpM: 1, aggro: 70, atk: { t: 'lunge', rng: 34, wind: .5, cd: 1.7 }, drops: [['goo', .8, 1, 2], ['seed_carrot', .08]], gold: [1, 5] },
-  goblin: { name: 'Goblin Raider', lvl: 4, look: 'goblin', wep: { type: 'dagger', m: 'iron' }, spd: 62, r: 6, aggro: 95, atk: { t: 'melee', rng: 22, wind: .32, cd: 1.2 }, drops: [['gobtoken', .5, 1, 2], ['seed_beet', .08], ['copper_any', .05]], gold: [3, 10] },
-  gobarch: { name: 'Goblin Archer', lvl: 5, look: 'gobarch', wep: { type: 'bow', m: 'wood' }, spd: 52, r: 6, hpM: .8, aggro: 130, atk: { t: 'shoot', rng: 120, wind: .6, cd: 2, spr: 'arrow', spd: 190 }, drops: [['gobtoken', .5, 1, 2], ['seed_garlic', .08]], gold: [3, 11] },
+  goblin: { name: 'Goblin Raider', lvl: 4, look: 'goblin', looks: ['goblin', 'goblin2', 'goblin3', 'goblin'], wep: { type: 'dagger', m: 'iron' }, spd: 62, r: 6, aggro: 95, atk: { t: 'melee', rng: 22, wind: .32, cd: 1.2 }, drops: [['gobtoken', .5, 1, 2], ['seed_beet', .08], ['copper_any', .05]], gold: [3, 10] },
+  gobarch: { name: 'Goblin Archer', lvl: 5, look: 'gobarch', looks: ['gobarch', 'gobarch2'], wep: { type: 'bow', m: 'wood' }, spd: 52, r: 6, hpM: .8, aggro: 130, atk: { t: 'shoot', rng: 120, wind: .6, cd: 2, spr: 'arrow', spd: 190 }, drops: [['gobtoken', .5, 1, 2], ['seed_garlic', .08]], gold: [3, 11] },
   wolf: { name: 'Grey Wolf', lvl: 6, s: ['wolf'], spd: 84, r: 8, aggro: 105, atk: { t: 'lunge', rng: 40, wind: .38, cd: 1.5 }, drops: [['pelt', .5], ['meat', .5], ['fang', .3]], gold: [0, 4] },
   bat: { name: 'Cave Bat', lvl: 4, s: ['bat'], spd: 74, r: 6, hpM: .6, dM: .8, fly: 1, aggro: 100, atk: { t: 'lunge', rng: 30, wind: .28, cd: 1.3 }, drops: [['fang', .3], ['coal', .12]], gold: [0, 4], mass: .6 },
   spider: { name: 'Wood Spider', lvl: 8, s: ['spider'], spd: 72, r: 8, aggro: 90, atk: { t: 'lunge', rng: 36, wind: .4, cd: 1.6, eff: 'poison' }, drops: [['silk', .5], ['fang', .3], ['seed_bloodthistle', .06]], gold: [2, 8] },

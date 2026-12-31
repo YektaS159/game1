@@ -299,7 +299,7 @@ function genWorld() {
     else if (q < tr + .062 && (k === 'forest' || k === 'swamp')) m.add({ id: propId++, k: 'mush', x, y, spr: () => mushroom(v % 3, v % 2 ? 'red' : 'purple'), r: 0, solid: 0 });
     else if (q < tr + .06 && k === 'frost') deco(m, 'crystal', x / 16, y / 16, { r: 6, light: [0, -12, 30, 'ice'] });
   }
-  buildLists(m);
+  buildLists(m); for (const [x, y] of [[143.2, 84.2], [150.4, 65.4], [137.6, 74.4]]) { for (const p of m.props.slice()) if (Math.abs(p.x - x * 16) < 46 && Math.abs(p.y - y * 16) < 18 && ['tree', 'rock', 'weed', 'bush', 'log', 'mush'].includes(p.k)) m.remove(p); deco(m, 'swagline', x, y, { r: 0, solid: 0, tall: 1 }); }
   /* mobs */
   const sp = (t, x, y, rad, n, o) => m.spawns.push(Object.assign({ t, x: x * 16, y: y * 16, rad: rad * 16, n, live: [], timer: 0, resp: 26 }, o));
   sp('rat', 92, 142, 8, 6); sp('rat', 90, 163, 6, 5); sp('rat', 78, 96, 6, 4); sp('slime', 111, 163, 6, 5); sp('slime', 78, 156, 8, 5); sp('slime', 120, 80, 6, 4); sp('boar', 86, 154, 8, 3); sp('boar', 146, 92, 6, 3); sp('boar', 62, 134, 6, 2);
