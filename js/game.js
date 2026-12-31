@@ -224,7 +224,7 @@ function interactTarget() {
   for (const a of m.actors) { if (a === P || a.dead) continue; if (a.kind === 'npc' || a.kind === 'bot' || a.kind === 'animal' || a.kind === 'peer') { const d = dist(a.x, a.y, P.x, P.y); if (d < 34) tryIt(a, d - (a.kind === 'npc' ? 14 : a.kind === 'animal' ? 4 : 0), a.kind); } }
   m.near(P.x, P.y, 60, p => { if (!p.act || (ACTS[p.act] && ACTS[p.act].when && !ACTS[p.act].when(p))) return; const d = p.box ? Math.hypot(Math.max(p.bb[0] - P.x, 0, P.x - p.bb[2]), Math.max(p.bb[1] - P.y, 0, P.y - p.bb[3])) + 4 : dist(p.x, p.y, P.x, P.y) - p.r; if (d < (p.reach || 22)) tryIt(p, d + (p.act === 'pick' ? -10 : 0), 'prop'); });
   if (m === G.world) { const c = ripeNear(); if (c) tryIt(c, -20, 'crop'); }
-  if (!best && G.bout && loafReady()) return { k: 'loaf', o: {} }; const pt = petNear(); if (pt && (!best || !pt.party && !pt.ghost && dist(pt.x, pt.y, P.x, P.y) + 2 < bd)) return { k: 'pet', o: pt };
+  if (!best && G.bout && loafReady()) return { k: 'loaf', o: {} }; const pt = petNear(); if (pt && (!best || !pt.party && !pt.ghost && dist(pt.x, pt.y, P.x, P.y) + (pt.stray ? -14 : 2) < bd)) return { k: 'pet', o: pt };
   return best;
 }
 const ACTNAME = { sleep: 'Sleep', bin: 'Shipping crate', mine: 'Enter the Old Delve', mineup: 'Climb up', minedown: 'Climb down', way: 'Waystone', board: 'Notice board', water: 'Water', forge: 'Forge', cook: 'Cook', store: 'Open chest', loot: 'Open', pick: 'Pick' };
