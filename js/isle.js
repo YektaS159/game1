@@ -165,7 +165,7 @@ const FLATS_MARKS = [[30.4, 44.4, 'Chapel Bank'], [18.6, 43.6, 'The Choir Stalls
 function dressIsle(m) {
   const r = RNG(77), P0 = ISLE.pier, put = (k, x, y, o) => deco(m, k, x, y, o), free = (x, y, q = 9) => !m.hits(x * 16, y * 16, q) && ![m.tile(x | 0, y | 0)].some(t => t === T.PLANK || t === T.DIRT || t === T.WATER || t === T.DEEP || t === T.ROCK || t === T.WALL);
   /* the hamlet */
-  m.add({ id: propId++, k: 'house', x: ISLE.light[0] * 16, y: ISLE.light[1] * 16, spr: d => lighthouse(!!d), win: 1, r: 24, solid: 1, box: [-22, -14, 96, 14], tall: 1, act: 'cot', sort: 1, lamp: 1, door: [46, 0] });
+  m.add({ id: propId++, k: 'house', x: ISLE.light[0] * 16, y: ISLE.light[1] * 16, spr: d => lighthouse(!!d && !beamOut()), win: 1, r: 24, solid: 1, box: [-22, -14, 96, 14], tall: 1, act: 'cot', sort: 1, lamp: 1, door: [46, 0] });
   m.add({ id: propId++, k: 'house', x: ISLE.hull[0] * 16, y: ISLE.hull[1] * 16, spr: d => hullhouse(!!d), win: 1, r: 40, solid: 1, box: [-56, -24, 112, 24], tall: 1, smoke: [51, 74] });
   addHouse(m, 'reeve', ISLE.hut[0], ISLE.hut[1], {}); addHouse(m, 'fishA', 67.4, 72.6, {}); addHouse(m, 'fishB', 73.6, 70.4, {});
   put('washing', 70.8, 75.4, { r: 0, solid: 0, sway: 0 }); put('netrack', 50.6, 76.4, { r: 8, box: [-28, -3, 56, 5] }); put('netrack', 63.4, 78, { r: 8, box: [-28, -3, 56, 5] }); put('potstack', 60, 76.8, { r: 11 }); put('potstack', 43.2, 73.6, { r: 11 }); put('anchor', 41.2, 71.6, { r: 7 }); put('bench', 37.8, 66.8, { r: 0, box: [-14, -6, 28, 6] }); put('sign', 58.6, 81.2, { r: 3, text: 'KNELL. Population 3, or 43 at high water.' });

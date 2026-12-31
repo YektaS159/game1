@@ -215,7 +215,7 @@ function sceneTick(dt) {
 function sceneEnd() {
   const s = G.scn; if (!s || s.over_) return; s.over_ = 1; for (const h in Held) delete Held[h]; const go = () => { if (G.fadeDir) { later(.2, go); return; } fadeTo(() => {
     const { k, D, again, was } = s; sceneOver(); if (again) { UI.open('quests', 'memories'); return; }
-    scnS()[k] = { d: absDay(), p: s.pick }; G.time = Math.max(G.time, Math.min((D.end || 0) * 60, 25.5 * 60)); P.fr[k] = Math.min(100, (P.fr[k] || 0) + 6); if (D.leave && was.map === G.world) enterWorld(D.leave[0] * 16, D.leave[1] * 16); if (D.gift) takeGift(D.gift(s.pick)); P.iv = Math.max(P.iv || 0, 3); sceneStays(); UI.remember(k); saveGame(1);
+    scnS()[k] = { d: absDay(), p: s.pick }; G.time = Math.max(G.time, Math.min((D.end || 0) * 60, 25.5 * 60)); P.fr[k] = Math.min(100, (P.fr[k] || 0) + 6); if (D.leave && (was.map === G.world || D.leave[2])) enterWorld(D.leave[0] * 16, D.leave[1] * 16); if (D.gift) takeGift(D.gift(s.pick)); P.iv = Math.max(P.iv || 0, 3); sceneStays(); UI.remember(k); saveGame(1);
   }); }; go();
 }
 /* put the valley back exactly as it was */
@@ -246,7 +246,7 @@ Object.assign(SFX, { gallop(v) { for (let i = 0; i < 4; i++) for (const [d, k] o
 /* a scene can leave something behind: SCN[k].dress(W, saved) puts it in the valley (and bare() takes away what is not a thing), SCN[k].stir(dt, saved) keeps it going, SCN[k].night(saved) runs each morning */
 function sceneStays() { if (!G.world) return; guestsGo(); for (const k in SCN) if (SCN[k].bare) SCN[k].bare(); for (const p of G.world.props.filter(p => p.stayed)) G.world.remove(p); for (const k in G.stats && G.stats.scn || {}) if (SCN[k] && SCN[k].dress) SCN[k].dress(G.world, G.stats.scn[k]); }
 const stayProp = (k, x, y, o) => deco(G.world, k, x, y, Object.assign({ solid: 0, stayed: 1 }, o));
-function stayTick(dt) { if ((G.callT = (G.callT || 0) + dt) > 2.5) { G.callT = 0; sceneCalls(); } const S = G.stats.scn; if (S) for (const k in S) if (SCN[k] && SCN[k].stir) SCN[k].stir(dt, S[k]); }
+function stayTick(dt) { winkTick(dt); if ((G.callT = (G.callT || 0) + dt) > 2.5) { G.callT = 0; sceneCalls(); } const S = G.stats.scn; if (S) for (const k in S) if (SCN[k] && SCN[k].stir) SCN[k].stir(dt, S[k]); }
 /* what the remembered scenes do overnight */
 function sceneNights() { const S = G.stats.scn; if (S) for (const k in S) if (SCN[k] && SCN[k].night) SCN[k].night(S[k]); }
 UI.remember = k => { toast(SCN[k].n, ['heart'], 'You will remember this'); if (SCN[k].stay) later(1.2, () => hint(SCN[k].stay)); };

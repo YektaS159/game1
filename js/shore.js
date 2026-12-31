@@ -216,6 +216,7 @@ Object.assign(ACTS, {
 /* ================= drawing the place ================= */
 /* the light itself, sweeping over sea and sand */
 function beam(l, X, Y, k) {
+  if (beamOut()) return;
   const x = ISLE.light[0] * 16 - X, y = ISLE.light[1] * 16 - 144 - Y, q = G.map.gloom || 0, a = reduceMotion && !q ? .5 : beamA(), far = q ? 1.62 : 1; if (!Isle.glow) { const c = Isle.glow = mkCanvas(2, 2); c.g = l.createRadialGradient(0, 0, 8, 0, 0, 980); c.g.addColorStop(0, 'rgba(255,238,190,.95)'); c.g.addColorStop(.25, 'rgba(255,226,160,.5)'); c.g.addColorStop(1, 'rgba(255,214,140,0)'); }
   l.save(); l.translate(x, y); l.scale(far, .78 * far); l.fillStyle = Isle.glow.g; for (const s of Isle.hold ? [0] : [0, Math.PI]) for (const [w, v] of [[.15, .3], [.085, .45]]) { l.globalAlpha = v * k; l.beginPath(); l.moveTo(0, 0); l.arc(0, 0, 980, a + s - w, a + s + w); l.closePath(); l.fill(); } l.restore(); const s = lightSprite(52, 'warm'); l.globalAlpha = k; l.drawImage(s, Math.round(x - s.width / 2), Math.round(y - s.height / 2));
 }
