@@ -79,6 +79,7 @@ function equipBetter() {
   const B = UI.better, i = B ? P.inv.indexOf(B.s) : -1; if (i < 0) return false; const s = P.inv[i], I = IT(s); UI.offer(null); if (I.type === 'armor') { wear(i); return true; }
   const j = P.inv.findIndex((q, k) => k < 10 && q && q !== s && ITEMS[q.id].fam === I.fam); if (j < 0) return false; P.inv[i] = P.inv[j]; P.inv[j] = s; P.hot = j; P.atk = null; sfx('clang'); burst(P.x, P.y, 14, 'spark', 14, 80); recalc(); Bus.emit('inv'); return true;
 }
+const eatText = I => [[0, 'health'], [1, 'energy']].filter(([i]) => I.eat[i]).map(([i, w]) => `${I.eat[i] > 0 ? '+' : ''}${I.eat[i]} ${w}`).join(', ') || esc(I.desc || '');
 const buffText = b => Object.keys(b).filter(k => k !== 't').map(k => ({ atk: `+${Math.round(b.atk * 100)}% damage`, def: `${b.def > 0 ? '+' : ''}${b.def} armour`, spd: `+${Math.round(b.spd * 100)}% speed`, swim: `swim for ${b.swim > .7 ? 'much' : 'a good deal'} longer`, regen: `heals ${b.regen} a second`, fish: 'easier fishing', burn: 'attacks burn', chill: 'attacks chill', crit: `+${Math.round(b.crit * 100)}% critical`, leech: `heals ${b.leech} a hit`, hp: `+${b.hp} health`, undead: `+${Math.round(b.undead * 100)}% damage to the dead` }[k])).join(', ') + ` for ${b.t < 60 ? b.t + ' seconds' : Math.round(b.t / 60) + ' min'}`;
 
 /* ---- farm ---- */
@@ -219,7 +220,7 @@ function ripeNear() {
 function interactTarget() {
   const m = G.map, tx = P.x + Math.cos(P.aim) * 12, ty = P.y + Math.sin(P.aim) * 10; let best = null, bd = 1e9; const tryIt = (o, d, k) => { if (d < bd) { bd = d; best = { k, o }; } };
   for (const a of m.actors) { if (a === P || a.dead) continue; if (a.kind === 'npc' || a.kind === 'bot' || a.kind === 'animal' || a.kind === 'peer') { const d = dist(a.x, a.y, P.x, P.y); if (d < 34) tryIt(a, d - (a.kind === 'npc' ? 14 : a.kind === 'animal' ? 4 : 0), a.kind); } }
-  m.near(P.x, P.y, 60, p => { if (!p.act || (ACTS[p.act] && ACTS[p.act].when && !ACTS[p.act].when(p))) return; const d = p.box ? Math.hypot(Math.max(p.bb[0] - P.x, 0, P.x - p.bb[2]), Math.max(p.bb[1] - P.y, 0, P.y - p.bb[3])) + 4 : dist(p.x, p.y, P.x, P.y) - p.r; if (d < 22) tryIt(p, d + (p.act === 'pick' ? -10 : 0), 'prop'); });
+  m.near(P.x, P.y, 60, p => { if (!p.act || (ACTS[p.act] && ACTS[p.act].when && !ACTS[p.act].when(p))) return; const d = p.box ? Math.hypot(Math.max(p.bb[0] - P.x, 0, P.x - p.bb[2]), Math.max(p.bb[1] - P.y, 0, P.y - p.bb[3])) + 4 : dist(p.x, p.y, P.x, P.y) - p.r; if (d < (p.reach || 22)) tryIt(p, d + (p.act === 'pick' ? -10 : 0), 'prop'); });
   if (m === G.world) { const c = ripeNear(); if (c) tryIt(c, -20, 'crop'); }
   if (!best && G.bout && loafReady()) return { k: 'loaf', o: {} }; if (!best && Pet.a && !P.wep && dist(Pet.a.x, Pet.a.y, P.x, P.y) < 24) return { k: 'pet', o: Pet.a };
   return best;

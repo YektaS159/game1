@@ -98,7 +98,7 @@ function drawSail() {
 /* ================= coming and going ================= */
 /* the boat at the end of Tobin's pier */
 function mooring() {
-  G.world.boat = G.world.add({ id: propId++, k: 'mooring', x: boatSpot[0] * 16, y: boatSpot[1] * 16, spr: () => sailboat(isleS().boat ? 1 : 0, 0), anim: f => sailboat(isleS().boat ? 1 : 0, isleS().boat && !reduceMotion ? Math.floor(G.clock * 4) & 3 : 0), r: 46, solid: 0, act: 'sail', box: [-52, -22, 108, 24] });
+  G.world.boat = G.world.add({ id: propId++, k: 'mooring', x: boatSpot[0] * 16, y: boatSpot[1] * 16, spr: () => sailboat(isleS().boat ? 1 : 0, 0), anim: f => sailboat(isleS().boat ? 1 : 0, isleS().boat && !reduceMotion ? Math.floor(G.clock * 4) & 3 : 0), r: 46, solid: 0, act: 'sail', reach: 46, box: [-52, -22, 108, 24] });
 }
 const tideWords = () => { const q = Tide.at(), s = clockOf(q.left); return [`The sands are dry for another ${s}.`, 'The sea is coming in over the sands now.', `The sea covers the sands for another ${s}.`, 'The sea is going out now, and the sands will soon be dry.'][q.k]; };
 const clockOf = s => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -139,7 +139,7 @@ function splashStep(a) { const deep = swims(a); sfx(deep ? 'stroke' : 'wade', a.
 /* worn out in deep water: the sea is in no hurry, and puts you back where you started */
 function washUp() { if (G.fadeDir || P.dead) return; sfx('sinkin'); fadeTo(() => { P.x = LANDING[0]; P.y = LANDING[1]; P.dp = 0; P.vx = P.vy = P.kx = P.ky = 0; P.hp = Math.max(1, Math.round(P.hp - P.maxHp * .1)); P.en = P.maxEn * .35; for (const b of P.party) { b.x = P.x + rnd.range(-12, 12); b.y = P.y + 6; b.dp = 0; } G.cam.x = P.x; G.cam.y = P.y; Tide.wet = Tide.L; hint('You come round on the jetty, with a crab in your boot.'); }); }
 /* creatures that belong to one state of the tide come up out of it, and go back down */
-function riseUp(m) { m.cd = 1.1; if (Tide.depth(m.x, m.y) > .04) { m.rise = .9; ring(m.x, m.y, 3, 24, .55, '#e8f7fa', 2); burst(m.x, m.y, 2, 'foam', 14, 70, { up: 130 }); sfx('splash', m.x, m.y, .6); } else burst(m.x, m.y, 2, 'dust', 8, 50, { up: 60 }); }
+function riseUp(m) { m.cd = 1.1; if (m.D.sneak) { m.mood = 1; return; } if (Tide.depth(m.x, m.y) > .04) { m.rise = .9; ring(m.x, m.y, 3, 24, .55, '#e8f7fa', 2); burst(m.x, m.y, 2, 'foam', 14, 70, { up: 130 }); sfx('splash', m.x, m.y, .6); } else burst(m.x, m.y, 2, 'dust', 8, 50, { up: 60 }); }
 function sinkAway(s, W) { for (let i = s.live.length - 1; i >= 0; i--) { const m = s.live[i]; if (m.dead || m.puppet || m.boss || m.state !== 'idle' && m.tgt && dist(m.x, m.y, P.x, P.y) < 260) continue; burst(m.x, m.y, 2, 'foam', 10, 46, { up: 60 }); sfx('sinkin', m.x, m.y, .5); const k = W.actors.indexOf(m); if (k >= 0) W.actors.splice(k, 1); s.live.splice(i, 1); } s.seen = 1; }
 function tideSay(k) {
   const out = OUTSIDE.has(G.region), S = (t, s) => out && !UI.modal ? bannerText(t, s) : chat('sys', `${t}. ${s}.`);
@@ -225,8 +225,8 @@ function isleImage(m) {
   for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) { const t = m.tile(x, y), d = L - landH(m, x * 16 + 8, y * 16 + 8); g.fillStyle = !HIGH[t] && t !== T.PLANK && d > .02 ? d > .75 ? '#1d3f7d' : d > .4 ? '#2f66a6' : d > .15 ? '#4c91c4' : '#8cc3d4' : C[t] || '#3a79bd'; g.fillRect(x, y, 1, 1); }
   for (const p of m.props) if (p.k === 'house') { g.fillStyle = p.act === 'cot' ? '#ffffff' : '#8c2f34'; g.fillRect(Math.round(p.x / 16) - 1, Math.round(p.y / 16) - 3, 4, 3); } return c;
 }
-function isleMap(p, dot, tx) {
+function isleMap(p, dot, tx, lab, fs) {
   const m = G.map, S = isleS(), leg = p.querySelector('.leg'), key = (c, t) => `<i style="background:${c}"></i>${t} `; if (leg) leg.innerHTML = key('#fff', 'You') + key('#ffd84a', 'Quest') + key('#8fe6ff', 'Boat home') + key('#ff5ad0', 'Boss lair') + key('#e5543e', 'Dig here') + key('#7fe06a', 'Party') + key('#5ab8ff', 'Player');
-  for (const [n, l, x, y] of [['Knell', 'Safe', 55, 76], ['The Drowned Mile', '12-16', 66, 51], ['Chapel Bank', '17', 35, 38], ['The Choir Stalls', '14', 17, 33], ['The Good Intent', '17-19', 88, 38], ['Knell Abbey', '18-23', 62, 7], ['Sea garden', '', 80, 66]]) { tx(n, x * 16, y * 16, 20, '#fff3d0'); if (l) tx(l === 'Safe' ? l : 'Lv ' + l, x * 16, y * 16 + 46, 16, '#f4ca4b'); }
-  dot(m.boat.x, m.boat.y, '#8fe6ff', 9); if (S.dig) dot(S.dig[0], S.dig[1], '#e5543e', 9); for (const s of m.spawns) if (s.boss) dot(s.x, s.y, G.stats.bosses[s.t] ? '#8a4a78' : '#ff5ad0', 9); for (const a of m.actors) if (a.kind === 'npc' && a.mark) dot(a.x, a.y, '#ffd84a', 9); else if (a.kind === 'peer') dot(a.x, a.y, '#5ab8ff', 8); for (const b of P.party) dot(b.x, b.y, '#7fe06a', 7); if (Guide.goal) { dot(Guide.goal.x, Guide.goal.y, '#ffd84a', 13); tx(Guide.goal.n, Guide.goal.x, Guide.goal.y - 40, 18, '#ffd84a'); }
+  for (const [n, l, x, y] of [['Knell', 'Safe', 55, 76], ['The Drowned Mile', '12-16', 66, 51], ['Chapel Bank', '16-18', 35, 38], ['The Choir Stalls', '12', 17, 33], ['The Good Intent', '16-18', 88, 38], ['Knell Abbey', '18-24', 62, 7], ['Sea garden', '', 80, 66]]) lab(n, l && l !== 'Safe' ? 'Lv ' + l : l, x, y, 25);
+  dot(m.boat.x, m.boat.y, '#8fe6ff', 9); if (S.dig) dot(S.dig[0], S.dig[1], '#e5543e', 9); for (const s of m.spawns) if (s.boss) dot(s.x, s.y, G.stats.bosses[s.t] ? '#8a4a78' : '#ff5ad0', 9); for (const a of m.actors) if (a.kind === 'npc' && a.mark) dot(a.x, a.y, '#ffd84a', 9); else if (a.kind === 'peer') dot(a.x, a.y, '#5ab8ff', 8); for (const b of P.party) dot(b.x, b.y, '#7fe06a', 7); if (Guide.goal) { dot(Guide.goal.x, Guide.goal.y, '#ffd84a', 13); tx(Guide.goal.n, Guide.goal.x, Guide.goal.y - 40, fs(23), '#ffd84a'); }
 }

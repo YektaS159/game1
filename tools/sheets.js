@@ -78,3 +78,10 @@ SHEETS.stand = function (cv, s) { this.grid(cv, s, [standBack(), '\n', standFron
 SHEETS.isle = function (cv, s) {
   this.grid(cv, s, [lighthouse(), lighthouse(true), hullhouse(), hullhouse(true), '\n', houseSprite('fishA'), houseSprite('fishB', true), houseSprite('reeve'), propSprite('rose'), '\n', propSprite('wreck'), propSprite('whale'), '\n', ...[0, 1, 2, 3].map(f => wayPole(f, f % 3)), ...['gauge', 'pillar', 'pillarB', 'pillarC', 'cross', 'knellbell', 'seaaltar', 'moor', 'potstack', 'netrack', 'washing', 'driftlog', 'kelpheap', 'anchor', 'thrift', 'marramtuft', 'gorse', 'crabrock'].map(propSprite)], 640, 4, '#8c9a78');
 };
+SHEETS.drowned = function (cv, s) {
+  const it = [], ALL = [['i', 0], ['i', 1], ['w', 1], ['w', 2], ['a', 0], ['a', 1]]; for (let v = 0; v < 4; v++) { for (const [a, f] of ALL) it.push(beast('hermit', { key: 'h' + v + 0, v }, a, f)); it.push(beast('hermit', { key: 'h' + v + 1, v, hide: 1 }, 'i', 0), beast('hermit', { key: 'h' + v + 1, v, hide: 1 }, 'i', 1), '\n'); }
+  for (const [a, f] of [['w', 0], ['w', 1], ['a', 0], ['a', 1]]) it.push(beast('eel', null, a, f)); for (const f of [0, 1]) it.push(beast('eel', { key: 'flop', flop: 1 }, 'w', f)); it.push('\n');
+  for (const o of [null, { key: 'sp', spoon: 1 }]) for (const [a, f] of [['w', 0], ['w', 1], ['w', 2], ['w', 3], ['a', 0], ['a', 1]]) it.push(beast('gull', o, a, f)); it.push('\n'); for (const [a, f] of [['w', 0], ['w', 1], ['w', 2], ['a', 0], ['a', 1]]) it.push(beast('wisp', null, a, f));
+  for (const k of ['anchorp', 'curl']) for (const a of [0, .8, 2.4]) it.push(projSprite(k, a)); it.push('\n'); for (const l of ['monk', 'sailor', 'bosun']) for (const v of [0, 1, 2]) it.push(body(LOOKS[l], v, 0, 2)); for (const t of ['oar', 'anchor', 'censer']) for (const a of [0, -.78, 2.4]) it.push(heldSprite({ type: t, m: 'iron', k: t === 'anchor' ? 1.45 : 1 }, a)); it.push(iconSprite(ITEMS.bower.ic));
+  this.grid(cv, s, it, 620, 3, '#b09a72');
+};

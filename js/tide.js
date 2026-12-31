@@ -123,7 +123,10 @@ function inWater(g, a, draw) {
 }
 /* the same for things: hide what is under, and draw a line of foam where the water meets them */
 const WLINE = new WeakMap();
-function foamRuns(s, row) { let M = WLINE.get(s); if (!M) WLINE.set(s, M = {}); if (M[row]) return M[row]; const d = s.getContext('2d').getImageData(0, row, s.width, 1).data, L = []; for (let x = 0, a = -1; x <= s.width; x++) { const on = x < s.width && d[x * 4 + 3] > 120; if (on && a < 0) a = x; else if (!on && a >= 0) { if (L.length && a - L[L.length - 1][1] < 5) L[L.length - 1][1] = x; else L.push([a, x]); a = -1; } } return M[row] = L; }
+function foamRuns(s, row) {
+  let M = WLINE.get(s); if (M) return M[row] || []; const W = s.width, d = s.getContext('2d').getImageData(0, 0, W, s.height).data; M = [];
+  for (let y = 0; y < s.height; y++) { const L = []; for (let x = 0, a = -1; x <= W; x++) { const on = x < W && d[(y * W + x) * 4 + 3] > 120; if (on && a < 0) a = x; else if (!on && a >= 0) { if (L.length && a - L[L.length - 1][1] < 5) L[L.length - 1][1] = x; else L.push([a, x]); a = -1; } } M.push(L); } WLINE.set(s, M); return M[row] || [];
+}
 function wetProp(g, p, s, x, y) {
   const d = Tide.L - p.hh, X = Math.round(x) - s.ax, Y = Math.round(y) - s.ay; if (p.float) { if (d < .05) return false; g.drawImage(s, X, Y + (reduceMotion ? 0 : Math.round(Math.sin(G.clock * 1.6 + p.x * .3) * 1.3))); g.globalAlpha = 1; return true; }
   if (p.dry || !(d > .03)) return false; const row = s.ay - sunkPx(d, 999); if (row < 2) { g.globalAlpha = 1; return true; } g.drawImage(s, 0, 0, s.width, row, X, Y, s.width, row); const w = reduceMotion ? 0 : Math.round(Math.sin(G.clock * 2.6 + p.x) * .5 + .5); g.fillStyle = '#e8f7fa';
