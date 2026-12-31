@@ -45,6 +45,7 @@ Plain scripts in `js/`, loaded in order by `index.html`. They share one scope, s
 | --- | --- |
 | `core`, `forge` | Maths, random numbers, input, saving, and the pixel drawing kit |
 | `people`, `beasts`, `props` | Every character, monster, building and tree, drawn in code |
+| `faces` | Portraits of the townsfolk with their moods, and what shopkeepers say over the counter |
 | `data`, `tales`, `goods` | Items, monsters, people and shops; quests; farm goods and castle orders |
 | `world`, `game`, `main` | The map, the rules of play, the main loop |
 | `combat`, `ai`, `fx`, `render` | Weapons, monsters and bosses, effects, drawing the frame |
