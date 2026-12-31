@@ -62,11 +62,11 @@ function dropItem(x, y, s, o = {}) { const a = rnd() * TAU; G.map.drops.push(Obj
 function eat(i) {
   const s = P.inv[i], I = IT(s); if (!I || !I.eat) return false; if (P.eatT > 0) return false;
   P.eatT = .7; sfx('eat'); P.hp = Math.min(P.maxHp, P.hp + I.eat[0]); P.en = Math.min(P.maxEn, P.en + I.eat[1]); if (I.eat[0]) floatText(P.x, P.y - 26, '+' + I.eat[0], '#a5e86a', 1); if (I.eat[1]) floatText(P.x + 6, P.y - 18, '+' + I.eat[1] + ' energy', '#fff3a8', 1);
-  if (I.buff) { const t = I.buff.t * (1 + (s.q || 0) * .25); P.buffs = P.buffs.filter(b => !ITEMS[b.id].drink !== !I.drink); P.buffs.push({ id: s.id, d: I.buff, t, max: t }); chat('sys', `${I.name}: ${buffText(I.buff)}.`); if (P.guide) P.guide.ate = 1; } burst(P.x, P.y, 16, 'heal', 8, 40, { grav: -30, up: 20 }); useSlot(i); recalc(); return true;
+  if (I.buff) { const t = I.buff.t * (1 + (s.q || 0) * .25); P.buffs = P.buffs.filter(b => ITEMS[b.id].cheer || !ITEMS[b.id].drink !== !I.drink); if (G.bout) { favour(3, 'Good idea!'); heckle('eat', .4); } P.buffs.push({ id: s.id, d: I.buff, t, max: t }); chat('sys', `${I.name}: ${buffText(I.buff)}.`); if (P.guide) P.guide.ate = 1; } burst(P.x, P.y, 16, 'heal', 8, 40, { grav: -30, up: 20 }); useSlot(i); recalc(); return true;
 }
 /* F: the sensible thing to eat right now, from anywhere in the bag */
 function bestFood() {
-  const hurt = P.maxHp - P.hp, tired = P.maxEn - P.en, on = { a: 0, b: 0 }; for (const b of P.buffs) on[ITEMS[b.id].drink ? 'b' : 'a'] = b; let best = -1, bs = 0;
+  const hurt = P.maxHp - P.hp, tired = P.maxEn - P.en, on = { a: 0, b: 0 }; for (const b of P.buffs) if (!ITEMS[b.id].cheer) on[ITEMS[b.id].drink ? 'b' : 'a'] = b; let best = -1, bs = 0;
   P.inv.forEach((s, i) => { const I = IT(s); if (!I || !I.eat || I.type === 'fish') return; const [h, e] = I.eat, low = P.hp < P.maxHp * .6; let v = Math.min(h, hurt) * (low ? 3 : 1) + Math.min(e, tired) * (P.en < P.maxEn * .35 ? 1.4 : .5) - Math.max(0, h - hurt) * .2 - Math.max(0, e - tired) * .08; const cur = on[I.drink ? 'b' : 'a']; if (I.buff) v += !cur ? (low ? 12 : 46) * (1 + (I.buff.atk || 0) * 2) : cur.id === s.id ? -40 : -14; if (I.keep) v -= 30; if (I.type === 'crop') v -= I.val * .25; if (I.val > 300) v -= 12; if (v > bs) { bs = v; best = i; } }); return best;
 }
 function quickEat() { if (P.dead || G.fish) return; const i = bestFood(); if (i < 0) { hint(P.inv.some(s => s && ITEMS[s.id].eat) ? 'You are full and fighting fit.' : 'Nothing to eat. Cook something at a pot, or buy a meal at the Sleeping Boar.'); sfx('no'); return; } eat(i); }
@@ -79,7 +79,7 @@ function equipBetter() {
   const B = UI.better, i = B ? P.inv.indexOf(B.s) : -1; if (i < 0) return false; const s = P.inv[i], I = IT(s); UI.offer(null); if (I.type === 'armor') { wear(i); return true; }
   const j = P.inv.findIndex((q, k) => k < 10 && q && q !== s && ITEMS[q.id].fam === I.fam); if (j < 0) return false; P.inv[i] = P.inv[j]; P.inv[j] = s; P.hot = j; P.atk = null; sfx('clang'); burst(P.x, P.y, 14, 'spark', 14, 80); recalc(); Bus.emit('inv'); return true;
 }
-const buffText = b => Object.keys(b).filter(k => k !== 't').map(k => ({ atk: `+${Math.round(b.atk * 100)}% damage`, def: `${b.def > 0 ? '+' : ''}${b.def} armour`, spd: `+${Math.round(b.spd * 100)}% speed`, regen: `heals ${b.regen} a second`, fish: 'easier fishing', burn: 'attacks burn', chill: 'attacks chill', crit: `+${Math.round(b.crit * 100)}% critical`, leech: `heals ${b.leech} a hit`, hp: `+${b.hp} health`, undead: `+${Math.round(b.undead * 100)}% damage to the dead` }[k])).join(', ') + ` for ${Math.round(b.t / 60)} min`;
+const buffText = b => Object.keys(b).filter(k => k !== 't').map(k => ({ atk: `+${Math.round(b.atk * 100)}% damage`, def: `${b.def > 0 ? '+' : ''}${b.def} armour`, spd: `+${Math.round(b.spd * 100)}% speed`, regen: `heals ${b.regen} a second`, fish: 'easier fishing', burn: 'attacks burn', chill: 'attacks chill', crit: `+${Math.round(b.crit * 100)}% critical`, leech: `heals ${b.leech} a hit`, hp: `+${b.hp} health`, undead: `+${Math.round(b.undead * 100)}% damage to the dead` }[k])).join(', ') + ` for ${b.t < 60 ? b.t + ' seconds' : Math.round(b.t / 60) + ' min'}`;
 
 /* ---- farm ---- */
 const tIdx = (x, y) => y * G.map.w + x;
@@ -159,7 +159,7 @@ function placeItem(s) {
 function addPlaced(k, x, y, o = {}) {
   const W = G.world; if (k === 'sapling') { const p = W.add({ id: propId++, k: 'sapling', x, y, age: o.age || 0, spr: () => iconSprite(['sapling']), r: 3, solid: 0, placed: 'sapling', pk: k }); return p; }
   if (MACH[k]) { const M = MACH[k], p = { id: propId++, k: 'placed', pk: k, x, y, solid: 1, placed: k, act: 'work', r: M.r, tall: M.box ? 1 : 0, store: o.store || (M.days ? { d: 0 } : null), over: machOver }; if (M.box) p.box = M.box; p.spr = () => { const st = machState(p); return machSprite(k, st, st === 1 && k !== 'hive' && k !== 'press' ? Math.floor(G.clock * 4 + x) % 4 : 0); }; return W.add(p); }
-  const D = { sprinkler: { spr: () => iconSprite(['sprinkler']), r: 4 }, sprinkler2: { spr: () => propSprite('sprinkler2'), r: 7 }, goldturnip: { spr: () => propSprite('goldturnip'), r: 7, light: [0, -20, 34, 'warm'] }, scarecrow: { spr: () => beast('scarecrow', null, 'i', Math.floor(G.clock * 1.4) % 2), r: 5, act: 'crow' }, chest: { spr: () => propSprite('chest'), r: 7, act: 'store', store: o.store || new Array(24).fill(null) }, torch: { anim: torchSpr, r: 3, light: [0, -20, 66, 'fire'] }, fence: { spr: () => fence('h'), r: 6 } }[k];
+  const D = { sprinkler: { spr: () => iconSprite(['sprinkler']), r: 4 }, sprinkler2: { spr: () => propSprite('sprinkler2'), r: 7 }, goldturnip: { spr: () => propSprite('goldturnip'), r: 7, light: [0, -20, 34, 'warm'] }, goldgoose: { spr: () => propSprite('goldgoose'), r: 7, light: [0, -20, 34, 'warm'] }, champflag: { spr: () => propSprite('champflag'), r: 4 }, scarecrow: { spr: () => beast('scarecrow', null, 'i', Math.floor(G.clock * 1.4) % 2), r: 5, act: 'crow' }, chest: { spr: () => propSprite('chest'), r: 7, act: 'store', store: o.store || new Array(24).fill(null) }, torch: { anim: torchSpr, r: 3, light: [0, -20, 66, 'fire'] }, fence: { spr: () => fence('h'), r: 6 } }[k];
   return W.add(Object.assign({ id: propId++, k: 'placed', pk: k, x, y, solid: 1, placed: k === 'fence' ? 'fencei' : k }, D));
 }
 
@@ -178,7 +178,7 @@ function newDay(pass) {
   }
   const ab = absDay(); G.regrow = G.regrow.filter(q => { if (q.d > ab || dist(q.a[0] === +q.a[0] ? q.a[0] : q.a[1], q.a[1], P.x, P.y) < 0) return true; if (onLists((q.k === 'tree' ? q.a[1] : q.a[0]) / 16, (q.k === 'tree' ? q.a[2] : q.a[1]) / 16)) return false; if (q.k === 'tree') addTree(W, ...q.a); else if (q.k === 'rock') addRock(W, ...q.a); else if (q.k === 'weed') addWeed(W, ...q.a); else if (q.k === 'bush') addBush(W, ...q.a); else if (q.k === 'log') W.add({ id: propId++, k: 'log', x: q.a[0], y: q.a[1], spr: logSpr, r: 9, solid: 1, hp: 60 }); else if (q.k === 'crate') deco(W, 'crate', q.a[0] / 16, q.a[1] / 16, { r: 7, hp: 14, k: 'crate', loot: 1 }); return false; });
   for (const p of W.props.slice()) if (p.pk === 'sapling' && ++p.age >= 4) { W.remove(p); addTree(W, 'oak', p.x, p.y, rnd.int(0, 11)); }
-  rep.eggs = 0; for (const a of G.animals) { a.days = (a.days || 0) + 1; if (a.fed || G.season < 3) { if (a.days >= ANIMALS[a.k].days) { a.ready = 1; rep.eggs++; } } a.pet = 0; } spawnForage(); P.gift = {}; G.today = {}; P.hp = P.maxHp; P.en = pass ? P.maxEn * .5 : P.maxEn; P.water = 24 + (P.inv.filter(s => s && ITEMS[s.id].tool === 'can').reduce((a, s) => Math.max(a, ITEMS[s.id].tier), 0)) * 16; for (const s of W.spawns) if (!s.boss) s.timer = 0; refreshAnimals(); goodsDay(rep); recalc(); saveGame(); return rep;
+  rep.eggs = 0; for (const a of G.animals) { a.days = (a.days || 0) + 1; if (a.fed || G.season < 3) { if (a.days >= ANIMALS[a.k].days) { a.ready = 1; rep.eggs++; } } a.pet = 0; } spawnForage(); P.gift = {}; G.today = {}; P.hp = P.maxHp; P.en = pass ? P.maxEn * .5 : P.maxEn; P.water = 24 + (P.inv.filter(s => s && ITEMS[s.id].tool === 'can').reduce((a, s) => Math.max(a, ITEMS[s.id].tier), 0)) * 16; for (const s of W.spawns) if (!s.boss) s.timer = 0; refreshAnimals(); goodsDay(rep); listsMorning(rep); recalc(); saveGame(); return rep;
 }
 function spawnForage() {
   const W = G.world; for (const p of W.props.filter(p => p.k === 'forage')) W.remove(p); const sea = G.season, tries = 900; let n = 0;
@@ -220,11 +220,12 @@ function interactTarget() {
   for (const a of m.actors) { if (a === P || a.dead) continue; if (a.kind === 'npc' || a.kind === 'bot' || a.kind === 'animal' || a.kind === 'peer') { const d = dist(a.x, a.y, P.x, P.y); if (d < 34) tryIt(a, d - (a.kind === 'npc' ? 14 : a.kind === 'animal' ? 4 : 0), a.kind); } }
   m.near(P.x, P.y, 60, p => { if (!p.act || (ACTS[p.act] && ACTS[p.act].when && !ACTS[p.act].when(p))) return; const d = p.box ? Math.hypot(Math.max(p.bb[0] - P.x, 0, P.x - p.bb[2]), Math.max(p.bb[1] - P.y, 0, P.y - p.bb[3])) + 4 : dist(p.x, p.y, P.x, P.y) - p.r; if (d < 22) tryIt(p, d + (p.act === 'pick' ? -10 : 0), 'prop'); });
   if (m === G.world) { const c = ripeNear(); if (c) tryIt(c, -20, 'crop'); }
+  if (!best && G.bout && loafReady()) return { k: 'loaf', o: {} }; if (!best && Pet.a && !P.wep && dist(Pet.a.x, Pet.a.y, P.x, P.y) < 24) return { k: 'pet', o: Pet.a };
   return best;
 }
 const ACTNAME = { sleep: 'Sleep', bin: 'Shipping crate', mine: 'Enter the Old Delve', mineup: 'Climb up', minedown: 'Climb down', way: 'Waystone', board: 'Notice board', water: 'Water', forge: 'Forge', cook: 'Cook', store: 'Open chest', loot: 'Open', pick: 'Pick' };
-function interact() {
-  if (P.dead || G.fish) return; const t = interactTarget(); if (!t) return false; const o = t.o;
+function interact(second) {
+  if (P.dead || G.fish) return; const t = interactTarget(); if (!t || second && t.k === 'loaf') return false; const o = t.o; if (t.k === 'loaf') return throwLoaf(); if (t.k === 'pet') { patPet(o); return true; }
   if (t.k === 'crop') return harvestAt(o[0], o[1]);
   if (t.k === 'npc') { o.aim = Math.atan2(P.y - o.y, P.x - o.x); UI.talk(o.npc); return true; } if (t.k === 'bot') { UI.botTalk(o); return true; } if (t.k === 'peer') { UI.peerTalk && UI.peerTalk(o); return true; }
   if (t.k === 'animal') { const A = ANIMALS[o.type]; if (o.src && o.src.ready) { o.src.ready = 0; o.src.days = 0; giveItem(A.gives, 1, { q: rnd() < (o.src.love || 0) * .01 ? 1 : 0 }); sfx('harvest'); addXP('farming', 12); } if (o.src && !o.src.pet) { o.src.pet = 1; o.src.love = Math.min(50, (o.src.love || 0) + 5); o.emo = ['heart', 1.6]; } sfx({ chicken: 'cluck', cow: 'moo', sheep: 'baa' }[o.type]); return true; }

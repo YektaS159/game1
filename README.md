@@ -46,6 +46,7 @@ Plain scripts in `js/`, loaded in order by `index.html`. They share one scope, s
 | `world`, `game`, `main` | The map, the rules of play, the main loop |
 | `combat`, `ai`, `fx`, `render` | Weapons, monsters and bosses, effects, drawing the frame |
 | `straw` | The Straw King: his art, his fight, his scythe and the nights he walks |
+| `lists`, `champs`, `bout` | The tourney grounds: ring, crowd and tents; the three champions; how a bout runs, its favour, bets and prizes |
 | `audio`, `ambient` | Music, sound effects, and the living soundscape |
 | `net`, `friends` | Multiplayer, trading and parties |
 | `ui`, `market`, `guide`, `title` | Panels, the boards and stores, tips and arrows, the title screen |
@@ -56,11 +57,11 @@ Saves live in the browser under `hh.save.v1`. New versions must keep reading old
 
 These need Node and Playwright. They drive the real page with time sped up. Run them side by side, because each one opens its own browser.
 
-- `node tools/play.js farm,fight,town,panels,goods,straw 1280 720` saves screenshots to `/tmp`.
-- `node tools/soak.js weapons,bosses,mobs,mine,farm,save,death,raid,fish,roam,bots,goods,quests,straw` simulates every system.
-- `node tools/coop.js meet,walk,look,pack,camps,social,mine,drop,fall,boss,king,raid` joins several copies of the game on a pretend network.
+- `node tools/play.js farm,fight,town,panels,goods,straw,tourney 1280 720` saves screenshots to `/tmp`.
+- `node tools/soak.js weapons,bosses,mobs,mine,farm,save,death,raid,fish,roam,bots,goods,quests,straw,tourney` simulates every system.
+- `node tools/coop.js meet,walk,look,pack,camps,social,mine,drop,fall,boss,king,raid,ring,crowd` joins several copies of the game on a pretend network.
 - `node tools/firstrun.js` plays the guided first morning from a new game.
 - `node tools/story.js sword 60` plays an hour of story and prints the pacing.
-- `node tools/phone.js 390 844` checks the phone layout.
+- `node tools/phone.js 390 844` checks the phone layout. Add `lists` for the tourney grounds.
 - `node tools/listen.js` measures how loud every scene is.
 - `node tools/sheet.js people out.png 3` renders the sprite sheets.

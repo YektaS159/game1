@@ -57,6 +57,9 @@ const TIPS = {
   scythe: { ic: ['sheaf'], when: () => P.wep && FAM[ITEMS[P.wep.id].fam].reaps && G.map === G.world, say: () => 'That scythe works for a living. Swing it through ripe crops and they come along home with you.' },
   crown: { ic: ['strawcrown'], when: () => countItem('strawcrown') > 0 && inFarm(P.x >> 4, P.y >> 4), say: () => G.world.props.some(p => p.pk === 'scarecrow') ? 'Stand by the scarecrow after eight in the evening to put the crown on him. Be ready.' : 'The crown wants a scarecrow on your land, and an evening after eight.', slot: () => G.world.props.some(p => p.pk === 'scarecrow') ? -1 : barSlot(I => I.id === 'scarecrow') },
   guise: { ic: ['crow'], now: 1, when: () => G.map.actors.some(a => a.guise && dist(a.x, a.y, P.x, P.y) < 260), say: () => 'One of these scarecrows is him. Watch for the eyes that light up, and hit that one.' },
+  lists: { ic: ['laurel'], when: () => P.lvl >= 5 && P.done.boar && !(G.stats.lists && G.stats.lists.ever) && G.map === G.world && P.combat <= 0, say: () => 'The Lists have opened to you: a fighting ring just south-east of town, with a crowd, champions and prizes. Your first bout is free.', at: () => [RING.l - 8, RING.gy] },
+  bout: { ic: ['rose'], now: 1, when: () => G.bout && G.bout.stage === 'fight' && G.bout.w === 1 && G.bout.t > 2, say: () => 'The pink bar is the crowd. Quick kills and rolling through blows please them, and they pay for it.' },
+  gooseb: { ic: ['bread'], now: 1, when: () => !!gooseHere() && G.bout.t > 5, say: () => countItem('bread') ? `No goose walks past bread. ${Input.touch ? 'Tap <b>Throw</b>' : 'Press ' + KB('E') + ' to throw some'}, then hit her while she eats.` : 'No goose walks past bread. Wait for a loaf from the crowd, then hit her while she eats.' },
   rain: { ic: ['held', { type: 'can', m: 'copper' }], when: () => G.rain && G.map === G.world && G.time < 12 * 60, say: () => 'Rain waters your crops for you today.' }
 };
 
@@ -107,7 +110,7 @@ Guide.draw = g => {
   if (!Guide.marks.length || G.map !== G.world) return; const k = reduceMotion ? 0 : Math.round(Math.abs(Math.sin(G.clock * 4)) * 2); for (const [x, y] of Guide.marks) { const a = x * 16 - View.cx - k, b = y * 16 - View.cy - k, z = 16 + k * 2; g.fillStyle = 'rgba(255,216,74,.2)'; g.fillRect(a + k, b + k, 16, 16); for (const [c, o] of [['#1a1120', 1], ['#ffd84a', 0]]) { g.fillStyle = c; for (const [i, j, w, h] of [[0, 0, 5, 2], [0, 0, 2, 5], [z - 5, 0, 5, 2], [z - 2, 0, 2, 5], [0, z - 2, 5, 2], [0, z - 5, 2, 5], [z - 5, z - 2, 5, 2], [z - 2, z - 5, 2, 5]]) g.fillRect(a + i + o, b + j + o, w, h); } }
 };
 Guide.over = (o, u) => {
-  const m = Guide.at ? { x: Guide.at[0], y: Guide.at[1] } : Guide.goal; if (!m) return; const [sx, sy] = toScreen(m.x, m.y), W = View.c.width, H = View.c.height, d = dist(m.x, m.y, P.x, P.y);
+  const m = Guide.at ? { x: Guide.at[0], y: Guide.at[1] } : Guide.goal; if (!m || G.bout) return; const [sx, sy] = toScreen(m.x, m.y), W = View.c.width, H = View.c.height, d = dist(m.x, m.y, P.x, P.y);
   if (sx < 0 || sy < 0 || sx > W || sy > H) { arrowTo(o, m.x, m.y, '#ffd84a', u, 0, String(Math.round(d / 16))); return; } if (!Guide.at && (m.mob || m.npc || (m.wide && d < 60))) return; /* those carry their own marks */
   pointDown(o, sx, sy - (Guide.at ? 4 : m.wide ? 10 : 26) * View.S, u);
 };

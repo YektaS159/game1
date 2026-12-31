@@ -202,6 +202,7 @@ const BLANK = (() => { let c; return () => c || (c = Object.assign(mkCanvas(1, 1
 function standing(m, tx, ty, v, flip, i) { const s = hash2(i, tx | 0, 77), l = CROWDLOOKS[Math.floor(hash2(tx | 0, ty | 0, i + 9) * CROWDLOOKS.length)]; return m.add({ id: propId++, k: 'fan', x: tx * 16, y: ty * 16, r: 0, box: [-8, -8, 16, 8], solid: 0, spr: BLANK, over(g, p, x, y) { if (!Crowd.on || s > Crowd.full * 1.15) return; const [q, dy] = mood(s, p.x, p.y - RING.cy), c = fan(l, v, q, flip); g.drawImage(c, Math.round(x) - c.ax, Math.round(y) - c.ay - dy); } }); }
 
 /* ================= the ground itself ================= */
+REG.lists = { name: 'The Lists', lvl: '5+', music: 'meadow' };
 const LISTBOX = [107, 132.8, 132.6, 157.4], onLists = (tx, ty) => tx >= LISTBOX[0] && tx < LISTBOX[2] && ty >= LISTBOX[1] && ty < LISTBOX[3];
 const RAILS = { west: [], east: [] };
 function buildLists(m) {
@@ -217,7 +218,7 @@ function buildLists(m) {
   for (let x = RING.x0; x < RING.x1; x++) rail('rail', x * 16 + 8, RING.b + 8, () => railH(x - RING.x0), [-8, -10, 16, 10]);
   for (const [x, y, c] of [[RING.l - 5, RING.gy0 * 16 + 1, 'red'], [RING.l - 5, RING.gy1 * 16 + 5, 'blue'], [RING.r + 5, RING.gy0 * 16 + 1, 'black'], [RING.r + 5, RING.gy1 * 16 + 5, 'black']]) rail('post', x, y, () => gatePost(c), [-5, -7, 10, 8]);
   for (const [x, y, c] of [[RING.l - 5, RING.y0 * 16 + 18, 'gold'], [RING.r + 5, RING.y0 * 16 + 18, 'gold'], [RING.l - 5, RING.b + 9, 'blue'], [RING.r + 5, RING.b + 9, 'red'], [RING.l + 80, RING.b + 9, 'red'], [RING.cx, RING.b + 9, 'gold'], [RING.r - 80, RING.b + 9, 'blue']]) m.add({ id: propId++, k: 'flag', x, y, r: 0, solid: 0, spr: () => pennant(0, c), anim: f => pennant(reduceMotion ? 0 : f, c) });
-  for (const [x, y] of [[RING.l + 12, RING.t + 20], [RING.r - 12, RING.t + 20], [RING.l + 12, RING.b - 8], [RING.r - 12, RING.b - 8]]) m.add({ id: propId++, k: 'brazier', x, y, r: 5, solid: 1, spr: () => brazierSpr(0), anim: brazierSpr, lampy: 1, light: [0, -24, 104, 'fire'] });
+  for (const [x, y] of [[RING.l + 12, RING.t + 20], [RING.r - 12, RING.t + 20], [RING.l + 12, RING.b - 8], [RING.r - 12, RING.b - 8]]) m.add({ id: propId++, k: 'brazier', x, y, r: 5, solid: 0, spr: () => brazierSpr(0), anim: brazierSpr, lampy: 1, light: [0, -24, 104, 'fire'] });
   /* the camp behind it */
   deco(m, 'listsign', 107.6, 141.3, { r: 8, act: 'sign', text: 'THE LISTS. Bouts daily, wet or dry. Winners by the blue tent. Everybody else by the white one.' });
   m.add({ id: propId++, k: 'pav', x: 111.8 * 16, y: 156 * 16, spr: PAVS.prize, box: [-34, -24, 68, 24], solid: 1, tall: 1, act: 'prizes', lampy: 1, light: [0, -20, 70, 'warm'] }); m.add({ id: propId++, k: 'pav', x: 118.2 * 16, y: 156 * 16, spr: PAVS.leech, box: [-34, -24, 68, 24], solid: 1, tall: 1, act: 'patch', lampy: 1, light: [0, -20, 64, 'warm'] });
