@@ -186,7 +186,7 @@ function fan(look, v, pose, flip) {
 }
 /* what one of them is doing this instant: [pose, height off the bench] */
 function mood(s, x, y) {
-  const t = G.clock, c = Crowd.cheer, W = Crowd.wave; if (W && Math.abs(x - W.x) < 24 + Math.abs(y) * .1) return [2, reduceMotion ? 0 : 5];
+  const t = G.clock, c = Crowd.cheer, W = Crowd.wave; if (Crowd.hop > 0) return [Crowd.clap ? 2 : 0, reduceMotion ? 0 : Math.round(Math.sin(Crowd.hop * Math.PI) * 4)]; if (W && Math.abs(x - W.x) < 24 + Math.abs(y) * .1) return [2, reduceMotion ? 0 : 5];
   if (Crowd.boo > .12 && s < .3 + Crowd.boo * .6) return [3, 0]; const q = Math.sin(t * (4.4 + s * 3.4) + s * 57); if (c > .06 && q > 1 - c * 1.9) return [s * 13 % 1 < .5 ? 1 : 2, reduceMotion ? 0 : Math.round(Math.abs(q) * (1 + c * 4))]; return [0, !reduceMotion && Math.sin(t * (.8 + s) + s * 31) > .86 ? 1 : 0];
 }
 /* three rows of seats, filled once: x from the middle of the stand, who sits there, how early they turn up */
@@ -195,8 +195,9 @@ const BOXSEATS = [['anselm', -25], ['rosamund', 0], ['isolde', 25]];
 /* between bouts a few people sit about: fewer in the rain, and nobody at night */
 const standFill = () => { if (Crowd.on || Crowd.keep) return Crowd.full; const h = G.time / 60; return Crowd.full * clamp(Math.min((h - 6.5) / 1.5, (22 - h) / 2), 0, 1) * (G.rain ? .3 : 1); };
 function drawStand(g, p, x, y) {
-  const F = standFill(); x = Math.round(x); y = Math.round(y); const row = (L, feet) => { for (const f of L) { if (f.h > F) continue; const [m, dy] = mood(f.s, f.x + p.x, feet), c = fan(f.who ? NPCS[f.who].look : CROWDLOOKS[f.l], 0, m); g.drawImage(c, 0, 0, FANW, FANY - 4, x + f.x - FANX, y + feet - dy - FANY, FANW, FANY - 4); } }, W2 = STANDW / 2;
-  row(SEATS[2], -46); g.drawImage(standRise(), x - W2, y - 52); row(SEATS[1], -28); g.drawImage(standRise(), x - W2, y - 35); row(SEATS[0], -10);
+  const F = standFill(); x = Math.round(x); y = Math.round(y); /* cast: people whom a scene has put in particular seats */
+  const K = Crowd.cast, put = (c, X, feet, dy) => g.drawImage(c, 0, 0, FANW, FANY - 4, x + X - FANX, y + feet - dy - FANY, FANW, FANY - 4), row = (L, feet, r) => { for (const f of L) { if (f.h > F || K && K.some(q => q.r === r && Math.abs(q.x - f.x) < 10)) continue; const [m, dy] = mood(f.s, f.x + p.x, feet); put(fan(f.who && !K ? NPCS[f.who].look : CROWDLOOKS[f.l], 0, m), f.x, feet, dy); } if (K) for (const q of K) if (q.r === r) { const [m, dy] = mood(q.s || .5, q.x + p.x, feet); put(fan(q.look, 0, q.m ?? m), q.x, feet, q.dy ?? dy); } }, W2 = STANDW / 2;
+  row(SEATS[2], -46, 2); g.drawImage(standRise(), x - W2, y - 52); row(SEATS[1], -28, 1); g.drawImage(standRise(), x - W2, y - 35); row(SEATS[0], -10, 0);
   if (Crowd.on) for (const [who, u] of BOXSEATS) { const [m, dy] = mood(u / 60 + .5, 1e4 + u, 0), c = fan(NPCS[who].look, 0, Crowd.cheer > .5 ? m : m === 3 ? 3 : 0); g.drawImage(c, 0, 0, FANW, FANY - 3, x + u - FANX, y - 48 - (dy >> 1) - FANY, FANW, FANY - 3); }
   const f = standFront(); g.drawImage(f, x - f.ax, y - f.ay); const lift = Math.round(clamp(Crowd.gates[0], 0, 1) * 27); g.drawImage(portcullis(), 0, lift, 42, 31 - lift, x - 21, y - 31, 42, 31 - lift); const r = standRoof(); g.drawImage(r, x - r.ax, y - r.ay);
 }
