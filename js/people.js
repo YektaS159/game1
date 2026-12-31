@@ -204,6 +204,8 @@ function bodyFrame(look, v, f, arms) {
   });
   const helm = look.helm && HELMS[look.helm];
   if (helm && look.helm !== 'none') { p.part(q => helm(q, v, look.race === 'goblin' ? b - 3 : b, look.helmR)); if (look.eyeGlow && v !== 2) { p.rect(v ? 3 : -3, -21 + b, 2, 1, look.eyeGlow); if (!v) p.rect(2, -21 + b, 2, 1, look.eyeGlow); } }
+  /* a very long scarf */
+  if (look.wrapR) { const c = look.wrapR, s = sw * .8; p.part(q => { q.ell(v === 1 ? .6 : 0, -14.8 + b, v === 1 ? 4.8 : 5.4, 2.1, c, { b: .08 }); const [x, l] = v === 2 ? [2.6, 11] : v === 1 ? [-1.6, 11.4] : [-3.2, 11.6]; q.poly([[x - 1.6, -14 + b], [x + 1.6, -14 + b], [x + 1.8 - s, -14 + l + b], [x - 1.8 - s, -14 + l + b]], c, .7); for (let i = 0; i < 4; i++) q.rect(Math.round(x - 1.6 - s * i / 4), Math.round(-12 + i * 2.7 + b), 3, 1, R.cream[3]); }); }
   if (v === 1 && arms >= 2) sideArm(1);
   p.outline();
   if (look.ghost) for (let i = 0; i < p.c.length; i++) if (p.c[i]) p.c[i] = (mixc(p.c[i], look.ghost, .55) & 0xffffff | 0xb0000000) >>> 0;

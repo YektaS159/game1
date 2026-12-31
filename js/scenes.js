@@ -192,10 +192,11 @@ function openScene(k, again) {
 }
 /* step a figure along: how far it has gone moves its legs */
 function walked(a, d) { if (d <= .02) return; const w = Math.floor(a.walk / 3); a.walk += d / 5.6; a.moving = .12; if (Math.floor(a.walk / 3) !== w && a.human && a.look && !a.hushed) stepOn(G.map.tile(a.x >> 4, a.y >> 4), a.me ? .9 : .45); }
+function alongPath(a, dt, s) { let left = a.v * dt; while (a.path.length && left > 0) { const [x, y] = a.path[0], d = dist(a.x, a.y, x, y); if (d <= left) { a.x = x; a.y = y; left -= d; a.path.shift(); walked(a, d); if (!a.path.length && a.endF != null && s) s.face(a, a.endF); } else { a.x += (x - a.x) / d * left; a.y += (y - a.y) / d * left; if (!a.still) a.aim = Math.atan2(y - a.y, x - a.x); walked(a, left); left = 0; } } }
 function stepCast(s, dt) {
   for (const a of s.cast) {
     if (a.moving > 0) a.moving -= dt; if (a.sayT > 0) a.sayT -= dt; if (a.emo) { a.emo[2] += dt; if ((a.emo[1] -= dt) <= 0) a.emo = null; } if (a.jmp) { const j = a.jmp; j[0] += dt; const u = j[0] / j[1]; a.z = u >= 1 ? 0 : Math.sin(u * Math.PI) * j[2]; if (u >= 1) a.jmp = null; }
-    if (a.atk) { a.atk.t += dt; if (a.atk.t >= a.atk.dur) a.atk = null; } let left = a.v * dt; while (a.path.length && left > 0) { const [x, y] = a.path[0], d = dist(a.x, a.y, x, y); if (d <= left) { a.x = x; a.y = y; left -= d; a.path.shift(); walked(a, d); if (!a.path.length && a.endF != null) s.face(a, a.endF); } else { a.x += (x - a.x) / d * left; a.y += (y - a.y) / d * left; if (!a.still) a.aim = Math.atan2(y - a.y, x - a.x); walked(a, left); left = 0; } }
+    if (a.atk) { a.atk.t += dt; if (a.atk.t >= a.atk.dur) a.atk = null; } alongPath(a, dt, s);
     if (a.tick) a.tick(a, dt);
   }
 }
@@ -242,8 +243,8 @@ function drawScenePic() { const s = G.scn, g = View.b, k = View.S, o = View.g; g
 Object.assign(SFX, { gallop(v) { for (let i = 0; i < 4; i++) for (const [d, k] of [[0, .8], [.09, 1], [.17, .7]]) { hiss(.05, .2 * v * k * (1 - i * .18), 'lowpass', 520, 130, 1, i * .34 + d); tone('sine', 120, 62, .06, .16 * v * k * (1 - i * .18), i * .34 + d); } }, emo(v) { tone('triangle', 620, 930, .07, .07 * v); } });
 
 /* ================= what stays, and the book of memories ================= */
-/* a scene can leave something behind: SCN[k].dress(W, saved) puts it in the valley, SCN[k].stir(dt, saved) keeps it going, SCN[k].night(saved) runs each morning */
-function sceneStays() { if (!G.world) return; guestsGo(); for (const p of G.world.props.filter(p => p.stayed)) G.world.remove(p); for (const k in G.stats && G.stats.scn || {}) if (SCN[k] && SCN[k].dress) SCN[k].dress(G.world, G.stats.scn[k]); }
+/* a scene can leave something behind: SCN[k].dress(W, saved) puts it in the valley (and bare() takes away what is not a thing), SCN[k].stir(dt, saved) keeps it going, SCN[k].night(saved) runs each morning */
+function sceneStays() { if (!G.world) return; guestsGo(); for (const k in SCN) if (SCN[k].bare) SCN[k].bare(); for (const p of G.world.props.filter(p => p.stayed)) G.world.remove(p); for (const k in G.stats && G.stats.scn || {}) if (SCN[k] && SCN[k].dress) SCN[k].dress(G.world, G.stats.scn[k]); }
 const stayProp = (k, x, y, o) => deco(G.world, k, x, y, Object.assign({ solid: 0, stayed: 1 }, o));
 function stayTick(dt) { if ((G.callT = (G.callT || 0) + dt) > 2.5) { G.callT = 0; sceneCalls(); } const S = G.stats.scn; if (S) for (const k in S) if (SCN[k] && SCN[k].stir) SCN[k].stir(dt, S[k]); }
 /* what the remembered scenes do overnight */

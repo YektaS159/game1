@@ -180,7 +180,9 @@ const FACES = {
   }]
 };
 /* the finished picture. Anybody without a portrait of their own gets their little figure, blown up */
+const FACEALT = {};
 function faceArt(k, look, m = 0, open = 0, shut = 0) {
+  if (FACEALT[k]) k = FACEALT[k]() || k;
   const key = k && FACES[k] ? `${k}|${m}|${open}|${shut}` : null; if (key && FACEC.has(key)) return FACEC.get(key);
   const F = key && FACES[k], bg = new Px(FW, FW).at(0, 0, 0, 1); if (F) { let b = FACEC.get('bg' + F[0]); if (!b) { b = new Px(FW, FW).at(0, 0, 0, 1); SCENES[F[0]](b); b.tint(R.night[1], .26); FACEC.set('bg' + F[0], b); } bg.stamp(b, 0, 0); const p = new Px(FW, FW).at(0, 0, 0, 1); F[1](p, m, open, shut); p.outline(.86); bg.stamp(p, 0, 0); const c = bg.canvas(); FACEC.set(key, c); return c; }
   wash(bg, R.leafD, (x, y) => .74 - y * .004); const c = bg.canvas(), g = c.getContext('2d'); if (look) { const s = body(look, 0, 0, 2), z = 2.6; g.imageSmoothingEnabled = false; g.drawImage(s, 36 - s.ax * z, 101 - s.ay * z, s.width * z, s.height * z); } return c;

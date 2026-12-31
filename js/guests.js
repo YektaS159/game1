@@ -69,7 +69,7 @@ Object.assign(LOOKS, {
 const GUESTS = {};
 function guest(id, on, make) {
   const W = G.world; let a = GUESTS[id]; if (a && (!on || a.W !== W)) { const i = a.W.actors.indexOf(a); if (i >= 0) a.W.actors.splice(i, 1); if (a.pr && a.pr.map) a.pr.map.remove(a.pr); delete GUESTS[id]; a = null; }
-  if (on && !a) { const D = make(); a = castBody(D.look, Object.assign({ team: 2, guest: id, W }, D)); a.x = D.at[0] * 16; a.y = D.at[1] * 16; if (D.face != null) a.aim = FACING[D.face] ?? D.face; W.actors.push(a); a.pr = deco(W, 'i_none', D.at[0], D.at[1], { solid: 0, spr: () => NOSPR, act: 'guest', gst: a, r: 7 }); GUESTS[id] = a; }
+  if (on && !a) { const D = make(), o = Object.assign({ team: 2, guest: id, W }, D); a = D.type ? castBeast(D.type, D.opt, o) : castBody(D.look, o); a.x = D.at[0] * 16; a.y = D.at[1] * 16; if (D.face != null) a.aim = FACING[D.face] ?? D.face; W.actors.push(a); if (D.words) a.pr = deco(W, 'i_none', D.at[0], D.at[1], { solid: 0, spr: () => NOSPR, act: 'guest', gst: a, r: 7 }); GUESTS[id] = a; }
   return a;
 }
 const NOSPR = sprite('nothing', 1, 1, 0, 0, () => { }, { ot: 0 });
