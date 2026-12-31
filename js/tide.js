@@ -4,12 +4,17 @@
 T.FLAT = 20; EL[T.FLAT] = 2;
 const TIDE = { out: 135, inn: 30, high: 105, ebb: 30, all: 300, lo: .05, hi: .8, ankle: .06, wade: .2, swim: .46 };
 const Tide = {
-  off: 0, L: TIDE.lo, wet: TIDE.lo, k: 0, left: 99, n: 0,
+  off: 0, L: TIDE.lo, wet: TIDE.lo, k: 0, left: 99, n: 0, ask: null,
   /* k: 0 out, 1 coming in, 2 in, 3 going out. left: seconds until it changes. n: which tide this is, counted since 1970 */
   at(now = Date.now() / 1000 + Tide.off) {
-    const n = Math.floor(now / TIDE.all), t = now - n * TIDE.all, a = TIDE.out, b = a + TIDE.inn, c = b + TIDE.high, k = t < a ? 0 : t < b ? 1 : t < c ? 2 : 3;
+    const n = Math.floor(now / TIDE.all), t = now - n * TIDE.all, a = TIDE.out, b = a + TIDE.inn, c = b + TIDE.high, k = t < a ? 0 : t < b ? 1 : t < c ? 2 : 3, e = Tide.ask;
+    /* somebody asked for it a little early, in the right hat. It stays the longer for it, and by the next one the clock is right again */
+    if (e && now >= e.at && now < e.till) { const u = now - e.at, m = e.n * TIDE.all; return e.k === 1 ? u < TIDE.inn ? { n: e.n, k: 1, left: TIDE.inn - u, L: lerp(TIDE.lo, TIDE.hi, smooth(u / TIDE.inn)) } : { n: e.n, k: 2, left: m + c - now, L: TIDE.hi } : u < TIDE.ebb ? { n: e.n, k: 3, left: TIDE.ebb - u, L: lerp(TIDE.hi, TIDE.lo, smooth(u / TIDE.ebb)) } : { n: e.n + 1, k: 0, left: m + TIDE.all + a - now, L: TIDE.lo }; }
     return { n, k, left: [a, b, c, TIDE.all][k] - t, L: k === 0 ? TIDE.lo : k === 2 ? TIDE.hi : k === 1 ? lerp(TIDE.lo, TIDE.hi, smooth((t - a) / TIDE.inn)) : lerp(TIDE.hi, TIDE.lo, smooth((t - c) / TIDE.ebb)) };
   },
+  /* can it be told now, and if not, why not? all: any time will do, and not only the last minute */
+  hears(all) { const now = Date.now() / 1000 + Tide.off, q = Tide.at(now), e = Tide.ask; return q.k & 1 ? 'moving' : e && now >= e.at && now < e.till ? 'told' : q.left > 60 && !all ? 'early' : null; },
+  tell(all) { const why = Tide.hears(all); if (why) return why; const now = Date.now() / 1000 + Tide.off, q = Tide.at(now), k = q.k ? 3 : 1; Tide.ask = { at: now, n: q.n, k, till: q.n * TIDE.all + (k === 1 ? TIDE.out + TIDE.inn : TIDE.all) }; return null; },
   set(dt) { const q = Tide.at(), was = Tide.k; Tide.n = q.n; Tide.k = q.k; Tide.left = q.left; Tide.L = q.L; Tide.wet = q.L > Tide.wet ? q.L : Math.max(q.L, Tide.wet - dt * .012); return was !== q.k; },
   /* how deep the water is on a spot: 0 is dry land */
   depth(px, py, m = G.map) { if (!m || !m.hc) return 0; const t = m.tile(px >> 4, py >> 4); return t === T.PLANK || HIGH[t] ? 0 : Math.max(0, Tide.L - landH(m, px, py)); }

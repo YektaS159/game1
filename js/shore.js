@@ -143,7 +143,7 @@ function riseUp(m) { m.cd = 1.1; if (m.D.sneak) { m.mood = 1; return; } if (Tide
 function sinkAway(s, W) { for (let i = s.live.length - 1; i >= 0; i--) { const m = s.live[i]; if (m.dead || m.puppet || m.boss || m.state !== 'idle' && m.tgt && dist(m.x, m.y, P.x, P.y) < 260) continue; burst(m.x, m.y, 2, 'foam', 10, 46, { up: 60 }); sfx('sinkin', m.x, m.y, .5); const k = W.actors.indexOf(m); if (k >= 0) W.actors.splice(k, 1); s.live.splice(i, 1); } s.seen = 1; }
 function tideSay(k) {
   const out = OUTSIDE.has(G.region), S = (t, s) => out && !UI.modal ? bannerText(t, s) : chat('sys', `${t}. ${s}.`);
-  if (k === 'bell') { sfx('knell', null, null, knellFrom()); later(1.5, () => G.map && G.map.isle && sfx('knell', null, null, knellFrom() * .8)); S('The bell under the sea is ringing', out ? 'Twenty seconds until the tide turns. Get to high ground' : 'The tide is about to turn'); }
+  if (k === 'bell') { sfx('knell', null, null, knellFrom()); later(1.5, () => G.map && G.map.isle && sfx('knell', null, null, knellFrom() * .8)); reeveBlows(); S('The bell under the sea is ringing', out ? 'Twenty seconds until the tide turns. Get to high ground' : 'The tide is about to turn'); }
   else if (k === 1) S('The tide is coming in', G.region === 'abbey' ? 'You will be cut off here for two minutes' : 'The sands are going under'); else if (k === 3) chat('sys', 'The tide is going out again.'); else if (k === 0) chat('sys', 'Low tide. The sands are open, and there will be things lying about on them.');
 }
 function isleTick(dt) {
@@ -201,8 +201,8 @@ Object.assign(ACTS, {
     }
   },
   gauge: {
-    label: () => 'Read the tide post', fn(p) {
-      const S = isleS(), n = Tide.at().n, q = P.quests.stakes; sfx('ui'); hint(`${p.name}. ${tideWords()}`); if (!q || p.gi < 0) return; if (!S.stk || S.stk.n !== n) { const had = S.stk && S.stk.got.length; S.stk = { n, got: [] }; if (had && q.p[0] < 5) later(1.4, () => hint('The sea has wiped the chalk off the others. Start again from here.')); }
+    label: p => reeveHat() && !Tide.hears(reeveOff()) && !unread(p) ? Tide.at().k ? 'Tell the sea to go out' : 'Tell the sea to come in' : 'Read the tide post', fn(p) {
+      const S = isleS(), n = Tide.at().n, q = P.quests.stakes; if (reeveHat() && !unread(p) && tellSea(p)) return; sfx('ui'); hint(`${p.name}. ${tideWords()}`); if (!q || p.gi < 0) return; if (!S.stk || S.stk.n !== n) { const had = S.stk && S.stk.got.length; S.stk = { n, got: [] }; if (had && q.p[0] < 5) later(1.4, () => hint('The sea has wiped the chalk off the others. Start again from here.')); }
       if (!S.stk.got.includes(p.gi)) { S.stk.got.push(p.gi); burst(p.x, p.y, 20, 'bone', 6, 40); sfx('tick'); } if (q.p[0] < 5) { q.p[0] = S.stk.got.length; questTick('stakes'); }
     }
   },

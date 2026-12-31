@@ -65,7 +65,7 @@ Object.assign(HELLO, {
   perran: 'You are four minutes late or one minute early. Perran, tide-reeve. I tell the sea when. It has never once argued. You might learn something from it.'
 });
 const perranSays = () => { const q = Tide.at(), s = clockOf(q.left); return [`Out, and staying out for ${s}. I will ring when it is coming back. When you hear the bell, walk. When you see the water, run.`, 'Coming in. Look at it go. Lovely. Stand further back.', `In. It will be in for ${s}. You can swim it if you are young and foolish, and I see that you are at least one of those.`, 'Going out. Let it finish. It hates being rushed.'][q.k]; };
-NPCS.perran.extra = () => [['What is the tide doing?', () => UI.talk('perran', perranSays())]];
+NPCS.perran.extra = () => [['What is the tide doing?', () => UI.talk('perran', reeveOff() ? 'I have no idea. It is wonderful.' : perranSays(), reeveOff() ? 1 : 0)]];
 NPCS.merewen.extra = () => G.map.isle ? [['Could I sleep here?', () => ACTS.cot.fn()]] : [];
 
 /* ================= what they need doing ================= */
