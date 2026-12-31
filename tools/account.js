@@ -1,5 +1,5 @@
 /* One pretend account store shared by several pretend devices and people, with delays, failures and answers that get lost on the way.
-   Used by tools/vault.js (farms) and tools/post.js (the Roll of Honour, letters and parcels). */
+   Used by tools/vault.js (farms). */
 const { chromium } = require('playwright'); const path = require('path'); const inject = require('./auto.js');
 const URL = 'file://' + path.join(__dirname, '..', 'index.html').replace(/\\/g, '/');
 /* the account itself lives here, outside every page */
@@ -28,7 +28,7 @@ class Device {
   ev(f, a) { return this.p.evaluate(f, a); }
   until(f, a, t = 9000) { return this.p.waitForFunction(f, a, { timeout: t }).then(() => true, () => false); }
   /* a new farm, with a number of gold to tell versions apart */
-  async fresh(gold, name = 'Ada') { await this.ev(([g, n]) => { startGame(null, { name: n, look: heroLook(Title.opt), weapon: 'sword' }); timers.length = 0; P.gold = g; }, [gold, name]); await this.idle(); await this.earn(gold); }
+  async fresh(gold, name = 'Ada') { await this.ev(([g, n]) => { startGame(null, { name: n, look: heroLook(Title.opt), cls: 'melee' }); timers.length = 0; P.gold = g; }, [gold, name]); await this.idle(); await this.earn(gold); }
   async go() { await this.p.click('#tc'); await this.until(() => G.mode === 'play'); await this.idle(); }
   /* ten minutes of play. Pushes wait three seconds between them, so the page is told that the last one is long ago */
   async earn(gold, push = 1) { await this.ev(([g, n]) => { if (UI.modal && UI.modal !== 'clash') UI.close(); P.gold = g; G.played += 600; Vault.act = Date.now() + 1; Vault.calm(); saveGame(n); }, [gold, push]); if (push) await this.idle(); }
