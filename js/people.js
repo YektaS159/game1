@@ -102,6 +102,7 @@ function drawFace(p, look, v, b) {
     if (v === 0) { p.ell(0, -16.2 + b, 5.6, big ? 4.6 : 3, r, { clip: (x, y) => y > -.6 || Math.abs(x) > 4.4 }); p.rect(-1, -17 + b, 2, 1, sk[1]); }
     else p.ell(2.4, -16 + b, 4.4, big ? 4.6 : 3, r, { clip: (x, y) => y > -1 });
   }
+  if (look.tache && v !== 2) { if (v) p.rect(2, -18 + b, 5, 1, R.black[1]).rect(1, -19 + b, 1, 1, R.black[1]); else p.rect(-4, -18 + b, 8, 1, R.black[1]).rect(-5, -19 + b, 1, 1, R.black[1]).rect(4, -19 + b, 1, 1, R.black[1]); }
   if (look.scar && v === 0) p.line(3, -22 + b, 1, -18 + b, R.red[3]);
   if (look.mask && v !== 2) p.rect(v ? 0 : -6, -18 + b, v ? 7 : 12, 4, (i, j) => (look.maskR || R.black)[j === 0 ? 2 : 1]);
 }
