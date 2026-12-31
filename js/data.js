@@ -198,7 +198,7 @@ const RECIPES = [
   { out: 'torch', n: 2, at: 'hand', need: { wood: 1, goo: 1 }, sk: 'smithing', lvl: 1 }, { out: 'fencei', n: 2, at: 'hand', need: { wood: 1 }, sk: 'smithing', lvl: 1 }, { out: 'chest', at: 'hand', need: { wood: 30 }, sk: 'smithing', lvl: 1 },
   { out: 'scarecrow', at: 'hand', need: { wood: 20, fiber: 10, coal: 1 }, sk: 'farming', lvl: 2 }, { out: 'fert', n: 2, at: 'hand', need: { bone: 1 }, sk: 'farming', lvl: 1 }, { out: 'speedfert', n: 3, at: 'hand', need: { goo: 2, fiber: 2 }, sk: 'farming', lvl: 3 },
   { out: 'sprinkler', at: 'hand', need: { bar_copper: 1, bar_iron: 1 }, sk: 'farming', lvl: 4 }, { out: 'bomb', n: 2, at: 'hand', need: { coal: 2, ore_copper: 3 }, sk: 'mining', lvl: 4 }, { out: 'tonic', at: 'hand', need: { herb: 2 }, sk: 'cooking', lvl: 2 },
-  { out: 'roast', at: 'cook', need: { meat: 1 }, sk: 'cooking', lvl: 1 }, { out: 'bread', at: 'cook', need: { barley: 2 }, sk: 'cooking', lvl: 1 }, { out: 'stew', at: 'cook', need: { turnip: 2, meat: 1 }, sk: 'cooking', lvl: 2 }, { out: 'chowder', at: 'cook', need: { any_fish: 2, leek: 1 }, sk: 'cooking', lvl: 3 },
+  { out: 'roast', at: 'cook', need: { meat: 1 }, sk: 'cooking', lvl: 1 }, { out: 'bread', at: 'cook', need: { barley: 2 }, sk: 'cooking', lvl: 1 }, { out: 'stew', at: 'cook', need: { turnip: 2, meat: 1 }, sk: 'cooking', lvl: 1 }, { out: 'chowder', at: 'cook', need: { any_fish: 2, leek: 1 }, sk: 'cooking', lvl: 3 },
   { out: 'ale', at: 'cook', need: { barley: 3, hops: 1 }, sk: 'cooking', lvl: 4 }, { out: 'cheese', at: 'cook', need: { milk: 1 }, sk: 'cooking', lvl: 3 }, { out: 'pie', at: 'cook', need: { strawberry: 2, barley: 1, egg: 1 }, sk: 'cooking', lvl: 5 }, { out: 'gourdsoup', at: 'cook', need: { gourd: 1, garlic: 1 }, sk: 'cooking', lvl: 6 },
   { out: 'moontea', at: 'cook', need: { moonpetal: 1, herb: 1 }, sk: 'cooking', lvl: 8 }, { out: 'emberbroth', at: 'cook', need: { emberroot: 1, meat: 2 }, sk: 'cooking', lvl: 10 },
   { out: 'bar_copper', at: 'forge', need: { ore_copper: 4, coal: 1 }, sk: 'smithing', lvl: 1 }, { out: 'bar_iron', at: 'forge', need: { ore_iron: 4, coal: 1 }, sk: 'smithing', lvl: 4 }, { out: 'bar_steel', at: 'forge', need: { bar_iron: 1, coal: 3 }, sk: 'smithing', lvl: 8 }, { out: 'bar_moon', at: 'forge', need: { ore_moon: 4, coal: 2 }, sk: 'smithing', lvl: 13 }, { out: 'bar_ember', at: 'forge', need: { ore_ember: 4, coal: 3, embers: 1 }, sk: 'smithing', lvl: 19 }
@@ -230,6 +230,21 @@ const NPCS = {
   hesper: { name: 'Old Hesper', role: 'Hedge-witch', x: 149.4, y: 147, shop: 'witch', look: L_({ skinR: R.skinD, hair: 'long', hairR: R.white, top: 'robe', topR: R.night, helm: 'wizard', helmR: R.teal }), loves: ['bloodthistle', 'ecto'], likes: ['goo', 'herb', 'mush', 'fang'], talk: ['Don\'t mind the frogs. They\'re paid staff.', 'Moonpetal opens for those who plant it at night. Or at noon. It\'s not fussy, I just like the drama.', 'I\'m not lost. The road is.'] },
   pip: { name: 'Pip', role: 'Stablehand', x: 111, y: 129, shop: 'stable', look: L_({ skinR: R.skinA, hair: 'short', hairR: R.orange, top: 'tunic', topR: R.yellow, k: .86 }), loves: ['carrot', 'pie'], likes: ['berry', 'milk', 'egg'], talk: ['This one\'s called Thunder. She\'s scared of thunder.', 'If you talk to chickens they lay better. Fact.', 'I\'m going to be a knight. Or a cheese.'] }
 };
+/* the first thing each of them ever says to you, and what they say when you come back with news */
+const HELLO = {
+  rosamund: 'So the letter reached you. I am Rosamund, and this is a castle, in the sense that it has a flag. Mud to the elbows, I see. That is either very good news or very bad.',
+  marta: 'A new face! Marta Fenwick. I sell seeds, gossip and a small amount of advice. The advice is free, because it is mostly about carrots.',
+  odo: 'Odo. Smith.',
+  isolde: 'Isolde Vane, captain of the Watch. The Watch is me, two lads and a dog. The dog is the best of us.',
+  garrick: 'Welcome to the Sleeping Boar! First rule, no swords on the table. Second rule, somebody has to keep the first rule, so behave.',
+  anselm: 'Peace to you, friend. I keep the lamp lit and the bell rung. If you ever wake up on my floor, you died. Briefly.',
+  bram: 'Bram Cooper, carpenter. If it is made of wood and still standing, I built it. If it fell down, that was my cousin.',
+  wren: 'Quiet... Fine, it flew off. I am Wren. I look after Whisperwood, and it looks back.',
+  tobin: 'Mind the edge, it is wet on the other side. Tobin Reed. I would shake your hand, but mine smells of herring.',
+  hesper: 'You walked all this way on purpose? How refreshing. Sit. Not there. That is Gerald.',
+  pip: 'Are you a hero? You are a bit short. That is fine, so am I. I am Pip! I do the horses.'
+};
+const NEWS = ['You have the look of someone with news.', 'Back already? Then it is done, or you forgot something.', 'Well? Go on, show me.', 'I heard you coming. You walk like good news.'];
 const SHOPS = {
   seeds: { name: 'Seeds & Sundries', season: 1, list: ['fert', 'speedfert', 'sapling'] },
   smith: { name: "Odo's Forge", list: ['sword0', 'axe0', 'halberd0', 'hammer0', 'dagger0', 'flail0', 'helm0', 'chest0', 'boots0', 'sword1', 'axe1', 'halberd1', 'hammer1', 'dagger1', 'flail1', 'coal', 'ore_copper', 'ore_iron'] },

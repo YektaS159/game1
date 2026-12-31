@@ -42,7 +42,7 @@ const sameStack = (s, id, q) => s && s.id === id && (s.q || 0) === (q || 0) && I
 function giveItem(id, n = 1, o = {}) {
   const I = ITEMS[id]; if (!I) return n; let left = n;
   for (const s of P.inv) if (left && sameStack(s, id, o.q) && s.n < I.stack) { const k = Math.min(left, I.stack - s.n); s.n += k; left -= k; }
-  for (let i = 0; i < P.inv.length && left > 0; i++) if (!P.inv[i]) { const k = Math.min(left, I.stack); P.inv[i] = Object.assign({ id, n: k }, o.q ? { q: o.q } : 0, o.aff ? { aff: o.aff } : 0, o.up ? { up: o.up } : 0); left -= k; }
+  for (let i = 0; i < P.inv.length && left > 0; i++) if (!P.inv[i]) { const k = Math.min(left, I.stack); P.inv[i] = Object.assign({ id, n: k }, o.q ? { q: o.q } : 0, o.aff ? { aff: o.aff } : 0, o.up ? { up: o.up } : 0); left -= k; if (I.type === 'weapon' || I.type === 'armor') UI.offer(P.inv[i]); }
   if (left < n && !o.quiet) { toast((n - left > 1 ? (n - left) + ' ' : '') + itemName({ id, q: o.q }), I, null, o.q && I.type !== 'crop' ? RAR[o.q] : I.uniq ? RAR[4] : null); } Bus.emit('inv'); return left;
 }
 const matches = (s, id) => s && (id === 'any_fish' ? ITEMS[s.id].type === 'fish' : s.id === id);
@@ -59,17 +59,38 @@ function dropItem(x, y, s, o = {}) { const a = rnd() * TAU; G.map.drops.push(Obj
 function eat(i) {
   const s = P.inv[i], I = IT(s); if (!I || !I.eat) return false; if (P.eatT > 0) return false;
   P.eatT = .7; sfx('eat'); P.hp = Math.min(P.maxHp, P.hp + I.eat[0]); P.en = Math.min(P.maxEn, P.en + I.eat[1]); if (I.eat[0]) floatText(P.x, P.y - 26, '+' + I.eat[0], '#a5e86a', 1); if (I.eat[1]) floatText(P.x + 6, P.y - 18, '+' + I.eat[1] + ' energy', '#fff3a8', 1);
-  if (I.buff) { P.buffs = P.buffs.filter(b => b.id !== s.id); P.buffs.push({ id: s.id, d: I.buff, t: I.buff.t, max: I.buff.t }); chat('sys', `${I.name}: ${buffText(I.buff)}.`); } burst(P.x, P.y, 16, 'heal', 8, 40, { grav: -30, up: 20 }); useSlot(i); recalc(); return true;
+  if (I.buff) { P.buffs = P.buffs.filter(b => b.id !== s.id); P.buffs.push({ id: s.id, d: I.buff, t: I.buff.t, max: I.buff.t }); chat('sys', `${I.name}: ${buffText(I.buff)}.`); if (P.guide) P.guide.ate = 1; } burst(P.x, P.y, 16, 'heal', 8, 40, { grav: -30, up: 20 }); useSlot(i); recalc(); return true;
+}
+/* F: the sensible thing to eat right now, from anywhere in the bag */
+function bestFood() {
+  const hurt = P.maxHp - P.hp, tired = P.maxEn - P.en, fed = P.buffs.some(b => b.d.atk || b.d.def > 0 || b.d.regen); let best = -1, bs = 0;
+  P.inv.forEach((s, i) => { const I = IT(s); if (!I || !I.eat || I.type === 'fish') return; const [h, e] = I.eat, low = P.hp < P.maxHp * .6; let v = Math.min(h, hurt) * (low ? 3 : 1) + Math.min(e, tired) * (P.en < P.maxEn * .35 ? 1.4 : .5) - Math.max(0, h - hurt) * .2 - Math.max(0, e - tired) * .08; if (I.buff && !P.buffs.some(b => b.id === s.id)) v += fed ? 4 : (low ? 12 : 46) * (1 + (I.buff.atk || 0) * 2); else if (I.buff) v -= 40; if (I.type === 'crop') v -= I.val * .25; if (I.val > 300) v -= 12; if (v > bs) { bs = v; best = i; } }); return best;
+}
+function quickEat() { if (P.dead || G.fish) return; const i = bestFood(); if (i < 0) { hint(P.inv.some(s => s && ITEMS[s.id].eat) ? 'You are full and fighting fit.' : 'Nothing to eat. Cook something at a pot, or buy a meal at the Sleeping Boar.'); sfx('no'); return; } eat(i); }
+/* G: put on, or take in hand, the last thing you found that beats what you use */
+function gearGain(s) {
+  const I = IT(s); if (!I) return null; if (I.type === 'armor') { if (I.lvl > P.sk.vitality.l) return null; if (I.slot === 'ring') return P.eq.ring ? null : 'Nothing on that finger yet'; const d = gearDef(s) - gearDef(P.eq[I.slot]); return d > .3 ? `+${d.toFixed(1)} armour` : null; }
+  if (I.type !== 'weapon') return null; const j = P.inv.findIndex((q, i) => i < 10 && q && q !== s && ITEMS[q.id].fam === I.fam); if (j < 0) return null; const d = wepDmg(s) / wepDmg(P.inv[j]) - 1; return d > .02 ? `+${Math.round(d * 100)}% damage` : null;
+}
+function equipBetter() {
+  const B = UI.better, i = B ? P.inv.indexOf(B.s) : -1; if (i < 0) return false; const s = P.inv[i], I = IT(s); UI.offer(null); if (I.type === 'armor') { wear(i); return true; }
+  const j = P.inv.findIndex((q, k) => k < 10 && q && q !== s && ITEMS[q.id].fam === I.fam); if (j < 0) return false; P.inv[i] = P.inv[j]; P.inv[j] = s; P.hot = j; P.atk = null; sfx('clang'); burst(P.x, P.y, 14, 'spark', 14, 80); recalc(); Bus.emit('inv'); return true;
 }
 const buffText = b => Object.keys(b).filter(k => k !== 't').map(k => ({ atk: `+${Math.round(b.atk * 100)}% damage`, def: `${b.def > 0 ? '+' : ''}${b.def} armour`, spd: `+${Math.round(b.spd * 100)}% speed`, regen: `heals ${b.regen} a second`, fish: 'easier fishing', burn: 'attacks burn' }[k])).join(', ') + ` for ${Math.round(b.t / 60)} min`;
 
 /* ---- farm ---- */
 const tIdx = (x, y) => y * G.map.w + x;
 const inFarm = (x, y) => G.map === G.world && x > FARM.x0 && x < FARM.x1 && y > FARM.y0 && y < FARM.y1;
+/* would the thing in hand do any good on this tile? */
+function usefulTile(x, y) {
+  const I = IT(held()), W = G.world; if (!I || G.map !== W) return true; const s = W.soil.get(tIdx(x, y)); if (I.type === 'seed') return !!s && !s.c; if (I.type === 'fert') return !!s && !s.f; if (I.tool === 'can') return !!s && !s.w;
+  if (I.tool === 'hoe') { const g = W.tile(x, y); return !s && inFarm(x, y) && (g === T.GRASS || g === T.DIRT) && (!Guide.marks.length || Guide.marks.some(m => m[0] === x && m[1] === y)) && !tileBusy(x, y); } return true;
+}
 function targetTile() {
   const px = P.x / 16, py = (P.y - 3) / 16, mx = G.mouse.wx / 16, my = G.mouse.wy / 16;
   if (!Input.touch && Math.abs(mx - px) < 1.9 && Math.abs(my - py) < 1.9) return [Math.floor(mx), Math.floor(my)];
-  return [Math.floor(px + Math.cos(P.aim) * 1.05), Math.floor(py + Math.sin(P.aim) * 1.05)];
+  const c = Math.cos(P.aim), s = Math.sin(P.aim), b = [Math.floor(px + c * 1.05), Math.floor(py + s * 1.05)]; if (!(Input.touch || Input.pad > 0) || usefulTile(b[0], b[1])) return b;
+  let best = null, bd = 1e9; /* thumbs cannot point at a tile, so take the nearest one that needs it */ for (let y = Math.floor(py) - 1; y <= Math.floor(py) + 1; y++) for (let x = Math.floor(px) - 1; x <= Math.floor(px) + 1; x++) if (usefulTile(x, y)) { const d = dist(x + .5, y + .5, px + c * .7, py + s * .7); if (d < bd) { bd = d; best = [x, y]; } } return best || b;
 }
 const tileBusy = (x, y) => !!G.map.near(x * 16 + 8, y * 16 + 8, 12, p => p.k !== 'mush' && (p.box ? p.bb[0] < x * 16 + 14 && p.bb[2] > x * 16 + 2 && p.bb[1] < y * 16 + 14 && p.bb[3] > y * 16 + 2 : (p.solid || p.k === 'weed' || p.placed) && Math.abs(p.x - x * 16 - 8) < 8 + p.r * .4 && Math.abs(p.y - 3 - y * 16 - 8) < 9));
 function toolArea(tier) { const [x, y] = targetTile(); const out = [[x, y]]; if (tier < 1) return out; const v = Math.abs(Math.cos(P.aim)) > Math.abs(Math.sin(P.aim)), dx = v ? sign(Math.cos(P.aim)) : 0, dy = v ? 0 : sign(Math.sin(P.aim)); for (let i = 1; i <= Math.min(2, tier); i++) out.push([x + dx * i, y + dy * i]); if (tier >= 2) for (const [a, b] of out.slice()) { out.push([a + (v ? 0 : 1), b + (v ? 1 : 0)]); if (tier >= 3) out.push([a - (v ? 0 : 1), b - (v ? 1 : 0)]); } return out; }
@@ -183,11 +204,16 @@ const upCost = s => { const I = IT(s), u = s.up || 0; return { gold: Math.round(
 function upgrade(s) { const c = upCost(s); if ((s.up || 0) >= 5 || P.gold < c.gold || countItem(c.bar) < c.n) { sfx('no'); return false; } gold(-c.gold); takeItem(c.bar, c.n); s.up = (s.up || 0) + 1; sfx('anvil'); burst(P.x, P.y, 14, 'spark', 26, 110); addXP('smithing', 20 + ITEMS[s.id].tier * 20); recalc(); Bus.emit('inv'); return true; }
 
 /* ---- interaction ---- */
+/* the ripe crop in reach: the one you point at, else the closest */
+function ripeNear() {
+  const m = G.world, ok = (x, y) => { const s = m.soil.get(tIdx(x, y)); return s && s.c && cropReady(s.c); }, t = targetTile(); if (ok(t[0], t[1])) return t; const cx = P.x >> 4, cy = P.y - 3 >> 4; let b = null, bd = 25;
+  for (let y = cy - 1; y <= cy + 1; y++) for (let x = cx - 1; x <= cx + 1; x++) if (ok(x, y)) { const d = dist(x * 16 + 8, y * 16 + 8, P.x, P.y - 3); if (d < bd) { bd = d; b = [x, y]; } } return b;
+}
 function interactTarget() {
   const m = G.map, tx = P.x + Math.cos(P.aim) * 12, ty = P.y + Math.sin(P.aim) * 10; let best = null, bd = 1e9; const tryIt = (o, d, k) => { if (d < bd) { bd = d; best = { k, o }; } };
   for (const a of m.actors) { if (a === P || a.dead) continue; if (a.kind === 'npc' || a.kind === 'bot' || a.kind === 'animal' || a.kind === 'peer') { const d = dist(a.x, a.y, P.x, P.y); if (d < 34) tryIt(a, d - (a.kind === 'npc' ? 14 : a.kind === 'animal' ? 4 : 0), a.kind); } }
   m.near(P.x, P.y, 60, p => { if (!p.act) return; const d = p.box ? Math.hypot(Math.max(p.bb[0] - P.x, 0, P.x - p.bb[2]), Math.max(p.bb[1] - P.y, 0, P.y - p.bb[3])) + 4 : dist(p.x, p.y, P.x, P.y) - p.r; if (d < 22) tryIt(p, d + (p.act === 'pick' ? -10 : 0), 'prop'); });
-  if (m === G.world) for (const [x, y] of [targetTile(), [P.x >> 4, P.y - 3 >> 4]]) { const s = m.soil.get(tIdx(x, y)); if (s && s.c && cropReady(s.c)) { tryIt([x, y], -20, 'crop'); break; } }
+  if (m === G.world) { const c = ripeNear(); if (c) tryIt(c, -20, 'crop'); }
   return best;
 }
 const ACTNAME = { sleep: 'Sleep', bin: 'Shipping crate', mine: 'Enter the Old Delve', mineup: 'Climb up', minedown: 'Climb down', way: 'Waystone', board: 'Notice board', water: 'Water', forge: 'Forge', cook: 'Cook', store: 'Open chest', loot: 'Open', pick: 'Pick' };

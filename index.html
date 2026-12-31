@@ -49,13 +49,15 @@
     <button data-open="bag" aria-label="Bag">Bag</button><button data-open="craft" aria-label="Craft">Craft</button><button data-open="quests" aria-label="Quests">Quests</button><button data-open="map" aria-label="Map">Map</button><button data-open="friends" aria-label="Friends">Friends</button><button id="qchat" aria-label="Chat">Chat</button><button data-open="settings" aria-label="Settings">More</button>
   </nav>
   <section id="bar">
+    <div id="coach" role="status"></div>
     <div id="hint" role="status"></div>
     <div id="prompt"></div>
     <div id="xp"><i class="ic" id="xpi"></i><b id="xpn"></b><div class="meter xp"><i id="xpb"></i></div></div>
-    <div class="hb"><div class="sp" id="spq"></div><div id="slots"></div><div class="sp" id="spr"></div></div>
+    <div class="hb"><div class="sp" id="spq"></div><div id="slots"></div><div class="sp" id="spr"></div><div class="sp food" id="spf"></div></div>
     <div id="hname"></div>
   </section>
-  <div id="pads"><div id="joy"><i id="joyk"></i></div><button class="tb use" id="tUse">Use</button><button class="tb roll" id="tRoll">Roll</button><button class="tb q" id="tQ"></button><button class="tb r" id="tR"></button><button class="tb act" id="tAct"><span id="tActL"></span></button></div>
+  <button id="better"></button>
+  <div id="pads"><div id="joy"><i id="joyk"></i></div><button class="tb use" id="tUse">Use</button><button class="tb roll" id="tRoll">Roll</button><button class="tb q" id="tQ"></button><button class="tb r" id="tR"></button><button class="tb eat" id="tF">Eat</button><button class="tb act" id="tAct"><span id="tActL"></span></button></div>
 </div>
 
 <div id="modal"></div>
@@ -78,6 +80,7 @@
 <script src="js/net.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/friends.js"></script>
+<script src="js/guide.js"></script>
 <script src="js/main.js"></script>
 <script src="js/render.js"></script>
 <script src="js/title.js"></script>

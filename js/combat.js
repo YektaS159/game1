@@ -25,7 +25,7 @@ function hit(a, b, mult, o = {}) {
 const bloodOf = b => b === P || b.kind === 'bot' ? 'blood' : ({ slime: 'goo', ooze: 'goo', skeleton: 'bone', skelarch: 'bone', skelguard: 'bone', ghost: 'soul', hollow: 'soul', sirhollow: 'soul', golem: 'stone', icegolem: 'ice', imp: 'fire', cinderking: 'fire', oldroot: 'leaf', silkmother: 'goo', ashwyrm: 'fire' }[b.type] || 'blood');
 function hurt(b, d, a, o = {}) {
   if (b.dead || b.iv > 0 || b.busy || b.team === 2 || b.kind === 'peer' || (b.puppet && (b.kind === 'bot' || (a !== P && !(a && a.party))))) return false; const raw = d; if (b === P && G.fish) G.fish = null;
-  const ar = b === P ? P.def : (b.armor || 0); d *= 30 / (30 + ar * 1.2); if (b === P && G.map.region(P.x, P.y) === 'town') d *= .5; d = Math.max(1, Math.round(d)); b.hp -= d; b.flash = .11; b.barT = 4;
+  const ar = b === P ? P.def : (b.armor || 0); d *= 30 / (30 + ar * 1.2); if (b === P && G.map.region(P.x, P.y) === 'town') d *= .5; d = Math.max(1, Math.round(d)); b.hp -= d; if (a && a.thief && b === P) b.hp = Math.max(6, b.hp); b.flash = .11; b.barT = 4;
   const ang = o.ang ?? (a ? Math.atan2(b.y - a.y, b.x - a.x) : 0), kb = (o.kb ?? 90) / (b.mass || 1); if (kb) { b.kx += Math.cos(ang) * kb; b.ky += Math.sin(ang) * kb; } b.sq = .16;
   const mine = a === P || b === P; if (!o.dot) {
     if (dist(b.x, b.y, G.cam.x, G.cam.y) < 330) { spray(b.x, b.y, 9, ang, 1.5, bloodOf(b), mine ? 7 : 4, 110, { up: 90 }); if (mine) part(b.x - Math.cos(ang) * 3, b.y, 11, 0, 0, 0, .09, '#ffffff', 6, 0, { star: 1 }); }
@@ -59,7 +59,7 @@ function die(b, a, ang = 0) {
   if (b === P) return playerDies(a); const m = G.map; const i = m.actors.indexOf(b); if (i >= 0) m.actors.splice(i, 1);
   if (dist(b.x, b.y, G.cam.x, G.cam.y) < 340) { const s = b.sprite; if (s) shatter(s, b.x, b.y - (b.z || 0), b.flip, ang); part(b.x, b.y, 8, 0, 0, 14, .7, '#ffffff', 3, 0, { ghost: 1 }); sfx(b.boss ? 'boom' : 'slam', b.x, b.y, b.boss ? 1 : .3); }
   if (b.kind === 'bot') { chat('kill', `${b.name} was felled by ${a && a.name ? (a.boss ? '' : 'a ') + a.name : 'something'}.`); b.respawn = 14; G.bench.push(b); if (b.party) { hint(`${b.name} is down. They will walk back from the chapel.`); } return; }
-  if (b.kind !== 'mob') return; const s = b.sp; if (s) { const j = s.live.indexOf(b); if (j >= 0) s.live.splice(j, 1); s.back = s.back || []; s.back.push(G.clock + s.resp * (.8 + rnd() * .5)); }
+  if (b.kind !== 'mob') return; if (b.thief) thiefDown(b); const s = b.sp; if (s) { const j = s.live.indexOf(b); if (j >= 0) s.live.splice(j, 1); s.back = s.back || []; s.back.push(G.clock + s.resp * (.8 + rnd() * .5)); }
   let tot = 0, me = 0; if (b.by) for (const [k, v] of b.by) { tot += v; if (k === P || k.party) me += v; } let share = tot ? me / tot : 0; if (b.puppet) share = Math.min(1, (b.mine || 0) / b.maxHp); if (Net.crowd && !P.dead && dist(P.x, P.y, b.x, b.y) < 280) share = Math.max(share, .4);
   if (share > .1) {
     const F = P.wep && FAM[ITEMS[P.wep.id].fam], xp = b.xp * Math.min(1, share + (Net.crowd ? .45 : .25)), sk = F ? F.skill : 'melee'; addXP(sk, xp); addXP('vitality', xp * .45); G.stats.kills++; onKill(b); P.kills = P.kills || {}; P.kills[b.type] = (P.kills[b.type] || 0) + 1; dropLoot(b); if (b.ev && G.event && !G.event.far) G.event.left--;

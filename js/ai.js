@@ -36,7 +36,7 @@ function updateMob(m, dt) {
   tickStatus(m, dt); if (m.dead) return; knock(m, dt); m.moving = Math.max(0, (m.moving || 0) - dt); if (helpless(m)) return; m.cd -= dt * (m.st.chill > 0 ? .6 : 1); const D = m.D, A = D.atk; if (m.act) { updateAct(m, dt); return; } if (m.atk) { updateAttack(m, dt); if (m.atk && m.human) return; }
   if (m.fly) m.z = D.boss ? 8 + Math.sin(G.clock * 3 + m.seed) * 4 : 9 + Math.sin(G.clock * 4 + m.seed) * 3; let T = m.tgt; const hd = dist(m.x, m.y, m.home[0], m.home[1]); if (T && (T.dead || T.gone || !G.map.actors.includes(T))) T = m.tgt = null;
   if (D.boss) return bossMind(m, dt);
-  const leash = m.night || m.ev ? 1e9 : G.map.floor ? 520 : 330;
+  const leash = m.night || m.ev || m.thief ? 1e9 : G.map.floor ? 520 : 330;
   switch (m.state) {
     case 'idle': m.t -= dt; m.look4 = (m.look4 || 0) - dt; if (m.look4 <= 0) { m.look4 = .25; const n = findTarget(m, (D.aggro || 90) * (G.time > 20 * 60 ? 1.2 : 1) * (m.night || m.ev ? 3 : 1)); if (n) { m.tgt = n; m.state = 'chase'; m.emo = ['!', .6]; packAlert(m, n); if (m.type === 'wolf' && rnd() < .3) sfx('howl', m.x, m.y, .5); break; } } if (m.march) { if (steer(m, m.march[0], m.march[1], m.spd * .55, dt)) m.march = null; m.aim = Math.atan2(m.vy, m.vx); break; } if (m.t <= 0) { m.t = 1 + rnd() * 3; m.go = rnd() < .6 ? [m.home[0] + rnd.range(-46, 46), m.home[1] + rnd.range(-34, 34)] : null; } if (m.go) { if (steer(m, m.go[0], m.go[1], m.spd * .38, dt)) m.go = null; m.aim = Math.atan2(m.vy, m.vx) || m.aim; } break;
     case 'home': if (steer(m, m.home[0], m.home[1], m.spd * 1.2, dt) || hd < 20) { m.state = 'idle'; } m.aim = Math.atan2(m.vy, m.vx); m.hp = Math.min(m.maxHp, m.hp + m.maxHp * .3 * dt); break;
