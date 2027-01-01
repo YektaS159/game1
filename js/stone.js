@@ -8,8 +8,8 @@ const STONE = (() => {
     r(x, y, w, h, col) { this.g.fillStyle = col; this.g.fillRect(x, y, w, h); return this; }
     p(x, y, col) { return this.r(x, y, 1, 1, col); }
     disc(cx, cy, rx, ry, col) { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) { const t = (y + .5 - cy) / ry; if (Math.abs(t) >= 1) continue; const q = Math.round(rx * Math.sqrt(1 - t * t)); this.r(Math.round(cx - q), y, q * 2, 1, col); } return this; }
-    /* one pixel of ink round everything drawn so far */
-    ink() { const { w, h, g } = this, a = g.getImageData(0, 0, w, h).data, on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && a[(y * w + x) * 4 + 3] > 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) this.p(x, y, INKS); return this; }
+    /* one pixel of line round everything drawn so far, in a deep shade of what it goes round */
+    ink() { const { w, h, g } = this, im = g.getImageData(0, 0, w, h), p = new Px(w, h); p.c.set(new Uint32Array(im.data.buffer)); p.outline(); new Uint32Array(im.data.buffer).set(p.c); g.putImageData(im, 0, 0); return this; }
     out(ax, ay) { this.c.ax = ax; this.c.ay = ay; return this.c; }
   }
   const once = (k, f) => made[k] || (made[k] = f());

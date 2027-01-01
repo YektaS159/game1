@@ -267,7 +267,7 @@ function heldSprite(d, ang, mirror) {
   if (!c) {
     const p = new Px(HELD_SIZE, HELD_SIZE).at(HELD_SIZE / 2, HELD_SIZE / 2, i / ANG * TAU, d.k || 1, mirror ? -1 : 1);
     (HELD[d.type] || HELD.sword)(p, { m: METAL[d.m] || R[d.m] || R.iron, g: R[d.g] || R.gold, gem: R[d.gem], pull: d.pull, len: d.len });
-    p.outline(.85); heldCache.set(key, c = spr(p, HELD_SIZE / 2, HELD_SIZE / 2));
+    p.outline(); heldCache.set(key, c = spr(p, HELD_SIZE / 2, HELD_SIZE / 2));
   }
   return c;
 }

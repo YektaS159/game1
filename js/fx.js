@@ -48,7 +48,7 @@ const PROJ = {
 };
 const PROJG = { orb: ['ice', 40], fire: ['fire', 50], soul: ['ice', 34], hex: ['green', 34], keg: ['fire', 26] };
 const projCache = new Map();
-function projSprite(k, ang) { let i = Math.round(ang / TAU * 32) % 32; if (i < 0) i += 32; const key = k + i; let c = projCache.get(key); if (!c) { const n = k === 'hammer' ? 44 : 28, p = new Px(n, n).at(n / 2, n / 2, i / 32 * TAU); PROJ[k](p); p.outline(.8); projCache.set(key, c = spr(p, n / 2, n / 2)); } return c; }
+function projSprite(k, ang) { let i = Math.round(ang / TAU * 32) % 32; if (i < 0) i += 32; const key = k + i; let c = projCache.get(key); if (!c) { const n = k === 'hammer' ? 44 : 28, p = new Px(n, n).at(n / 2, n / 2, i / 32 * TAU); PROJ[k](p); p.outline(); projCache.set(key, c = spr(p, n / 2, n / 2)); } return c; }
 
 /* soft banded light sprites */
 const LIGHTC = { warm: [255, 206, 130], fire: [255, 164, 78], ice: [130, 200, 255], blue: [74, 141, 255], green: [140, 255, 140], purple: [210, 140, 255], red: [255, 90, 70], white: [255, 255, 240] };
@@ -56,7 +56,7 @@ const lightCache = {};
 function lightSprite(r, col) {
   r = Math.round(r / 4) * 4; const k = r + col; if (lightCache[k]) return lightCache[k];
   const c = mkCanvas(r * 2, r * 2), g = c.getContext('2d'), im = g.createImageData(r * 2, r * 2), C = LIGHTC[col] || LIGHTC.warm;
-  for (let y = 0; y < r * 2; y++) for (let x = 0; x < r * 2; x++) { const d = Math.hypot(x - r + .5, y - r + .5) / r; if (d >= 1) continue; let v = (1 - d) * (1 - d * .55); v = Math.floor(v * 9 + BAYER[(y & 3) * 4 + (x & 3)] * .9 + .5) / 9; const i = (y * r * 2 + x) * 4; im.data[i] = C[0]; im.data[i + 1] = C[1]; im.data[i + 2] = C[2]; im.data[i + 3] = clamp(v, 0, 1) * 255; }
+  for (let y = 0; y < r * 2; y++) for (let x = 0; x < r * 2; x++) { const d = Math.hypot(x - r + .5, y - r + .5) / r; if (d >= 1) continue; let v = (1 - d) * (1 - d * .55); v = Math.floor(v * 9 + .5) / 9; const i = (y * r * 2 + x) * 4; im.data[i] = C[0]; im.data[i + 1] = C[1]; im.data[i + 2] = C[2]; im.data[i + 3] = clamp(v, 0, 1) * 255; }
   g.putImageData(im, 0, 0); return lightCache[k] = c;
 }
 const shadowCache = {};

@@ -291,7 +291,7 @@ function beast(kind, opt, an, f) {
   const o = opt || {}, key = kind + '|' + (o.key || '') + an + f; let c = beastCache.get(key);
   if (!c) {
     const B = BEASTS[kind], k = o.k || 1, p = new Px(Math.ceil(B.w * k), Math.ceil(B.h * k)).at(B.ax * k, B.ay * k, 0, k);
-    B.draw(p, an, f, o); p.outline(o.boss ? .7 : .8); beastCache.set(key, c = spr(p, Math.round(B.ax * k), Math.round(B.ay * k)));
+    B.draw(p, an, f, o); p.outline(); beastCache.set(key, c = spr(p, Math.round(B.ax * k), Math.round(B.ay * k)));
   }
   return c;
 }

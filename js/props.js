@@ -1,106 +1,5 @@
 'use strict';
 /* Scenery: trees, rocks, crops, buildings, furniture and item icons. Sprites are cached by key. */
-const propCache = new Map();
-function sprite(key, w, h, ax, ay, draw, o = {}) {
-  let c = propCache.get(key);
-  if (!c) { const p = new Px(w, h, ax, ay); draw(p); if (o.outline !== false) p.outline(o.ot ?? .78); propCache.set(key, c = spr(p, ax, ay)); }
-  return c;
-}
-const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
-const LEAF = { spring: R.leaf, summer: ramp('#0f2f2a', '#17502f', '#2c7a38', '#5aa03c', '#a3cc52'), autumn: R.leafA, winter: R.snow };
-
-/* ---- trees ---- */
-function treeOak(season, v) {
-  return sprite('oak' + season + v, 72, 82, 36, 76, p => {
-    const r = RNG(v * 77 + 5), bare = season === 'winter', L = season === 'autumn' ? (v % 3 === 0 ? R.leafA : v % 3 === 1 ? mixr(R.leafA, R.red, .45) : mixr(R.leafA, R.yellow, .5)) : v % 4 === 3 && season === 'spring' ? R.leafP : LEAF[season];
-    p.part(q => { q.cap(0, -2, 0, -26, 4.6, 3.6, R.bark, { d: 1, tex: (x, y) => ((x * 2 + (y >> 2)) % 4 === 0 ? -.16 : 0) }); q.cap(-2, -2, -7, 0, 2.4, 1, R.bark).cap(2, -2, 7, 0, 2.4, 1, R.bark); });
-    if (bare) {
-      const br = (x, y, a, l, w) => { if (l < 4) return; const nx = x + Math.cos(a) * l, ny = y + Math.sin(a) * l; p.cap(x, y, nx, ny, w, w * .7, R.bark); p.cap(x, y - w * .7, nx, ny - w * .6, .8, .5, R.snow, { lo: .5 }); br(nx, ny, a - .5 - r() * .3, l * .68, w * .66); br(nx, ny, a + .45 + r() * .3, l * .7, w * .66); };
-      br(0, -22, -1.57, 13, 3); br(0, -20, -2.4, 11, 2.2); br(0, -21, -.7, 11, 2.2); return;
-    }
-    const bl = []; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + r() * .4; bl.push([Math.cos(a) * 15, -42 + Math.sin(a) * 9, 9.6 + r() * 2]); }
-    bl.sort((a, b) => b[1] - a[1]); bl.push([-6, -48, 11], [7, -50, 10.5], [0, -57, 9.5], [-1, -43, 10]);
-    for (const [x, y, s] of bl) p.part(q => q.ell(x, y, s, s * .86, L, { d: 1.5 }));
-    if (v % 4 === 1 && season !== 'spring') for (let i = 0; i < 7; i++) { const x = r.range(-18, 18), y = r.range(-56, -36); p.ell(x, y, 1.7, 1.7, season === 'summer' ? R.red : R.yellow); }
-  });
-}
-function treePine(v, snow) {
-  return sprite('pine' + v + snow, 60, 92, 30, 86, p => {
-    p.part(q => q.cap(0, -1, 0, -18, 3.4, 3, R.bark, { d: .9 })); const n = 5, H = 66 + (v % 3) * 6, C = snow === 'char' ? R.black : R.pine;
-    for (let i = 0; i < n; i++) {
-      const t = i / n, y0 = -11 - t * H * .82, w = 21 * (1 - t) + 4, h = 21 - i * 1.4;
-      p.part(q => {
-        const pts = [[0, y0 - h]], z = 6; for (let j = 0; j <= z; j++) { const u = 1 - j / z * 2; pts.push([u * w, y0 + (j % 2 ? -3 : 1) + (1 - Math.abs(u)) * 2.4]); }
-        q.poly(pts, C, (x, y) => .74 - (x + w) / (w * 2) * .5 + (y0 - y) / h * .2, { d: 1.3 });
-        if (snow === true) q.poly([[0, y0 - h], [w * .5, y0 - h * .36], [w * .24, y0 - h * .42], [0, y0 - h * .3], [-w * .28, y0 - h * .44], [-w * .52, y0 - h * .34]], R.snow, (x) => .85 - x * .02);
-      });
-    }
-  });
-}
-function treeDead(v, kind) {
-  return sprite('dead' + v + (kind || ''), 64, 72, 32, 66, p => {
-    const r = RNG(v * 31 + 9), C = kind === 'char' ? R.black : kind === 'bog' ? R.darkwood : R.bark;
-    const br = (x, y, a, l, w) => { if (l < 3.6) return; const nx = x + Math.cos(a) * l, ny = y + Math.sin(a) * l; p.cap(x, y, nx, ny, w, w * .7, C); if (kind === 'bog' && l < 9) p.cap(nx, ny, nx, ny + 5 + r() * 5, .7, .4, R.bog); br(nx, ny, a - .55 - r() * .4, l * .66, w * .66); br(nx, ny, a + .5 + r() * .4, l * .7, w * .66); };
-    p.cap(-2, -1, -7, 1, 2.4, 1, C).cap(2, -1, 7, 1, 2.4, 1, C); br(0, -1, -1.6 + (r() - .5) * .3, 20, 4.2);
-    if (kind === 'char') for (let i = 0; i < 5; i++) p.dot(r.range(-3, 3), r.range(-24, -3), R.fire[2 + (i % 2)]);
-  });
-}
-const treeWillow = v => sprite('willow' + v, 84, 84, 42, 78, p => {
-  p.part(q => { q.cap(0, -1, -2, -30, 5.4, 4, R.darkwood, { d: 1 }); q.cap(-3, -1, -9, 1, 2.6, 1, R.darkwood).cap(3, -1, 9, 1, 2.6, 1, R.darkwood); });
-  const C = R.bog; for (const [x, y, s] of [[-14, -42, 11], [14, -42, 11], [0, -50, 13], [-8, -54, 9], [9, -54, 9]]) p.part(q => q.ell(x, y, s, s * .7, C, { d: 1.3 }));
-  for (let i = 0; i < 17; i++) { const x = -26 + i * 3.2, l = 18 + hash2(i, v) * 16; p.cap(x, -42 + Math.abs(x) * .18, x + (hash2(i, v, 3) - .5) * 3, -42 + l, 1.6, .7, C, { b: -.12 + (i % 3) * .1, d: 1 }); }
-});
-const bush = (season, v) => sprite('bush' + season + v, 34, 26, 17, 22, p => {
-  const L = season === 'autumn' ? R.leafA : LEAF[season]; for (const [x, y, s] of [[-7, -6, 6], [7, -6, 6], [0, -8, 7.4], [-2, -4.6, 6]]) p.part(q => q.ell(x, y, s, s * .82, L, { d: 1.4 }));
-  if (v % 3 === 0 && season !== 'winter') for (const [x, y] of [[-6, -8], [2, -10], [6, -6], [-1, -5], [9, -7]]) p.ell(x, y, 1.3, 1.3, season === 'spring' ? R.pink : R.red);
-});
-const stump = () => sprite('stump', 24, 18, 12, 14, p => { p.cap(0, -2, 0, -6, 5.6, 5.2, R.bark, { d: 1 }); p.ell(0, -7.6, 5.2, 2.8, R.wood, { lo: .4 }); p.ell(0, -7.6, 2.6, 1.3, R.wood, { hi: .6 }); });
-const logSpr = () => sprite('log', 44, 22, 22, 17, p => { p.cap(-13, -5, 13, -5, 5, 5, R.bark, { d: 1, tex: (x, y) => (y + (x >> 3)) % 4 === 0 ? -.15 : 0 }); p.part(q => q.ell(14, -5, 3.4, 5, R.wood)); p.ell(14, -5, 1.6, 2.6, R.wood, { hi: .5 }); p.ell(-6, -9.4, 4.4, 1.6, R.leaf); });
-const mushroom = (v, c) => sprite('mush' + v + c, 18, 18, 9, 15, p => { const C = R[c || 'red']; p.cap(0, -1, 0, -5, 1.7, 1.5, R.cream); p.part(q => q.ell(0, -7, 5, 3.6, C, { clip: (x, y) => y < 1.6 })); p.dot(-2, -8, R.white[4]).dot(1, -9, R.white[4]).dot(2, -7, R.white[4]); });
-
-/* ---- rocks and ore ---- */
-const ORE = { copper: R.copper, iron: R.sandstone, moon: R.moon, ember: R.fire, coal: R.black, gem: R.purple, gold: R.gold };
-function rock(size, pal, v, ore) {
-  const s = [5.4, 8.4, 13][size];
-  return sprite('rock' + size + pal + v + (ore || ''), Math.ceil(s * 2 + 8), Math.ceil(s * 1.9 + 8), Math.ceil(s + 4), Math.ceil(s * 1.9 + 3), p => {
-    const r = RNG(v * 13 + size), C = R[pal], pts = [], n = 8, cy = -s * .72;
-    for (let i = 0; i < n; i++) { const a = i / n * TAU + .2, q = s * (.86 + r() * .2); pts.push([Math.cos(a) * q, cy + Math.sin(a) * q * (Math.sin(a) > 0 ? .62 : .9)]); }
-    p.poly(pts, C, (x, y) => .74 - (x + s) / (s * 2) * .34 - (y - cy + s) / (s * 2) * .34 + (hash2(x >> 1, y >> 1, v) - .5) * .08, { d: .6 });
-    p.poly([[-s * .5, cy - s * .55], [s * .1, cy - s * .72], [s * .3, cy - s * .1], [-s * .3, cy + s * .05]], C, .86, { d: .5 });
-    p.line(s * .3, cy - s * .1, s * .5, cy + s * .4, C[1]).line(-s * .3, cy, -s * .42, cy + s * .4, C[1]);
-    if (ore) { const O = ORE[ore]; for (let i = 0; i < 5 + size * 2; i++) { const a = r() * TAU, q = r() * s * .66; p.part(z => z.ell(Math.cos(a) * q, cy + Math.sin(a) * q * .7, 1.5 + r() * 1.1, 1.3 + r(), O, { b: .1 })); } }
-  });
-}
-
-/* ---- crops ---- */
-const CROP_ART = {
-  leafy(p, s, C, h, spread) { const n = [2, 3, 5, 7, 7][s]; for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i / (n - 1) - .5) * spread; p.cap(Math.cos(a) * 1.5, -2, Math.cos(a) * h * .8, -2 + Math.sin(a) * h, .9 + s * .22, 1 + s * .12, C, { b: (i % 2) * .12 - .06 }); } },
-  turnip(p, s) { this.leafy(p, s, R.leaf, 3 + s * 2, 2.2); if (s === 4) { p.part(q => q.ell(0, -2.4, 4, 3.4, R.white)); p.ell(-.4, -4, 3.4, 1.9, R.purple, { lo: .4 }); } },
-  leek(p, s) { for (let i = -1; i <= 1; i++) p.cap(i, -1, i * (2 + s), -4 - s * 2.8, .9 + s * .12, .7, R.teal, { b: i * .1 }); if (s === 4) { p.cap(0, -1, 0, -6, 1.9, 1.6, R.white); p.cap(-1.6, -12, -6, -14, 1, .6, R.teal).cap(1.6, -13, 6, -13, 1, .6, R.teal); } },
-  pea(p, s) { p.cap(0, 0, 0, -5 - s * 3.2, .8, .7, R.wood); for (let i = 0; i < s * 2 + 1; i++) p.ell((i % 2 ? 2.6 : -2.6), -2 - i * 1.8, 2, 1.5, R.leaf); if (s === 4) for (const [x, y] of [[-4, -6], [3.6, -9], [-3, -13], [3.4, -4]]) p.part(q => q.cap(x, y, x + 1, y + 3, 1.1, .9, R.green, { b: .24 })); },
-  cabbage(p, s) { if (s < 2) return this.leafy(p, s, R.leaf, 4 + s, 2.6); for (const [x, y] of [[-4, -3], [4, -3], [0, -1.6]]) p.part(q => q.ell(x * (s / 4), y, 2 + s * .8, 1.6 + s * .5, R.leafD, { b: .1 })); p.part(q => q.ell(0, -3 - s * .5, 1.6 + s * .8, 1.4 + s * .75, R.leaf, { d: 1, b: .08 })); },
-  strawberry(p, s) { for (const [x, y] of [[-3, -3], [3, -3], [0, -5]].slice(0, s < 1 ? 1 : 3)) p.part(q => q.ell(x * (.4 + s * .17), y, 1.4 + s * .55, 1.2 + s * .45, R.leaf)); if (s === 3) p.dot(-2, -5, R.white[4]).dot(3, -4, R.white[4]); if (s === 4) for (const [x, y] of [[-4, -1.6], [3.4, -2], [0, -4]]) { p.part(q => q.ell(x, y, 1.8, 2, R.red)); p.dot(x - .5, y, R.yellow[4]); } },
-  onion(p, s) { for (let i = -2; i <= 2; i++) if (Math.abs(i) <= s) p.cap(i * .6, -2, i * 1.4, -5 - s * 2, .7, .5, R.green, { b: .1 }); if (s === 4) p.part(q => q.ell(0, -2.4, 3.8, 3.2, R.orange, { d: .4 })); },
-  /* heavy heads that nod, with whiskers */
-  barley(p, s) {
-    if (s < 2) { for (let i = 0; i < 3 + s; i++) { const x = (i - 1 - s * .5) * 2.6; p.line(x, 0, x * 1.4, -3 - s * 3, R.green[3 + (i % 2)]); } return; }
-    const n = s === 2 ? 5 : 6, l = [0, 0, 9, 12, 13][s], W = s >= 4 ? R.thatch : R.green, H = s >= 4 ? R.yellow : s === 3 ? R.leaf : R.green;
-    for (let i = 0; i < n; i++) { const u = i / (n - 1) - .5, x = u * 9, t = u * 15, y = -l + Math.abs(u) * 4 + (i % 2) * 1.6; p.line(x, 0, t, y, W[i % 2 ? 2 : 3]); if (i % 2 && s < 4) p.line(x, -3, x + (u < 0 ? -3 : 3), -6, W[3]); if (s < 3) continue; const d = u < 0 ? -1 : 1, hx = t + d * 2.2; p.part(q => { q.cap(t, y - .6, hx, y - 4.6, 1.5, 1.7, H).cap(hx, y - 4.6, hx + d * 1.6, y - 2.6, 1.6, 1, H); }); p.line(hx, y - 6, hx + d * 2, y - 9, H[4]).line(hx + d, y - 5, hx + d * 4, y - 7, H[3]); if (s >= 4) p.dot(hx, y - 5, H[4]).dot(t + d, y - 2, H[1]); }
-  },
-  beet(p, s) { this.leafy(p, s, R.leaf, 3 + s * 2, 2); if (s > 1) for (let i = -1; i <= 1; i++) p.line(0, -2, i * 2.4, -3 - s * 1.6, R.crimson[3]); if (s === 4) p.part(q => q.ell(0, -2.2, 3.8, 3.2, R.crimson)); },
-  hops(p, s) { p.cap(-4, 0, -4, -6 - s * 3, .7, .7, R.wood).cap(4, 0, 4, -6 - s * 3, .7, .7, R.wood); for (let i = 0; i < 2 + s * 2; i++) p.ell(Math.sin(i * 2.1) * 4, -2 - i * 1.7, 2, 1.6, R.leaf); if (s === 4) for (const [x, y] of [[-4, -7], [0, -10], [4, -8], [-2, -14], [3, -15]]) p.part(q => q.cap(x, y, x, y + 2.4, 1.6, .8, R.slime)); },
-  melon(p, s) { for (let i = 0; i < 2 + s; i++) p.ell(Math.cos(i * 2.4) * (2 + s), -1.6 - (i % 2), 2, 1.4, R.leaf); if (s >= 3) p.part(q => q.ell(0, s === 4 ? -5 : -3, s === 4 ? 6 : 3, s === 4 ? 5 : 2.6, R.green, { tex: (x) => (x % 4 < 2 ? -.18 : .05) })); },
-  poppy(p, s) { p.cap(0, 0, 0, -3 - s * 2.4, .7, .6, R.green); this.leafy(p, Math.min(s, 2), R.leaf, 3 + s * .7, 2.6); if (s === 3) p.ell(0, -11, 1.6, 2, R.red); if (s === 4) { p.part(q => q.ell(0, -13, 4.4, 3.4, R.red)); p.ell(0, -13, 1.4, 1.2, R.black); } },
-  carrot(p, s) { for (let i = -2; i <= 2; i++) { p.cap(0, -2, i * (1 + s * .5), -4 - s * 2, .6, .5, R.green, { b: .14 }); if (s > 1) p.ell(i * (1 + s * .5), -4 - s * 2, 1.5, 1.2, R.green); } if (s === 4) p.part(q => q.ell(0, -1.8, 2.8, 2.4, R.orange)); },
-  gourd(p, s) { for (let i = 0; i < 2 + s; i++) p.ell(Math.cos(i * 2.2) * (2 + s * 1.2), -1.6 - (i % 2), 2.2, 1.5, R.leafD, { b: .1 }); if (s >= 3) p.part(q => { const k = s === 4 ? 1 : .55; q.ell(-3 * k, -5 * k, 4 * k, 4.6 * k, R.orange).ell(3 * k, -5 * k, 4 * k, 4.6 * k, R.orange, { b: -.1 }).ell(0, -5 * k, 3.4 * k, 5 * k, R.orange); q.cap(0, -9 * k, 1, -12 * k, .9, .8, R.green); }); },
-  grape(p, s) { p.cap(-5, 0, -5, -14, .8, .8, R.wood).cap(5, 0, 5, -14, .8, .8, R.wood).cap(-6, -13, 6, -13, .8, .8, R.wood); for (let i = 0; i < 1 + s * 2; i++) p.ell(-5 + (i * 3.7) % 11, -13 + (i % 3) * 2, 2.2, 1.7, R.leaf); if (s === 4) for (const x of [-3, 2]) for (const [a, b] of [[0, 0], [2, 0], [1, 2], [0, 1.4], [1, 3.6]]) p.ell(x + a, -9 + b, 1.2, 1.2, R.purple); },
-  garlic(p, s) { for (let i = -1; i <= 1; i++) p.cap(i * .5, -1, i * 2, -4 - s * 2.2, .7, .5, R.green, { b: .1 }); if (s === 4) p.part(q => { q.ell(-1.4, -2, 2.4, 2.6, R.white).ell(1.6, -2, 2.4, 2.6, R.white, { b: -.08 }); q.cap(0, -4, 0, -6, .8, .6, R.white); }); },
-  frostcap(p, s) { const k = .4 + s * .17; for (const [x, h, r] of [[-3, 5, 2.6], [3, 6, 3], [0, 9, 3.6]].slice(0, Math.max(1, s))) p.part(q => { q.cap(x * k, 0, x * k, -h * k, 1.2 * k + .3, 1 * k + .2, R.white); q.ell(x * k, -h * k - 1, r * k + .8, r * k * .7 + .5, R.ice); }); },
-  emberroot(p, s) { for (let i = -2; i <= 2; i++) if (Math.abs(i) <= s) p.poly([[i * 1.2 - 1.2, -1], [i * (1 + s * .5), -4 - s * 2.4 - (i % 2 ? 0 : 2)], [i * 1.2 + 1.2, -1]], R.fire, (x, y) => .3 - y * .05); if (s === 4) p.part(q => q.ell(0, -2, 3.4, 2.8, R.ember, { b: .15 })); },
-  moonpetal(p, s) { p.cap(0, 0, 0, -3 - s * 2.2, .7, .6, R.teal); p.ell(-2, -2, 2, 1.1, R.teal).ell(2, -3, 2, 1.1, R.teal); if (s === 3) p.ell(0, -10, 1.8, 2.4, R.moon); if (s === 4) { for (let i = 0; i < 5; i++) { const a = i / 5 * TAU - 1.57; p.part(q => q.ell(Math.cos(a) * 3, -12 + Math.sin(a) * 2.6, 2.2, 1.9, R.moon)); } p.ell(0, -12, 1.4, 1.3, R.yellow, { lo: .6 }); } },
-  bloodthistle(p, s) { p.cap(0, 0, 0, -3 - s * 2.4, .8, .7, R.leafD); for (let i = 0; i < s + 1; i++) p.cap(0, -2 - i * 2, i % 2 ? 3 : -3, -4 - i * 2, .8, .4, R.leafD, { b: .1 }); if (s >= 3) { p.part(q => q.ell(0, -4 - s * 2.4, 2.4, 2, R.leafD)); p.poly([[-3, -5 - s * 2.4], [-3.6, -9 - s * 2.4], [-1, -7 - s * 2.4], [0, -10 - s * 2.4], [1.4, -7 - s * 2.4], [3.8, -9 - s * 2.4], [3, -5 - s * 2.4]], R.crimson, .75); } }
-};
-const cropSprite = (id, stage) => sprite('crop' + id + stage, 26, 28, 13, 24, p => (CROP_ART[id] ? CROP_ART[id](p, stage) : CROP_ART.turnip(p, stage)), { ot: .72 });
 
 /* ---- buildings ---- */
 const brick = (r, u, v, s = 0) => { const row = Math.floor(v / 5), off = row % 2 * 5, c = Math.floor((u + off + 1000) / 10), h = hash2(c, row, s); return (v % 5 === 4 || (u + off + 1000) % 10 === 9) ? r[1] : r[v % 5 === 0 ? 4 : h > .72 ? 3 : h < .18 ? 1 + 1 : h > .5 ? 3 : 2]; };
@@ -256,15 +155,6 @@ const propSprite = k => { const d = PROP[k]; return sprite('prop' + k, d[0], d[1
 const campfire = f => sprite('fire' + f, 30, 34, 15, 28, p => { p.cap(-8, -1, 6, -4, 1.7, 1.5, R.darkwood).cap(8, -1, -6, -4, 1.7, 1.5, R.darkwood); for (const x of [-9, -4, 3, 9]) p.ell(x, -.5, 2.6, 1.8, R.stone); const t = f * 1.57; for (const [x, h, w] of [[-3, 11, 3], [3, 12, 3], [0, 17, 4]]) p.poly([[x - w, -3], [x - w * .8, -7], [x + Math.sin(t + x) * 2.4, -h - Math.cos(t * 2 + x) * 2], [x + w * .8, -7], [x + w, -3]], R.fire, (a, b) => .9 + (b + 3) * .045); });
 const torchSpr = f => sprite('torch' + f, 16, 34, 8, 30, p => { p.cap(0, 0, 0, -16, 1.4, 1.6, R.darkwood); p.rect(-2, -18, 4, 3, R.iron[2]); const t = f * 1.57; p.poly([[-3, -18], [-2.4, -22], [Math.sin(t) * 1.6, -28 - Math.cos(t * 2)], [2.4, -22], [3, -18]], R.fire, (a, b) => 1 + (b + 18) * .06); });
 const fence = k => sprite('fence' + k, 20, 22, 10, 18, p => { if (k === 'v') { p.rect(-1, -14, 3, 16, (i) => R.wood[3 - i]); p.rect(-2, -15, 5, 2, R.wood[4]); } else { p.rect(-8, -10, 16, 2, (i, j) => R.wood[3 - j]).rect(-8, -5, 16, 2, (i, j) => R.wood[3 - j]); p.rect(-2, -14, 4, 14, (i) => R.wood[i === 0 ? 4 : i === 3 ? 1 : 3]); } });
-const weed = (v, season) => sprite('weed' + v + season, 18, 18, 9, 15, p => { const C = season === 'winter' ? R.snow : season === 'autumn' ? R.leafA : R.leaf; for (let i = 0; i < 6; i++) { const a = -1.57 + (i - 2.5) * .36; p.cap(0, -1, Math.cos(a) * 7, Math.sin(a) * (7 + hash2(i, v) * 4), 1, .5, C, { b: (i % 2) * .14 - .05 }); } if (v % 3 === 0 && season !== 'winter') p.ell(0, -9, 1.6, 1.6, R.yellow); });
-const forage = k => sprite('forage' + k, 20, 20, 10, 17, p => FORAGE_ART[k](p));
-const FORAGE_ART = {
-  berry(p) { for (const [x, y] of [[-3, -4], [3, -4], [0, -7]]) p.part(q => q.ell(x, y, 3.4, 2.8, R.leafD, { b: .1 })); for (const [x, y] of [[-3, -4], [2, -6], [4, -3], [-1, -8]]) p.ell(x, y, 1.4, 1.4, R.blue); },
-  mush(p) { p.cap(-1, -1, -1, -5, 1.5, 1.3, R.cream); p.part(q => q.ell(-1, -7, 4.6, 3, R.leather)); p.cap(4, -1, 4, -3, 1, 1, R.cream); p.part(q => q.ell(4, -4, 2.6, 1.8, R.leather)); },
-  herb(p) { for (let i = 0; i < 5; i++) { const a = -1.57 + (i - 2) * .42; p.cap(0, -1, Math.cos(a) * 6, Math.sin(a) * 8, 1.2, .6, R.teal); } p.ell(0, -10, 1.6, 1.6, R.purple).ell(-3, -8, 1.3, 1.3, R.purple).ell(3, -8, 1.3, 1.3, R.purple); },
-  shell(p) { p.ell(0, -3.4, 4.6, 3.8, R.pink, { tex: x => (x % 2 ? -.2 : 0) }); p.rect(-1, -1, 3, 1, R.pink[1]); },
-  frost(p) { CROP_ART.frostcap(p, 4); }, moon(p) { CROP_ART.moonpetal(p, 4); }, ember(p) { CROP_ART.emberroot(p, 4); }
-};
 
 /* ---- item icons, 24x24 ---- */
 const icon = (key, draw) => sprite('icon' + key, 24, 24, 12, 12, draw);

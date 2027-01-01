@@ -10,63 +10,67 @@ const mixc = (a, b, t) => {
 };
 const mixr = (a, b, t) => a.map((c, i) => mixc(c, b[Math.min(i, b.length - 1)], t));
 
+/* every colour family runs from dark to light: [0] the deepest shade, [2] the plain colour, [4] the glint. Warm, and a little dusty */
 const R = {
-  skinA: ramp('#6b3a34', '#a8614a', '#d9936b', '#f2bf94', '#ffdfbb'),
-  skinB: ramp('#3b2023', '#5f3529', '#87503a', '#ad7350', '#cf9a73'),
-  skinC: ramp('#54302a', '#865037', '#b97a50', '#dba674', '#f3cd9d'),
-  skinD: ramp('#5a3a3c', '#a5686a', '#dba08f', '#f7cdb8', '#ffeadb'),
-  goblin: ramp('#122e33', '#1d5552', '#2f8571', '#5cb78d', '#a9e6b6'), gobnose: ramp('#5a2338', '#96404f', '#c96a62', '#ec9a83', '#ffc9b0'),
-  orc: ramp('#24352c', '#3f5a3e', '#637f4d', '#8ba362', '#b7c988'),
-  dead: ramp('#2a3a3f', '#4a6463', '#708f82', '#9bb8a0', '#cbdcc0'),
-  steel: ramp('#2b2f45', '#4a5672', '#7688a3', '#aebdcb', '#eef5f7'),
-  iron: ramp('#26252f', '#43454f', '#686d7a', '#949ba6', '#cad0d3'),
-  copper: ramp('#4a2018', '#84402a', '#bb6a3a', '#e39c57', '#f9d592'),
-  gold: ramp('#5a2f16', '#9a5a1e', '#d4932c', '#f4ca4b', '#fff3a8'),
-  moon: ramp('#26355e', '#466a9c', '#7fb2cf', '#bfe6e6', '#ffffff'),
-  ember: ramp('#3a1420', '#7a2024', '#c8431f', '#f58a2a', '#ffd86a'),
-  night: ramp('#15111f', '#2a2140', '#4a3568', '#775398', '#b48ad0'),
-  wood: ramp('#2f1c17', '#54331f', '#7d4f2b', '#a87440', '#cf9f62'),
-  darkwood: ramp('#1f1417', '#38231f', '#553626', '#755033', '#987046'),
-  bark: ramp('#2a1c1c', '#4a3129', '#6b4a35', '#8f6a47', '#b08c60'),
-  birch: ramp('#4d4650', '#8a8486', '#bdb8b0', '#e4e0d3', '#fbf9ee'),
-  leather: ramp('#33201a', '#5b3826', '#865637', '#b07f52', '#d3a878'),
-  red: ramp('#4a1126', '#84182c', '#be2c35', '#e5543e', '#f7915e'),
-  blue: ramp('#1c2150', '#2a3f86', '#3a68b5', '#56a0d8', '#9bd8ee'),
-  green: ramp('#16332c', '#21583a', '#3a8543', '#74b24a', '#bfd968'),
-  teal: ramp('#112f3b', '#1b5a5e', '#2f8a7c', '#5dbb95', '#a8e2b4'),
-  purple: ramp('#2b1742', '#4c2a72', '#7746a6', '#ab70cf', '#dfacf0'),
-  pink: ramp('#5a1f45', '#96386a', '#d25f8d', '#f194ac', '#ffd0d0'),
-  orange: ramp('#5a2314', '#a0421a', '#dd7020', '#f8a63a', '#ffdc7c'),
-  yellow: ramp('#6b4a15', '#a87a1c', '#dfb12e', '#f8dd5a', '#fff8b0'),
-  cream: ramp('#6b5a52', '#9b8877', '#c9b79c', '#e8dcc0', '#fbf5e2'),
-  white: ramp('#6a6f8c', '#9fa7bd', '#cdd6e0', '#eaf0f3', '#ffffff'),
-  black: ramp('#120f1a', '#201c2b', '#343044', '#4e4a62', '#77748c'),
-  brown: ramp('#2e1a18', '#4f2f23', '#744a30', '#9b6b42', '#c39461'),
-  grey: ramp('#2d2b38', '#4b4a5a', '#6e6f7e', '#979aa3', '#c3c6c6'),
-  bone: ramp('#5a4a44', '#8f7d6a', '#c2b190', '#e4d9b5', '#faf5dc'),
-  fire: ramp('#7a1620', '#c9371f', '#f07a24', '#fbc13c', '#fff6b0'),
-  ice: ramp('#24456e', '#3f7fae', '#74bddb', '#b5e6ee', '#f2ffff'),
-  stone: ramp('#34323f', '#545361', '#787986', '#a2a5aa', '#cdd0cb'),
-  sandstone: ramp('#54402f', '#86684a', '#b39168', '#d8bc8b', '#f2e0b4'),
-  thatch: ramp('#4e3420', '#7d5729', '#ad8236', '#d6ad50', '#f0d582'),
-  tileR: ramp('#3f1626', '#73252d', '#a63f36', '#cc6644', '#e8956a'),
-  tileB: ramp('#1f2742', '#33456a', '#4c6a92', '#6f95b4', '#a3c4d0'),
-  tileG: ramp('#1d302f', '#2f4f46', '#4a7259', '#719670', '#a3bd8d'),
-  plaster: ramp('#8a7868', '#b7a58b', '#d9caa9', '#eee3c6', '#fbf6e2'),
-  leaf: ramp('#143029', '#1f5437', '#358040', '#6cad45', '#b7d75e'),
-  leafD: ramp('#0f2630', '#183f3b', '#256046', '#418449', '#79ad56'),
-  leafA: ramp('#4a1a1e', '#8c3220', '#c95f24', '#ec9a34', '#fbd462'),
-  leafP: ramp('#6b2f55', '#b05581', '#e288a4', '#f8bcc4', '#ffe6df'),
-  pine: ramp('#0e2230', '#15393c', '#205644', '#3b7a4a', '#6fa35a'),
-  snow: ramp('#6f83ad', '#9db4d1', '#c9dcea', '#e9f4f8', '#ffffff'),
-  slime: ramp('#1b4a3a', '#2f8a4e', '#5cc45a', '#a5e86a', '#e8ffb0'),
-  bog: ramp('#25301f', '#43522c', '#677a38', '#93a24b', '#c6cd74'),
-  soil: ramp('#2e1a1c', '#4c2d25', '#6d4530', '#8d623f', '#b08656'),
-  crimson: ramp('#2c0b1e', '#5c1230', '#97203b', '#cf3f45', '#f2806a')
+  skinA: ramp('#8a4a3c', '#c98058', '#f0b488', '#fdd3a8', '#ffe9cb'),
+  skinB: ramp('#472a26', '#6f4130', '#96603f', '#b97d53', '#d9a274'),
+  skinC: ramp('#6b3d30', '#a0694a', '#cb9163', '#e5b381', '#f8d5a6'),
+  skinD: ramp('#8f5450', '#cf8a78', '#f2baa0', '#ffd7c2', '#ffece0'),
+  goblin: ramp('#2b5138', '#437a47', '#68a854', '#93c964', '#cbeb8e'), gobnose: ramp('#7a3a34', '#b5604a', '#e08a62', '#f7b184', '#ffd6b0'),
+  orc: ramp('#39492f', '#566a3c', '#7b8f4e', '#a0b063', '#c9d48c'),
+  dead: ramp('#3c5148', '#5b766a', '#82a088', '#aac3a2', '#d4e3c4'),
+  steel: ramp('#464a60', '#6c7389', '#98a2b6', '#c6ced8', '#f6f8f8'),
+  iron: ramp('#3a3846', '#55535f', '#7b7a84', '#a6a5ab', '#d8d6d4'),
+  copper: ramp('#6d3422', '#a3532f', '#d37f45', '#f0ab68', '#ffdca4'),
+  gold: ramp('#7d4a18', '#b87423', '#e5aa38', '#fad65e', '#fff3b0'),
+  moon: ramp('#3d5280', '#5f86b2', '#93c0d8', '#c8ebee', '#ffffff'),
+  ember: ramp('#5a2024', '#9c3526', '#dd5f2a', '#f99b3c', '#ffe084'),
+  night: ramp('#2b2036', '#46385a', '#6c5b86', '#9583b2', '#c9b9dc'),
+  wood: ramp('#5a3424', '#7f4d2e', '#aa7040', '#cf9655', '#f0c17c'),
+  darkwood: ramp('#3f2724', '#5d3a30', '#7d523f', '#a07253', '#c39a72'),
+  bark: ramp('#4f3129', '#714b36', '#966a47', '#b98b5d', '#dab07e'),
+  birch: ramp('#77696c', '#a89c98', '#d3c9bd', '#f0e8d9', '#fffdf2'),
+  leather: ramp('#55332a', '#7d5038', '#a8754a', '#cb9a64', '#ebc692'),
+  red: ramp('#6d2230', '#a53234', '#d34a3c', '#f07c52', '#fdb582'),
+  blue: ramp('#2b4075', '#3e62a2', '#5b8acb', '#85b3e4', '#bfe0f5'),
+  green: ramp('#2f5433', '#477c3b', '#6da544', '#98c956', '#c8e57a'),
+  teal: ramp('#28545a', '#3b7f79', '#5bab94', '#8dcfac', '#c5edc9'),
+  purple: ramp('#432a62', '#65408c', '#8c60b6', '#b389d8', '#dcbcf0'),
+  pink: ramp('#843c60', '#bf5a80', '#e5829a', '#f8adb4', '#ffdcd6'),
+  orange: ramp('#8a3f1f', '#c8642a', '#ee9138', '#fbba56', '#ffe194'),
+  yellow: ramp('#8f621f', '#cb962e', '#f0c445', '#fce172', '#fff6bc'),
+  cream: ramp('#8f7664', '#bfa687', '#e3cfab', '#f8ebcd', '#fffdf2'),
+  white: ramp('#8b8795', '#b6b6bf', '#dadcdf', '#f2f2ef', '#ffffff'),
+  black: ramp('#231b28', '#3a303f', '#544858', '#756878', '#a295a2'),
+  brown: ramp('#50312a', '#764a36', '#9c6a48', '#c08c5e', '#e0b584'),
+  grey: ramp('#4d4650', '#726a72', '#9a9294', '#c0b9b6', '#e3ddd5'),
+  bone: ramp('#7c6559', '#ae9679', '#d9c69c', '#f2e7c2', '#fffce8'),
+  fire: ramp('#a02c26', '#dd5228', '#f88f34', '#fdcb54', '#fff6b8'),
+  ice: ramp('#4274a0', '#63a3cb', '#98d0e6', '#cceff4', '#ffffff'),
+  stone: ramp('#5c5561', '#827a81', '#aaa29f', '#cbc3bb', '#e8e1d6'),
+  sandstone: ramp('#7d5f43', '#ad875c', '#d6b17d', '#efd3a0', '#fdeec8'),
+  thatch: ramp('#7d5224', '#b37c30', '#dfab44', '#f4cd6a', '#fdeaa8'),
+  tileR: ramp('#74302c', '#aa4634', '#d66641', '#ee8f5a', '#fbbb85'),
+  tileB: ramp('#33497a', '#4b6ca2', '#6c95c8', '#98bde0', '#c9e1f2'),
+  tileG: ramp('#36553f', '#537a50', '#7aa062', '#a3c27c', '#cfe0a4'),
+  plaster: ramp('#a8917a', '#cfb896', '#ecdab6', '#faefd4', '#fffcf0'),
+  leaf: ramp('#2c5730', '#437c36', '#64a03c', '#8dc14a', '#c0df68'),
+  leafD: ramp('#274c33', '#3a6a3c', '#548a44', '#7aaa52', '#a8cb70'),
+  leafA: ramp('#843c22', '#bc5a28', '#e58535', '#f8b04b', '#fdda80'),
+  leafP: ramp('#98506e', '#cc7592', '#f0a0b2', '#fdcbd0', '#fff0ea'),
+  pine: ramp('#244838', '#33643f', '#4b8447', '#6fa653', '#a0c86a'),
+  snow: ramp('#8ba0c4', '#b2c6dd', '#d6e5ef', '#eff6f9', '#ffffff'),
+  slime: ramp('#357038', '#4f9a40', '#7cc84c', '#aee566', '#e8ffb8'),
+  bog: ramp('#424f2e', '#62723a', '#87964a', '#aeb762', '#d8da90'),
+  soil: ramp('#543226', '#744935', '#966342', '#b58152', '#d3a370'),
+  crimson: ramp('#50182c', '#84263c', '#b83a46', '#dd625a', '#f79c84')
 };
-const INK = u32('#1a1120');
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16 - .5);
+const INK = u32('#2a1726');
+/* the line round a shape is not black but a deep, warm shade of the shape itself */
+const inkOf = (r, g, b, k) => { const q = (1 - k) * .74; return (0xff000000 | (Math.min(255, b * q + 38 * k) << 16) | (Math.min(255, g * q * .93 + 38 * k) << 8) | Math.min(255, r * q + 72 * k)) >>> 0; };
 const LX = -.5, LY = -.66, LZ = .56;
+/* flat light: how much falls on a spot, cut into a shadow, the plain colour, a lit side and a glint */
+const cel = l => l < .1 ? .1 : l < .4 ? .3 : l < .8 ? .5 : l < .962 ? .7 : .9;
 
 class Px {
   constructor(w, h, ox = 0, oy = 0) {
@@ -80,16 +84,13 @@ class Px {
   raw(x, y, col) { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.c[y * this.w + x] = col; }
   get(x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h ? this.c[y * this.w + x] : 0; }
   dot(x, y, col) { this.raw(Math.floor(this.tx(x, y)), Math.floor(this.ty(x, y)), col); return this; }
-  put(x, y, v, r, dith) {
-    const n = r.length, i = clamp(Math.floor(v * n + dith * BAYER[(y & 3) * 4 + (x & 3)]), 0, n - 1);
-    this.c[y * this.w + x] = r[i];
-  }
+  put(x, y, v, r) { const n = r.length; this.c[y * this.w + x] = r[clamp(Math.floor(v * n), 0, n - 1)]; }
   /* shaded ellipse */
   ell(cx, cy, rx, ry, r, o = {}) {
     const X = this.tx(cx, cy), Y = this.ty(cx, cy), rot = (o.rot || 0) * this.m + Math.atan2(this.sa, this.ca), c = Math.cos(rot), s = Math.sin(rot);
     rx *= this.k; ry *= this.k;
     const m = Math.max(rx, ry) + 1, x0 = Math.max(0, Math.floor(X - m)), x1 = Math.min(this.w - 1, Math.ceil(X + m)), y0 = Math.max(0, Math.floor(Y - m)), y1 = Math.min(this.h - 1, Math.ceil(Y + m));
-    const d = o.d ?? .55, lo = o.lo ?? 0, hi = o.hi ?? 1, b = o.b ?? 0;
+    const lo = o.lo ?? 0, hi = o.hi ?? 1, b = o.b ?? 0;
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const dx = x + .5 - X, dy = y + .5 - Y;
       const u = (dx * c + dy * s) / rx, v = (-dx * s + dy * c) / ry, q = u * u + v * v;
@@ -98,7 +99,7 @@ class Px {
       const nx = u * c - v * s, ny = u * s + v * c, nz = Math.sqrt(1 - q);
       let l = (nx * LX + ny * LY + nz * LZ) * .5 + .5;
       if (o.tex) l += o.tex(x, y);
-      this.put(x, y, lo + (hi - lo) * clamp(l + b, 0, .999), r, d);
+      this.put(x, y, lo + (hi - lo) * cel(l + b), r);
     }
     return this;
   }
@@ -108,24 +109,24 @@ class Px {
     ra *= this.k; rb *= this.k;
     const m = Math.max(ra, rb) + 1, X0 = Math.max(0, Math.floor(Math.min(x1, x2) - m)), X1 = Math.min(this.w - 1, Math.ceil(Math.max(x1, x2) + m));
     const Y0 = Math.max(0, Math.floor(Math.min(y1, y2) - m)), Y1 = Math.min(this.h - 1, Math.ceil(Math.max(y1, y2) + m));
-    const vx = x2 - x1, vy = y2 - y1, L = vx * vx + vy * vy || 1, d = o.d ?? .5, lo = o.lo ?? 0, hi = o.hi ?? 1, b = o.b ?? 0;
+    const vx = x2 - x1, vy = y2 - y1, L = vx * vx + vy * vy || 1, lo = o.lo ?? 0, hi = o.hi ?? 1, b = o.b ?? 0;
     for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) {
       const px = x + .5 - x1, py = y + .5 - y1, t = clamp((px * vx + py * vy) / L, 0, 1), rr = ra + (rb - ra) * t;
       const dx = (px - vx * t) / rr, dy = (py - vy * t) / rr, q = dx * dx + dy * dy;
       if (q > 1) continue;
       if (o.clip && !o.clip(x + .5 - this.ox, y + .5 - this.oy)) continue;
-      const l = (dx * LX + dy * LY + Math.sqrt(1 - q) * LZ) * .5 + .5;
-      this.put(x, y, lo + (hi - lo) * clamp(l + b, 0, .999), r, d);
+      let l = (dx * LX + dy * LY + Math.sqrt(1 - q) * LZ) * .5 + .5; if (o.tex) l += o.tex(x, y);
+      this.put(x, y, lo + (hi - lo) * cel(l + b), r);
     }
     return this;
   }
   /* polygon; shade is a 0..1 number or fn(localX, localY) */
-  poly(pts, r, shade = .5, o = {}) {
+  poly(pts, r, shade = .5) {
     const P = pts.map(p => [this.tx(p[0], p[1]), this.ty(p[0], p[1])]);
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (const p of P) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
     x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(this.w - 1, Math.ceil(x1)); y1 = Math.min(this.h - 1, Math.ceil(y1));
-    const fn = typeof shade === 'function', d = o.d ?? .4;
+    const fn = typeof shade === 'function';
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const X = x + .5, Y = y + .5; let ins = false;
       for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
@@ -136,7 +137,7 @@ class Px {
       let v = shade;
       if (fn) { const dx = X - this.ox, dy = Y - this.oy; v = shade((dx * this.ca + dy * this.sa) / this.k, this.m * (-dx * this.sa + dy * this.ca) / this.k, x, y); }
       if (v == null) continue;
-      this.put(x, y, clamp(v, 0, .999), r, d);
+      this.put(x, y, v, r);
     }
     return this;
   }
@@ -146,6 +147,10 @@ class Px {
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) this.raw(X + i, Y + j, fn ? col(Math.floor(i / k), Math.floor(j / k)) : col);
     return this;
   }
+  /* rows of letters, one letter for one pixel. key: letter to colour; a dot is empty. Always in whole pixels, never turned */
+  grid(x, y, rows, key, flip) { x = Math.round(this.ox + x); y = Math.round(this.oy + y); const w = Math.max(...rows.map(r => r.length)); rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const q = r[i]; if (q === '.' || q === ' ') continue; const c = key[q]; if (c == null) throw new Error('no colour for "' + q + '"'); this.raw(x + (flip ? w - 1 - i : i), y + j, typeof c === 'string' ? u32(c) : c); } }); return this; }
+  /* a flat ellipse of whole pixels */
+  disc(cx, cy, rx, ry, col) { cx += this.ox; cy += this.oy; for (let y = Math.floor(cy - ry); y <= cy + ry; y++) { const t = (y + .5 - cy) / ry; if (Math.abs(t) >= 1) continue; const q = Math.round(rx * Math.sqrt(1 - t * t)), a = Math.round(cx - q); for (let i = 0; i < q * 2; i++) this.raw(a + i, y, col); } return this; }
   line(ax, ay, bx, by, col) {
     let x0 = Math.floor(this.tx(ax, ay)), y0 = Math.floor(this.ty(ax, ay)); const x1 = Math.floor(this.tx(bx, by)), y1 = Math.floor(this.ty(bx, by));
     const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy;
@@ -160,17 +165,18 @@ class Px {
       const i = y * w + x;
       if (top[i]) { base[i] = top[i]; continue; }
       if (!seam || !base[i]) continue;
-      if ((x > 0 && top[i - 1]) || (x < w - 1 && top[i + 1]) || (y > 0 && top[i - w]) || (y < h - 1 && top[i + w])) base[i] = mixc(base[i], INK, .55);
+      if ((x > 0 && top[i - 1]) || (x < w - 1 && top[i + 1]) || (y > 0 && top[i - w]) || (y < h - 1 && top[i + w])) { const v = base[i]; base[i] = inkOf(v & 255, (v >> 8) & 255, (v >> 16) & 255, .34); }
     }
     return this;
   }
-  /* one-pixel outline, tinted by the neighbour it hugs */
-  outline(t = .78, ink = INK) {
+  /* one pixel of line round everything drawn so far, in a deep shade of what it goes round */
+  outline(k = .46) {
     const { w, h, c } = this, n = new Uint32Array(c);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const i = y * w + x; if (c[i]) continue;
-      const a = (x > 0 && c[i - 1]) || (x < w - 1 && c[i + 1]) || (y < h - 1 && c[i + w]) || (y > 0 && c[i - w]);
-      if (a) n[i] = mixc(a, ink, t);
+      const i = y * w + x; if (c[i]) continue; let r = 0, g = 0, b = 0, q = 0;
+      const add = v => { if (v) { r += v & 255; g += (v >> 8) & 255; b += (v >> 16) & 255; q++; } };
+      if (x > 0) add(c[i - 1]); if (x < w - 1) add(c[i + 1]); if (y > 0) add(c[i - w]); if (y < h - 1) add(c[i + w]);
+      if (q) n[i] = inkOf(r / q, g / q, b / q, k);
     }
     this.c = n; return this;
   }
@@ -187,6 +193,14 @@ class Px {
 
 /* A sprite is a canvas plus the pixel that sits on the entity's feet */
 const spr = (p, ax, ay) => { const c = p.canvas(); c.ax = ax; c.ay = ay; return c; };
+
+/* pictures are made once, when first asked for, and kept by key */
+const propCache = new Map();
+function sprite(key, w, h, ax, ay, draw, o = {}) {
+  let c = propCache.get(key);
+  if (!c) { const p = new Px(w, h, ax, ay); draw(p); if (o.outline !== false) p.outline(); propCache.set(key, c = spr(p, ax, ay)); }
+  return c;
+}
 
 /* lazily cached silhouettes for hit flashes and tints */
 const flashCache = new WeakMap();
