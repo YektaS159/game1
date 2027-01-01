@@ -56,14 +56,15 @@ function genHome(m) {
 const Portal = { hold: 1 }, BLANK = Object.assign(mkCanvas(1, 1), { ax: 0, ay: 0 });
 function addPortal(m, k) {
   const { x, y } = PORTALS[k], post = (a, b, w, h) => m.add({ id: propId++, k: 'post', x: x + a, y: y + b, box: [0, 0, w, h], solid: 1, spr: () => BLANK });
-  m.add({ id: propId++, k: 'portal', land: k, x, y, anim: () => STONE.portal(reduceMotion ? 0 : Math.floor(G.clock * 5) % 4), box: [-22, -16, 44, 18], solid: 0, tall: 1, act: 'portal', light: [0, -26, 72, 'ice'] });
+  m.add({ id: propId++, k: 'portal', land: k, x, y, anim: () => STONE.portal(reduceMotion ? 0 : Math.floor(G.clock * 4) % 8), box: [-22, -16, 44, 18], solid: 0, tall: 1, act: 'portal', light: [0, -26, 76, 'blue'] });
   post(-22, -9, 5, 8); post(17, -9, 5, 8); post(-22, -16, 44, 7); /* the two sides and the back. The front is open */
 }
+ICON_ART.portal = p => { const B = STONE.BLUE.map(u32); p.part(q => q.ell(0, -2, 8.5, 9, R.stone).rect(-8, -2, 17, 10, R.stone[3])); for (let y = -8; y < 8; y++) for (let x = -5; x < 6; x++) { const r = Math.hypot(x / 5.4, (y + 1) / 6.4); if ((y > 0 ? Math.abs(x) / 5.4 : r) < 1) p.dot(x, y, B[r < .26 ? 3 : Math.sin(Math.atan2(y + 1, x) * 2 + r * 6) > .1 ? 2 : 1]); } p.rect(-10, 8, 21, 2, R.stone[4]).rect(-9, 10, 19, 1, R.stone[1]); };
 ACTS.portal = { label: () => 'Step through', fn: p => stepThrough(p.land) };
 /* out of the other one, with your back to it */
 function stepThrough(k) {
   if (G.fadeDir || P.dead) return; const to = PORTALS[k === 'home' ? 'valley' : 'home']; P.iv = Math.max(P.iv || 0, 1.2); sfx('warp');
-  fadeTo(() => { P.x = to.x; P.y = to.y + 22; Portal.hold = 1; P.kx = P.ky = P.roll = 0; P.act = P.atk = P.toolAct = G.fish = null; P.aim = Math.PI / 2; P.lockAim = .7; G.cam.x = P.x; G.cam.y = P.y - 10; Guide.gt = 0; });
+  fadeTo(() => { P.x = to.x; P.y = to.y + 22; if (G.world.hits(P.x, P.y, 5)) [P.x, P.y] = openSpot(P.x, P.y + 12, 40); /* somebody put a chest there */ Portal.hold = 1; P.kx = P.ky = P.roll = 0; P.act = P.atk = P.toolAct = G.fish = null; P.aim = Math.PI / 2; P.lockAim = .7; G.cam.x = P.x; G.cam.y = P.y - 10; Guide.gt = 0; });
 }
 /* walking into the light does it too. Whoever comes out still holds the key that took them in: until they let go of it they stay in front of the stones */
 function portalTick() {
@@ -75,7 +76,7 @@ function portalTick() {
 function drawMini() {
   UI.mt = (UI.mt || 0) + 1; if (UI.mt % 6) return; const c = $('mm'), g = c.getContext('2d'), m = G.map, N = c.width, z = m.floor ? 3 : 2, w = N / z, px = P.x / 16, py = P.y / 16, B = m === G.world && LANDS[landOf(P.x, P.y)]; let X = Math.floor(px - w / 2), Y = Math.floor(py - w / 2); if (B) { X = clamp(X, B.x0, B.x1 - w); Y = clamp(Y, B.y0, B.y1 - w); }
   g.imageSmoothingEnabled = false; g.fillStyle = '#16131d'; g.fillRect(0, 0, N, N); g.drawImage(mapImage(m), X, Y, w, w, 0, 0, N, N); const at = (x, y) => [Math.round((x / 16 - X) * z), Math.round((y / 16 - Y) * z)], dot = (x, y, col, s = 2) => { const [a, b] = at(x, y); if (a < 1 || b < 1 || a > N - 2 || b > N - 2) return; g.fillStyle = '#1a1120'; g.fillRect(a - (s >> 1) - 1, b - (s >> 1) - 1, s + 2, s + 2); g.fillStyle = col; g.fillRect(a - (s >> 1), b - (s >> 1), s, s); };
-  for (const p of m.props) if (p.act === 'way') dot(p.x, p.y, '#8fe6ff', 2); else if (p.act === 'portal') dot(p.x, p.y - 8, '#b79bff', 3); else if (p.act === 'minedown' || p.act === 'mineup') dot(p.x, p.y, '#ffe27a', 3); for (const a of m.actors) { if (a.kind === 'npc') dot(a.x, a.y, a.mark ? '#ffd84a' : '#f0dfb6', a.mark ? 3 : 1); else if (a.kind === 'mob' && (a.tgt || a.boss)) dot(a.x, a.y, a.boss ? '#ff5ad0' : '#ff5a4a', a.boss ? 4 : 1); }
+  for (const p of m.props) if (p.act === 'way') dot(p.x, p.y, '#8fe6ff', 2); else if (p.act === 'portal') dot(p.x, p.y - 8, '#4a8df0', 3); else if (p.act === 'minedown' || p.act === 'mineup') dot(p.x, p.y, '#ffe27a', 3); for (const a of m.actors) { if (a.kind === 'npc') dot(a.x, a.y, a.mark ? '#ffd84a' : '#f0dfb6', a.mark ? 3 : 1); else if (a.kind === 'mob' && (a.tgt || a.boss)) dot(a.x, a.y, a.boss ? '#ff5ad0' : '#ff5a4a', a.boss ? 4 : 1); }
   if (B) dot(FARM.house[0] * 16, FARM.house[1] * 16 - 10, '#ffe9a8', 3); if (Guide.goal && B) dot(clamp(Guide.goal.x, (X + 2) * 16, (X + w - 2) * 16), clamp(Guide.goal.y, (Y + 2) * 16, (Y + w - 2) * 16), '#ffd84a', Math.floor(G.clock * 2.5) % 2 ? 5 : 3);
   dot(P.x, P.y, '#ffffff', 3); const [a, b] = at(P.x, P.y); g.fillStyle = '#ffffff'; g.fillRect(Math.round(a + Math.cos(P.aim) * 5), Math.round(b + Math.sin(P.aim) * 5), 1, 1);
 }
@@ -87,13 +88,13 @@ const MAPS = {
 };
 function mapPage(p) {
   const m = G.map, world = m === G.world, here = world ? landOf(P.x, P.y) : '', tab = world ? UI.arg || here : '', M = MAPS[tab], [X, Y, w, h] = M ? M.box : [0, 0, m.w, m.h], key = (col, t) => `<span><i style="background:${col}"></i>${t}</span>`;
-  p.innerHTML = `${world ? `<div class="subs lands">${Object.keys(MAPS).map(k => `<button data-l="${k}" class="${k === tab ? 'on' : ''}">${LANDS[k].name}</button>`).join('')}</div>` : ''}<canvas id="big" width="${w * 16}" height="${h * 16}"></canvas><p class="foot leg">${tab && tab !== here ? '' : key('#fff', 'You')}${world ? key('#ffd84a', 'Quest') + key('#b79bff', 'Portal') : ''}${tab === 'valley' ? key('#8fe6ff', 'Waystone') + key('#ff5ad0', 'Boss lair') : ''}</p>`;
+  p.innerHTML = `${world ? `<div class="subs lands">${Object.keys(MAPS).map(k => `<button data-l="${k}" class="${k === tab ? 'on' : ''}">${LANDS[k].name}</button>`).join('')}</div>` : ''}<canvas id="big" width="${w * 16}" height="${h * 16}"></canvas><p class="foot leg">${tab && tab !== here ? '' : key('#fff', 'You')}${world ? key('#ffd84a', 'Quest') + key('#4a8df0', 'Portal') : ''}${tab === 'valley' ? key('#8fe6ff', 'Waystone') + key('#ff5ad0', 'Boss lair') : ''}</p>`;
   /* one pixel of the picture is one pixel of the screen, so that the names stay sharp */
   const c = $('big'), g = c.getContext('2d'), d = window.devicePixelRatio || 1, cw = c.clientWidth || 640, k = d * clamp(cw / 832, .55, .8); c.style.width = cw + 'px'; c.width = Math.round(cw * d); const q = c.width / w; c.height = Math.round(h * q); g.imageSmoothingEnabled = false; g.drawImage(mapImage(m), X, Y, w, h, 0, 0, c.width, c.height);
   const fs = px => Math.max(px * k, 13 * d), at = (x, y) => [(x - X) * q, (y - Y) * q], box = (x, y, s, col) => { g.fillStyle = col; g.fillRect(Math.round(x - s / 2), Math.round(y - s / 2), Math.round(s), Math.round(s)); }, dot = (x, y, col, s) => { [x, y] = at(x / 16, y / 16); box(x, y, s * k + 4 * d, '#1a1120'); box(x, y, s * k, col); };
   const tx = (t, x, y, px, col) => { [x, y] = at(x, y); g.font = `400 ${px}px ${FONT}`; const half = g.measureText(t).width / 2 + 3 * d; x = clamp(x, half, c.width - half); g.textAlign = 'center'; g.lineWidth = px / 3.4; g.lineJoin = 'round'; g.strokeStyle = '#1a1120'; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); };
   if (M) {
-    dot(PORTALS[tab].x, PORTALS[tab].y - 16, '#b79bff', 11);
+    dot(PORTALS[tab].x, PORTALS[tab].y - 16, '#4a8df0', 11);
     if (tab === 'valley') { for (const w of WAYSTONES) dot(w[2] * 16, w[3] * 16, P.ways && P.ways[w[0]] || w[0] === 'town' ? '#8fe6ff' : '#5a7a88', 8); for (const k in POI.boss) dot(POI.boss[k][0] * 16, POI.boss[k][1] * 16, G.stats.bosses[k] ? '#8a4a78' : '#ff5ad0', 9); dot(POI.mine[0] * 16, POI.mine[1] * 16, '#1a1120', 8); for (const a of m.actors) if (a.kind === 'npc' && a.mark) dot(a.x, a.y, '#ffd84a', 9); }
     for (const [n, l, x, y] of M.names) { const f = fs(24); tx(n, x, y, f, '#fff3d0'); if (l) tx('Lv ' + l, x, y + f * .9 / q, fs(19), '#f4ca4b'); }
     const e = Guide.end; if (e && landOf(e.x, e.y) === tab) { dot(e.x, e.y, '#ffd84a', 14); tx(e.n, e.x / 16, e.y / 16 - 12 * k / q, fs(22), '#ffd84a'); } else if (e && tab === here) dot(PORTALS[tab].x, PORTALS[tab].y - 16, '#ffd84a', 14);

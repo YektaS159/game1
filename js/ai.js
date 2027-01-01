@@ -13,7 +13,7 @@ function setMobLevel(m, l) { const D = m.D; m.lvl = l; m.maxHp = m.hp = Math.rou
 function updateSpawns(dt) {
   const W = G.map; if (W !== G.world) return; const cx = G.cam.x, cy = G.cam.y, now = G.clock;
   for (const s of W.spawns) {
-    const d = dist(s.x, s.y, cx, cy) - s.rad; s.back = s.back || [];
+    const d = landOf(cx, cy) === 'home' ? 1e9 : dist(s.x, s.y, cx, cy) - s.rad; s.back = s.back || [];
     if (d > 760) { if (s.live.length) { for (const m of s.live) { const i = W.actors.indexOf(m); if (i >= 0) W.actors.splice(i, 1); } s.live.length = 0; } s.seen = 0; continue; }
     if (d > 560) continue; s.back = s.back.filter(t => t > now); const want = s.n - s.back.length; if (s.live.length >= want) { s.seen = 1; continue; }
     for (let k = s.live.length; k < want; k++) for (let i = 0; i < 14; i++) { const a = rnd() * TAU, r = s.boss ? 0 : Math.sqrt(rnd()) * s.rad, x = s.x + Math.cos(a) * r, y = s.y + Math.sin(a) * r * .8; if (s.seen && dist(x, y, cx, cy) < 300) continue; if (!s.boss && (W.hits(x, y, 7) || calm(x, y) || W.region(x, y) === 'town')) continue; const m = spawnMob(s.t, x, y, W); m.sp = s; s.live.push(m); if (s.boss && s.seen) chat('sys', `${m.name} stirs again.`); break; } s.seen = 1;

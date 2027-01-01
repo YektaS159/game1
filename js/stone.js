@@ -22,12 +22,19 @@ const STONE = (() => {
   }
   function merlons(d, x, y, w) { const S = A.stone; for (let i = x; i < x + w; i += 12) { const W = Math.min(8, x + w - i); d.r(i, y, W, 8, S[2]).r(i, y, W, 2, S[3]).r(i + W - 1, y + 2, 1, 6, S[1]); } d.r(x, y + 8, w, 2, S[3]).r(x, y + 10, w, 2, S[0]); }
 
-  /* the portal: an arch on a round step. f turns the light, 0 to 3 */
+  /* a glow round the outline of a picture, strongest at the edge */
+  const GLOW = [[1.3, .78], [2.3, .58], [3.7, .42], [5.6, .28], [7.8, .17], [10.2, .08]], halo = d => once('halo', () => {
+    const { w, h } = d, f = mkCanvas(w, h).getContext('2d', { willReadFrequently: true }); f.drawImage(d.c, 0, 0); const m = f.getImageData(0, 0, w, h).data, on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && m[(y * w + x) * 4 + 3] > 0, E = [], o = new Slab(w + 24, h + 20); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (on(x, y) && !(on(x - 1, y) && on(x + 1, y) && on(x, y - 1) && on(x, y + 1))) E.push([x + 12, y + 12]);
+    for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) { if (on(x - 12, y - 12)) continue; let q = 999; for (const [a, b] of E) q = Math.min(q, (a - x) ** 2 + (b - y) ** 2); const z = GLOW.find(z => q < z[0] ** 2); if (z) o.p(x, y, `rgba(62,126,250,${z[1]})`); } return o.c;
+  });
+  /* the portal: an arch on a round step, and inside it a slow swirl in one blue. f turns it, 0 to 7 */
+  const BLUE = ['#1b3f8f', '#2b62c9', '#4a8df0', '#9cc8ff'];
   const portal = f => once('portal' + f, () => {
     const d = new Slab(52, 60); d.disc(26, 52, 24, 6, A.stone[0]).disc(26, 51, 24, 6, A.stone[2]).disc(26, 50, 22, 5, A.stone[3]).disc(26, 50, 18, 3.6, A.stone[2]);
-    for (let y = 8; y < 50; y++) for (let x = 10; x < 42; x++) { const dx = (x + .5 - 26) / 14, dy = (y + .5 - 27) / 20; if ((y > 27 ? Math.abs(dx) : Math.hypot(dx, dy)) >= 1) continue; const r = Math.hypot(dx, dy * .9), v = Math.sin(Math.atan2(dy * 1.2, dx) * 2 + r * 9 - f * Math.PI / 2); d.p(x, y, A.portal[r < .22 || v > .72 ? 3 : v > .1 ? 2 : v > -.62 ? 1 : 0]); }
-    [[4, 44, 9, 8], [5, 36, 8, 8], [4, 28, 9, 8], [5, 20, 8, 8], [7, 13, 8, 8], [12, 6, 9, 8], [21, 3, 10, 8], [31, 6, 9, 8], [37, 13, 8, 8], [39, 20, 8, 8], [39, 28, 9, 8], [39, 36, 8, 8], [39, 44, 9, 8]].forEach(([x, y, w, h], i) => { d.r(x, y, w, h, A.stone[0]).r(x, y, w - 1, h - 1, A.stone[hs(i, 6, 6) > .5 ? 2 : 1]).r(x, y, w - 1, 1, A.stone[3]).r(x, y, 1, h - 1, A.stone[3]); if (i % 2) d.r(x + 3, y + 3, 2, 3, A.portal[2]).p(x + 3, y + 3, A.portal[3]); });
-    d.r(24, 0, 4, 5, A.portal[1]).r(24, 0, 2, 3, A.portal[3]).p(27, 4, A.portal[0]); for (const x of [8, 42]) for (let i = 0; i < 3; i++) d.r(x - 3 + i * 3, 50 - (i % 2), 3, 3, A.leaf[1]).r(x - 3 + i * 3, 49 - (i % 2), 2, 1, A.leaf[2]); return d.ink().out(26, 54);
+    for (let y = 8; y < 50; y++) for (let x = 10; x < 42; x++) { const dx = (x + .5 - 26) / 14, dy = (y + .5 - 27) / 20; if ((y > 27 ? Math.abs(dx) : Math.hypot(dx, dy)) >= 1) continue; const r = Math.hypot(dx, dy * .9), v = Math.sin(Math.atan2(dy * 1.2, dx) * 2 + r * 6.4 - f * Math.PI / 4); d.p(x, y, BLUE[r < .13 || v > .94 && r < .8 ? 3 : v > .1 ? 2 : v < -.9 && r > .5 ? 0 : 1]); }
+    [[4, 44, 9, 8], [5, 36, 8, 8], [4, 28, 9, 8], [5, 20, 8, 8], [7, 13, 8, 8], [12, 6, 9, 8], [21, 3, 10, 8], [31, 6, 9, 8], [37, 13, 8, 8], [39, 20, 8, 8], [39, 28, 9, 8], [39, 36, 8, 8], [39, 44, 9, 8]].forEach(([x, y, w, h], i) => { d.r(x, y, w, h, A.stone[0]).r(x, y, w - 1, h - 1, A.stone[hs(i, 6, 6) > .5 ? 2 : 1]).r(x, y, w - 1, 1, A.stone[3]).r(x, y, 1, h - 1, A.stone[3]); if (i % 2) d.r(x + 3, y + 3, 2, 3, BLUE[2]).p(x + 3, y + 3, BLUE[3]); });
+    d.r(24, 0, 4, 5, BLUE[1]).r(24, 0, 2, 3, BLUE[3]).p(27, 4, BLUE[0]); for (const x of [8, 42]) for (let i = 0; i < 3; i++) d.r(x - 3 + i * 3, 50 - (i % 2), 3, 3, A.leaf[1]).r(x - 3 + i * 3, 49 - (i % 2), 2, 1, A.leaf[2]); d.ink();
+    const o = new Slab(76, 80); o.g.drawImage(halo(d), 0, 0); o.g.drawImage(d.c, 12, 12); return o.out(38, 66);
   });
 
   const tower = () => once('tower', () => {
@@ -56,5 +63,5 @@ const STONE = (() => {
     for (let k = 0; k * 5 < h + 2; k++) { const q = hs(k, 3, 6), H = Math.min(5, h + 2 - k * 5); d.r(2, k * 5, 64, H, W[q > .55 ? 2 : 1]).r(2, k * 5, 64, 1, W[q > .55 ? 3 : 2]).r(2, k * 5 + H - 1, 64, 1, W[0]).p(8, k * 5 + 2, A.iron[0]).p(59, k * 5 + 2, A.iron[0]); if (q > .3) d.r(14 + Math.floor(q * 32), k * 5 + 2, 5, 1, W[0]); }
     for (const x of [2, 61]) { d.r(x, 0, 5, h + 2, W[1]).r(x, 0, 2, h + 2, W[3]).r(x + 4, 0, 1, h + 2, W[0]); for (let y = 4; y < h; y += 12) d.r(x + 1, y, 3, 2, A.iron[2]).p(x + 1, y, A.iron[3]); } d.r(2, h + 2, 64, 2, A.dark[0]); return d.out(34, 0);
   });
-  return { portal, tower, shade, gate, bridge };
+  return { BLUE, portal, tower, shade, gate, bridge };
 })();

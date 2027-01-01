@@ -101,7 +101,7 @@ function useTool(I) {
   const cost = Math.max(.5, (2.6 - I.tier * .4) * (1 - P.thrift) * (1 - P.sk.farming.l * .008)), t = I.tool, m = G.map, [tx, ty] = targetTile(), cx = tx * 16 + 8, cy = ty * 16 + 8;
   if (P.en < 1) { P.en = 0; if (rnd() < .5) floatText(P.x, P.y - 28, 'Exhausted', '#c3c6c6'); return; }
   if (t === 'hoe') {
-    let n = 0; for (const [x, y] of toolArea(I.tier)) { if (!inFarm(x, y)) continue; const g = m.tile(x, y); if ((g !== T.GRASS && g !== T.DIRT) || m.soil.has(tIdx(x, y)) || tileBusy(x, y)) continue; m.soil.set(tIdx(x, y), { w: G.rain ? 1 : 0, c: null }); n++; burst(x * 16 + 8, y * 16 + 10, 0, 'dust', 5, 40); } if (n) { sfx('till'); P.en -= cost; addXP('farming', n * 1.2); bump('till', n); } else { sfx('step', null, null, 2); if (!inFarm(tx, ty) && G.map === G.world) hint('You can only till soil on your homestead.'); }
+    let n = 0; for (const [x, y] of toolArea(I.tier)) { if (!inFarm(x, y)) continue; const g = m.tile(x, y); if ((g !== T.GRASS && g !== T.DIRT) || m.soil.has(tIdx(x, y)) || tileBusy(x, y)) continue; m.soil.set(tIdx(x, y), { w: G.rain ? 1 : 0, c: null }); n++; burst(x * 16 + 8, y * 16 + 10, 0, 'dust', 5, 40); } if (n) { sfx('till'); P.en -= cost; addXP('farming', n * 1.2); bump('till', n); } else { sfx('step', null, null, 2); if (!inFarm(tx, ty) && G.map === G.world) hint('You can only till soil inside your fence.'); }
   } else if (t === 'can') {
     if (LIQ[m.tile(tx, ty)] || m.near(cx, cy, 16, p => p.act === 'water' && dist(p.x, p.y, P.x, P.y) < 48)) { P.water = canMax(I); sfx('splash'); floatText(P.x, P.y - 26, 'Filled', '#b5e6ee'); return; }
     if (P.water <= 0) { hint('The can is empty. Fill it at the well, pond or river.'); sfx('no'); return; }
@@ -150,7 +150,7 @@ const seasonSeeds = () => Object.keys(CROPS).filter(k => !CROPS[k].magic && CROP
 function placeItem(s) {
   const I = IT(s), [x, y] = targetTile(), k = I.place, wx = x * 16 + 8, wy = y * 16 + 13;
   if (k === 'bomb') { useSlot(P.hot); const b = { x: wx, y: wy, t: 1.6 }; G.map.bombs = G.map.bombs || []; G.map.bombs.push(b); sfx('plant'); return; }
-  if (!inFarm(x, y)) { hint('Place that on your homestead.'); return; }
+  if (!inFarm(x, y)) { hint('Place that inside your fence.'); return; }
   if (k === 'cloche') { const t = G.map.soil.get(tIdx(x, y)); if (!t || t.g) { hint(t ? 'There is one there already.' : 'Set it over tilled soil.'); sfx('no'); return; } t.g = 1; useSlot(P.hot); sfx('clang'); burst(wx, wy, 8, 'ice', 8, 40); return; }
   if (SOLID[G.map.tile(x, y)] || tileBusy(x, y) || (G.map.soil.get(tIdx(x, y)) || {}).c || (MACH[k] && MACH[k].box && (tileBusy(x - 1, y) || tileBusy(x + 1, y)))) { hint('Something is in the way.'); return; }
   G.map.soil.delete(tIdx(x, y)); addPlaced(k, wx, wy); useSlot(P.hot); sfx('chop'); burst(wx, wy, 2, 'dust', 6, 40);
