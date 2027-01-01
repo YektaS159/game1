@@ -89,8 +89,8 @@ function drawPose(out, type, side) {
   if (P.awayT > 0) return mix(A, out, P.awayT / AWAY); const t = 1 - P.drawT / DRAW; if (t < .2) { A.rx = lerp(out.hx, A.hx, t * 5); A.ry = lerp(out.hy, A.hy, t * 5); return A; }
   return t < .65 ? mix(A, B, easeInOut((t - .2) / .45)) : mix(B, out, easeOut((t - .65) / .35));
 }
-/* the shield on this one's arm, if any. Anybody but the player may carry one in `shield` */
-const shieldOf = a => a !== P ? a.shield : canBlock() && P.drawT < DRAW * .6 ? IT(P.eq.shield) : null;
+/* the shield on this one's arm, if any. Anybody but the player may carry one of ITEMS in `shieldI` */
+const shieldOf = a => a !== P ? a.shieldI : canBlock() && P.drawT < DRAW * .6 ? IT(P.eq.shield) : null;
 /* v: 0 the face, 1 seen from the side, 2 the inside with its strap */
 const shieldSpr = (I, v) => sprite('shield' + I.tier + v, 20, 24, 10, 12, p => {
   const t = I.tier, M = METAL[I.look.shieldR] || R.steel, C = v === 2 ? R.wood : [R.wood, R.red, R.blue, R.teal, R.crimson][t], w = v === 1 ? .42 : 1, S = k => t < 2 ? null : t === 2 ? [[-6, -7], [6, -7], [6, 1], [0, 8], [-6, 1]].map(q => [q[0] * w * k, q[1] * k]) : [[-6, -6], [0, -9], [6, -6], [5, 2], [0, 10], [-5, 2]].map(q => [q[0] * w * k, q[1] * k]);
