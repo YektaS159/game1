@@ -5,7 +5,8 @@
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const J = {}, add = (tool, parts) => { for (const p of parts) J[`${tool} ${p}`] = [`${tool}.js`, p]; };
 add('soak', ['save,farm,fish,death,odds', 'weapons,quests', 'mine,bosses', 'mobs', 'goods']);
-add('vault', ['follow,old,twins,lost', 'bad,many,big,tail', 'idler,rate,both']);
+add('vault', ['follow,old,twins,lost', 'bad,many,big,tail', 'idler,rate,both', 'four,same,broken', 'blocked,crammed,gone']);
+add('menu', ['keys,pad,touch,trap', 'fit']);
 Object.assign(J, { firstrun: ['firstrun.js'], pages: ['pages.js'], 'phone up': ['phone.js', '390', '844'], 'phone side': ['phone.js', '844', '390'], play: ['play.js', 'panels,town'], story: ['story.js', 'axe', '75'], arms: ['arms.js'] });
 const ask = process.argv.slice(2), want = Object.keys(J).filter(k => !ask.length || ask.some(a => k.startsWith(a))), todo = [...want]; let failed = 0;
 const one = k => new Promise(done => {

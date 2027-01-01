@@ -26,4 +26,4 @@ You need Node and Playwright.
 | `tools/` | Checks, screenshot scripts and contact sheets |
 | `CLAUDE.md` | How it is built, and the rules to follow when changing it |
 
-Saves are kept in the browser, and on the player's account where there is one. New versions must keep reading old saves.
+Four heroes are kept in the browser, and on the player's account where there is one. New versions must keep reading these saves (`v: 2`). What the first version saved is never touched, and cannot be opened.
