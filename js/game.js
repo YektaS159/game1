@@ -20,12 +20,13 @@ const IT = s => s && ITEMS[s.id];
 /* ---- derived stats ---- */
 const gearDef = s => { const i = IT(s); return i && i.def ? i.def * (1 + QM[s.q || 0]) * (1 + .1 * (s.up || 0)) : 0; };
 const wepDmg = s => { const i = IT(s); return i ? (i.dmg || 2) * (1 + QM[s.q || 0]) * (1 + .1 * (s.up || 0)) : 2; };
+const twoHands = () => { const w = IT(P.eq.weapon); return !!w && !!FAM[w.fam].two; }; /* no hand free for a shield */
 const WORN = ['weapon', 'shield', 'helm', 'chest', 'boots', 'cape', 'ring'];
 function affSum(k) { let v = 0; for (const s of WORN.map(w => P.eq[w])) if (s && s.aff) for (const a of s.aff) if (a[0] === k) v += a[1]; return v; }
 function buffSum(k) { let v = 0; for (const b of P.buffs) if (b.d[k]) v += b.d[k]; return v; }
 function recalc() {
   let hp = 56 + P.lvl * 4 + stat('def') * PT.hp + (G.builds.house2 ? 40 : 0), en = 90 + stat('en') * PT.en + (G.builds.house2 ? 40 : 0), def = stat('def') * PT.armour;
-  const wn = {}; for (const k of WORN) { const i = IT(P.eq[k]); if (k !== 'ring') def += gearDef(P.eq[k]); if (i) for (const q of ['hp', 'spd', 'crit', 'thrift']) if (i[q]) wn[q] = (wn[q] || 0) + i[q]; } hp += (wn.hp || 0) + affSum('hp') + buffSum('hp'); def += buffSum('def');
+  const wn = {}; for (const k of WORN) { const i = IT(P.eq[k]); if (k !== 'ring' && !(k === 'shield' && twoHands())) def += gearDef(P.eq[k]); if (i) for (const q of ['hp', 'spd', 'crit', 'thrift']) if (i[q]) wn[q] = (wn[q] || 0) + i[q]; } hp += (wn.hp || 0) + affSum('hp') + buffSum('hp'); def += buffSum('def');
   P.maxHp = Math.round(hp); P.maxEn = Math.round(en); P.def = Math.max(0, def); P.hp = Math.min(P.hp, P.maxHp); P.en = Math.min(P.en, P.maxEn);
   P.maxMana = hasMana() ? Math.round(44 + stat('mana') * PT.mana) : 0; P.mana = Math.min(P.mana, P.maxMana); P.spd = 94 * (1 + (wn.spd || 0) + buffSum('spd') + affSum('spd') + stat('spd') * PT.walk); P.crit = .05 + (wn.crit || 0) + affSum('crit') + buffSum('crit') + stat('acc') * PT.crit; P.thrift = wn.thrift || 0;
   P.wep = armed() ? P.eq.weapon : null;
@@ -57,7 +58,7 @@ const itemName = s => { const I = ITEMS[s.id]; return (I.type === 'crop' ? QCROP
 const itemVal = s => { const I = ITEMS[s.id]; return Math.max(1, Math.round(I.val * (I.type === 'crop' ? 1 + (s.q || 0) * .3 : 1 + QM[s.q || 0] * 2 + (s.up || 0) * .15))); };
 function gold(n, x, y) { P.gold += n; if (n > 0) G.stats.earned += n; if (x != null) floatText(x, y - 20, '+' + n, '#ffe27a', 1); Bus.emit('gold'); }
 const AFFIX = [['crit', .04, '+4% critical'], ['leech', 1, 'heals 1 on hit'], ['hp', 14, '+14 health'], ['spd', .05, '+5% move speed'], ['haste', .08, '+8% attack speed'], ['burn', 1, 'sets foes alight'], ['chill', 1, 'chills foes'], ['poison', 1, 'poisons foes']];
-function rollGear(tier, luck = 0) { const kinds = [...cls().fams.slice(0, 4), ...cls().fams.slice(0, 2), 'helm', 'chest', 'boots', 'helm', 'chest', 'boots', ...(P.cls === 'melee' ? ['shield'] : [])], k = rnd.pick(kinds), q = rnd() < .04 + luck * .06 ? 3 : rnd() < .16 + luck * .15 ? 2 : rnd() < .5 ? 1 : 0; return gearSlot(k + tier, q); }
+function rollGear(tier, luck = 0) { const n = cls().fams.length, kinds = [...cls().fams, ...(n < 6 ? [...cls().fams, ...cls().fams, ...cls().fams].slice(0, 6 - n) : []), 'helm', 'chest', 'boots', 'helm', 'chest', 'boots', ...(P.cls === 'melee' ? ['shield'] : [])], k = rnd.pick(kinds), q = rnd() < .04 + luck * .06 ? 3 : rnd() < .16 + luck * .15 ? 2 : rnd() < .5 ? 1 : 0; return gearSlot(k + tier, q); }
 /* the same thing if your class can use it, else your class's counterpart: what rewards and named drops hand out */
 function forMe(id) {
   const I = ITEMS[id]; if (!I || canWield(I)) return id;
