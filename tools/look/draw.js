@@ -1,0 +1,5 @@
+/* node /tmp/look/crops.js out.png zoom : all crops, five stages, on soil */
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'); const [,, out, z = '4', expr] = process.argv;
+(async () => { const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: 1400, height: 900 } }); pg.on('pageerror', e => console.log('ERR', e.message, (e.stack || '').split('\n').slice(0, 3).join(' | '))); pg.on('console', m => console.log(m.text()));
+  await pg.setContent('<body style="margin:0;background:#8fc64a"><canvas id=c style="image-rendering:pixelated"></canvas>'); for (const f of ['core', 'pix', 'forge', 'people', 'beasts', 'flora', 'props', 'data', 'classes', 'faces', 'tales', 'goods', 'stone', 'world', 'ground', 'fx', 'render']) { const p = '/home/user/game1/js/' + f + '.js'; if (fs.existsSync(p)) await pg.addScriptTag({ path: p }); }
+  await pg.evaluate(([expr, z]) => { const cv = document.getElementById('c'); eval(expr)(cv); cv.style.width = cv.width * z + 'px'; cv.style.height = cv.height * z + 'px'; }, [expr, +z]); await (await pg.$('#c')).screenshot({ path: out }); await b.close(); })();

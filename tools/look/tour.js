@@ -1,0 +1,8 @@
+/* looks around the merged game: node /tmp/w/tour.js  -> /tmp/w/tour_*.png */
+const { chromium } = require('playwright'), path = require('path'), W = +process.argv[2] || 1280, H = +process.argv[3] || 720;
+(async () => { const b = await chromium.launch(), pg = await (await b.newContext({ viewport: { width: W, height: H } })).newPage(); pg.on('pageerror', e => console.log('ERR', e.message, (e.stack || '').split('\n')[1])); pg.on('console', m => { if (m.type() === 'error') console.log(m.text().slice(0, 300)); });
+  await pg.goto('file:///home/user/game1/index.html'); await pg.waitForTimeout(1300); const shot = n => pg.screenshot({ path: `/tmp/w/tour_${n}.png` }); await shot('title'); await pg.click('#tn'); await pg.waitForTimeout(400); await shot('class');
+  const go = cls => pg.evaluate(cls => { startGame(null, { name: 'Ash', look: heroLook({ skin: 0, hair: 0, hairc: 0, beard: 0, cloth: 1, top: 0, hat: 0 }), cls }); timers.length = 0; UI.close(); P.guide.s = -1; G.time = 11 * 60; Guide.begin(false); }, cls);
+  const put = (x, y, t, h) => pg.evaluate(([x, y, h]) => { P.x = x * 16; P.y = y * 16; G.cam.x = P.x; G.cam.y = P.y; if (h) G.time = h * 60; View.snap = 1; }, [x, y, h]).then(() => pg.waitForTimeout(t || 900));
+  await go('melee'); await put(64, 106 + 128, 1200); await shot('home'); await put(60, 113 + 128, 900); await shot('field'); const po = await pg.evaluate(() => JSON.stringify([typeof PORTALS !== 'undefined' ? PORTALS : 0, typeof HOME !== 'undefined' ? HOME : 0])); console.log(po);
+  await pg.evaluate(() => arm(true)); await put(105, 146, 900); await shot('road'); await put(105, 138, 900); await shot('bridge'); await put(105, 112, 900); await shot('town'); await b.close(); })();

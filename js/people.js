@@ -1,6 +1,6 @@
 'use strict';
 /* People: one body rig drawn from a "look", in three views, plus every weapon and tool at 32 angles. */
-const BW = 36, BH = 44, BX = 18, BY = 40;
+const BW = 40, BH = 48, BX = 20, BY = 44;
 const EYE = u32('#2a1830');
 
 const HELMS = {
@@ -87,8 +87,8 @@ function drawFace(p, look, v, b) {
   const sk = look.skinR || R.skinA, eye = look.eye || EYE;
   if (v === 0) {
     p.rect(-3, -20 + b, 1, 2, eye).rect(2, -20 + b, 1, 2, eye);
-    p.rect(-5, -18 + b, 1, 1, mixc(sk[3], R.red[3], .4)).rect(4, -18 + b, 1, 1, mixc(sk[3], R.red[3], .4));
-    p.rect(-1, -17 + b, 2, 1, sk[1]);
+    p.rect(-5, -18 + b, 1, 1, mixc(sk[2], R.red[3], .4)).rect(4, -18 + b, 1, 1, mixc(sk[2], R.red[3], .4));
+    p.rect(0, -17 + b, 1, 1, sk[1]);
   } else if (v === 1) {
     p.rect(3, -20 + b, 1, 2, eye); p.rect(6, -19 + b, 1, 1, sk[3]); p.rect(4, -17 + b, 1, 1, sk[1]); p.rect(-1, -20 + b, 1, 2, sk[1]);
   }
@@ -172,7 +172,8 @@ function bodyFrame(look, v, f, arms) {
   if (look.capeR && v === 2) p.part(q => q.poly([[-5.6, -15 + b], [5.6, -15 + b], [7.4 + sw, -2], [-7.4 + sw, -2]], look.capeR, (x, y) => .55 - x * .03 + Math.sin(x * 1.2 + sw) * .1));
   if (look.quiver && v === 2) p.part(q => q.cap(3, -15 + b, -2, -7 + b, 2, 1.8, R.leather).line(3, -17 + b, 4, -20 + b, R.cream[3]).line(5, -17 + b, 6, -19 + b, R.red[3]));
 
-  /* head */
+  /* the head is big for the body, so that a face can be read from afar */
+  const HK = look.hk || 1.16; p.at(BX * K, BY * K - Math.round(14 * (1 - HK) * K), 0, K * HK);
   p.part(q => {
     if (bony) {
       const r = look.boneR || R.bone, e = look.eye || R.ice[4];
@@ -196,7 +197,7 @@ function bodyFrame(look, v, f, arms) {
   });
   const helm = look.helm && HELMS[look.helm];
   if (helm && look.helm !== 'none') { p.part(q => helm(q, v, look.race === 'goblin' ? b - 3 : b, look.helmR)); if (look.eyeGlow && v !== 2) { p.rect(v ? 3 : -3, -21 + b, 2, 1, look.eyeGlow); if (!v) p.rect(2, -21 + b, 2, 1, look.eyeGlow); } }
-  if (v === 1 && arms >= 2) sideArm(1);
+  p.at(BX * K, BY * K, 0, K); if (v === 1 && arms >= 2) sideArm(1);
   p.outline();
   if (look.ghost) for (let i = 0; i < p.c.length; i++) if (p.c[i]) p.c[i] = (mixc(p.c[i], look.ghost, .55) & 0xffffff | 0xb0000000) >>> 0;
   return spr(p, Math.round(BX * K), Math.round(BY * K));

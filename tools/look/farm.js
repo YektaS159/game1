@@ -1,0 +1,6 @@
+/* a field with every plant, in the game itself: node /tmp/look/farm.js [season] */
+const { chromium } = require('playwright'); const sea = +process.argv[2] || 0;
+(async () => { const b = await chromium.launch(), pg = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); pg.on('pageerror', e => console.log('ERR', e.message, (e.stack || '').split('\n')[1]));
+  await pg.goto('file:///home/user/game1/index.html'); await pg.waitForTimeout(900);
+  await pg.evaluate(sea => { startGame(null, { name: 'Ash', look: heroLook({ skin: 0, hair: 0, hairc: 0, beard: 0, cloth: 1, top: 0, hat: 0 }), cls: 'melee' }); timers.length = 0; UI.close(); P.guide.s = -1; G.time = 11 * 60; G.season = sea; G.map.season = SEASONS[sea]; G.map.chunks.clear(); Guide.begin(false); const K = Object.keys(CROPS), W = G.world.w; G.world.soil.clear(); K.forEach((k, i) => { for (let s = 0; s < 5; s++) { const col = i % 3, row = Math.floor(i / 3), x = 54 + col * 6 + s, y = 112 + 128 + row; G.world.soil.set(y * W + x, { w: row % 2, c: { id: k, a: s === 4 ? CROPS[k].days : CROPS[k].days * s / 4 } }); } }); P.x = 62 * 16; P.y = 119.6 * 16 + 2048; G.cam.x = P.x; G.cam.y = P.y - 60; View.snap = 1; document.getElementById('hud').style.visibility = 'hidden'; }, sea);
+  await pg.waitForTimeout(900); await pg.screenshot({ path: '/tmp/look/farm.png' }); await b.close(); })();
