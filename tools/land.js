@@ -88,7 +88,7 @@ const T = {
   const ask = process.argv[2] ? process.argv[2].split(',') : Object.keys(T), b = await chromium.launch(), pg = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); let errs = 0, bad = 0; const seen = {}, note = t => { errs++; if (!seen[t]) { seen[t] = 1; console.log(t); } };
   pg.on('pageerror', e => note('PAGEERR ' + e.message + ' ' + (e.stack || '').split('\n').slice(1, 5).join(' | '))); pg.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') note(m.type() + ' ' + m.text().slice(0, 500)); });
   await pg.goto('file://' + path.join(__dirname, '../index.html')); await pg.waitForTimeout(1200); await pg.evaluate(inject);
-  for (const k of ask) for (const [w, h] of k === 'camera' ? [[390, 844], [1280, 720], [2560, 1080], [1920, 1200]] : [[1280, 720]]) {
+  for (const k of ask) for (const [w, h] of k === 'camera' ? [[360, 640], [390, 844], [1280, 720], [1920, 1200], [2560, 1080]] : [[1280, 720]]) {
     await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(150); const t = Date.now(); try { const r = await pg.evaluate(T[k]); console.log(`== ${k}${k === 'camera' ? ` ${w}x${h}` : ''} ${Date.now() - t}ms ${JSON.stringify(r)}`); } catch (e) { bad++; console.log(k, 'FAILED', e.message.slice(0, 700)); }
     const L = await pg.evaluate(() => { const l = [...new Set(window.L.bad)]; window.L.bad = []; return l; }); bad += L.length; for (const l of L.slice(0, 12)) console.log('   ' + l);
   }
