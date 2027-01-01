@@ -38,7 +38,7 @@
 @media (min-width: 600px) and (max-width: 919px) { .card { grid-template: "s n b" auto "s p p" auto "s k k" auto "s l l" 1fr / 150px 1fr auto; } .card .stage { height: 100%; min-height: 120px; } .cb .kinds, .cb .pips { padding-left: 0; margin-left: 0; } }
 @media (max-width: 379px) { .pips i { --b: 9px; } }
 /* three cards side by side: a low window takes a slice off the sky before it has to scroll */
-@media (min-width: 920px) and (min-height: 521px) { .card .stage { height: clamp(108px, 100vh - 508px, 156px); } }
+@media (min-width: 920px) and (min-height: 521px) { .card .stage { height: clamp(108px, 100vh - 510px, 156px); } }
 @media (min-width: 920px) and (max-width: 1079px) { .cb ul { font-size: 16px; gap: 3px 8px; } .pips i { --b: 6px; } .card .stage { height: clamp(108px, 100vh - 530px, 156px); } }
 @media (max-width: 799px) { .hs { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 599px) { .mk2 { grid-template-columns: minmax(0, 1fr); } .me { grid-template-columns: 132px minmax(0, 1fr); align-items: center; } .me .stage { --z: 3; } }

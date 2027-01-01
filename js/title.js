@@ -74,7 +74,7 @@ Bus.on('vault', () => { if (G.mode !== 'title' || Title.busy || !['main', 'heroe
 Title.warn = () => { const r = Vault.state === 'ok' ? 'ok' : Vault.room(); return r === 'ok' ? '' : r === 'full' ? 'This browser has no room left for another hero. You can play, but a new one is gone once you close this page.' : 'This browser does not let the game save. You can play, but your hero is gone once you close this page.'; };
 Title.fresh = () => Vault.full() ? Title.show('heroes', 'All four places are taken. One hero has to go before a new one can begin.') : Title.show('class');
 /* begin. A save that will not open leaves everything as it was */
-Title.start = (save, opt) => { Title.busy = 1; sfx('quest'); G.fadeDir = 0; fadeTo(() => { Title.busy = 0; UI.figs = null; try { startGame(save, opt); } catch (x) { console.warn('could not open', x); leaveGame(); Title.show('heroes', 'That hero would not open. Nothing was changed.'); } }); };
+Title.start = (save, opt) => { Title.busy = 1; sfx('quest'); G.fadeDir = 0; fadeTo(() => { Title.busy = 0; UI.figs = null; try { startGame(save, opt); } catch (x) { console.warn('could not open', x); leaveGame(); UI.title(); Title.show('heroes', 'That hero would not open. Nothing was changed.'); } }); };
 /* carry on with the newest hero, or the one that was picked. If the account is still answering it gets a moment to, in case it knows a newer version */
 Title.go = async (e, b) => {
   if (Title.busy) return; Title.busy = 1; const say = b && b.querySelector('small'), was = say && say.textContent; try {
@@ -130,7 +130,7 @@ const VIEWS = {
 
 /* ---- getting about with keys and a gamepad ---- */
 Title.spots = () => [...$('tmenu').querySelectorAll('button, input')].filter(b => !b.disabled && b.offsetParent);
-Title.first = () => $('tmenu').querySelector('.card.on .btn, .btn.g') || Title.spots()[0];
+Title.first = () => $('tmenu').querySelector('.card.on .btn') || $('tmenu').querySelector('.btn.g') || Title.spots()[0];
 Title.focus = b => { if (!b) return; b.focus({ preventScroll: true }); (b.closest('.card, .hero') || b).scrollIntoView({ block: 'nearest', inline: 'nearest' }); };
 /* the nearest thing that way, straight ahead before off to the side */
 Title.step = (dx, dy) => {
