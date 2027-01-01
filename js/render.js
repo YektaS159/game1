@@ -97,7 +97,7 @@ function drawZone(g, z) {
 
 /* ---- one frame ---- */
 function render() {
-  const g = View.b, S = View.S, vw = View.vw, vh = View.vh, m = G.map, L = View.labels, LT = View.lights; L.length = LT.length = 0; View.see = P ? [P, ...m.actors.filter(a => a.boss)] : []; const sh = G.set.shake && !reduceMotion ? FX.shake : 0, cx = clamp(G.cam.x, vw / 2 - 8, m.w * 16 - vw / 2 + 8) - vw / 2 + (sh ? (rnd() - .5) * sh * 1.3 : 0), cy = clamp(G.cam.y, vh / 2 - 8, m.h * 16 - vh / 2 + 8) - vh / 2 + (sh ? (rnd() - .5) * sh * 1.3 : 0);
+  const g = View.b, S = View.S, vw = View.vw, vh = View.vh, m = G.map, L = View.labels, LT = View.lights; L.length = LT.length = 0; View.see = P ? [P, ...m.actors.filter(a => a.boss)] : []; const sh = G.set.shake && !reduceMotion ? FX.shake : 0, [cx, cy] = camAt(m, vw, vh, sh ? (rnd() - .5) * sh * 1.3 : 0, sh ? (rnd() - .5) * sh * 1.3 : 0);
   View.cx = Math.floor(cx); View.cy = Math.floor(cy); View.ox = -Math.round((cx - View.cx) * S); View.oy = -Math.round((cy - View.cy) * S); const X = View.cx, Y = View.cy, dark = isDark(); g.globalAlpha = 1; g.fillStyle = m.floor ? '#15121c' : '#1a1a2a'; g.fillRect(0, 0, vw, vh);
   /* liquid, then painted ground */
   const lq = liqMap(m), fr = Math.floor(G.clock * 5) % 8, tx0 = Math.max(0, X >> 4), ty0 = Math.max(0, Y >> 4), tx1 = Math.min(m.w - 1, (X + vw) >> 4), ty1 = Math.min(m.h - 1, (Y + vh) >> 4);

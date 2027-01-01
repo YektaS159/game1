@@ -51,7 +51,7 @@ const projCache = new Map();
 function projSprite(k, ang) { let i = Math.round(ang / TAU * 32) % 32; if (i < 0) i += 32; const key = k + i; let c = projCache.get(key); if (!c) { const n = k === 'hammer' ? 44 : 28, p = new Px(n, n).at(n / 2, n / 2, i / 32 * TAU); PROJ[k](p); p.outline(.8); projCache.set(key, c = spr(p, n / 2, n / 2)); } return c; }
 
 /* soft banded light sprites */
-const LIGHTC = { warm: [255, 206, 130], fire: [255, 164, 78], ice: [130, 200, 255], green: [140, 255, 140], purple: [210, 140, 255], red: [255, 90, 70], white: [255, 255, 240] };
+const LIGHTC = { warm: [255, 206, 130], fire: [255, 164, 78], ice: [130, 200, 255], blue: [74, 141, 255], green: [140, 255, 140], purple: [210, 140, 255], red: [255, 90, 70], white: [255, 255, 240] };
 const lightCache = {};
 function lightSprite(r, col) {
   r = Math.round(r / 4) * 4; const k = r + col; if (lightCache[k]) return lightCache[k];

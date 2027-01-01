@@ -1,0 +1,10 @@
+/* The map page: a tab for each land, the picture, and what its dots mean */
+.subs.lands { justify-content: center; }
+#big { display: block; margin: 0 auto; max-width: min(640px, 100%); max-height: max(60vh, 340px); image-rendering: pixelated; box-shadow: 0 0 0 2px var(--ink); }
+.leg { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; } .leg span { white-space: nowrap; }
+.leg i { display: inline-block; width: 11px; height: 11px; box-shadow: 0 0 0 2px var(--ink); margin-right: 6px; }
+/* the rats jump out while the guide is talking: their name stands below it */
+@media (min-height: 521px) { body.touch.coached #banner { top: 41%; } }
+body:has(#banner.on) #region { opacity: 0; }
+/* the name of the land under the minimap stays on one line, clear of the guide */
+#regn { white-space: nowrap; }

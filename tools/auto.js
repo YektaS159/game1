@@ -13,7 +13,7 @@ const inject = () => {
     },
     run(sec, stop, god) { const dt = 1 / 60; let h = P.hp; for (let i = 0; i < sec * 60; i++) { this.drive(dt); if (god) P.hp = P.maxHp; tick(dt); if (P.hp < h) { this.log.lost += h - P.hp; this.log.hits++; } h = P.hp; if (stop && stop()) return i / 60; } return sec; },
     clear() { for (const a of G.map.actors.slice()) if (a.kind === 'mob') { a.dead = 1; G.map.actors.splice(G.map.actors.indexOf(a), 1); } for (const s of G.world.spawns) s.live.length = 0; G.zones.length = 0; },
-    arena() { const X = 88, Y = 150; P.x = X * 16; P.y = Y * 16; for (let y = Y - 16; y <= Y + 16; y++) for (let x = X - 18; x <= X + 18; x++) G.world.set(x, y, T.GRASS); for (const p of G.world.props.slice()) if (Math.abs(p.x - P.x) < 290 && Math.abs(p.y - P.y) < 260) G.world.remove(p); G.cam.x = P.x; G.cam.y = P.y; G.world.spawns.forEach(s => { s.n0 = s.n0 || s.n; s.n = 0; }); this.clear() }
+    arena() { const X = 57, Y = 112; P.x = X * 16; P.y = Y * 16; for (let y = Y - 16; y <= Y + 16; y++) for (let x = X - 18; x <= X + 18; x++) G.world.set(x, y, T.GRASS); for (const p of G.world.props.slice()) if (Math.abs(p.x - P.x) < 290 && Math.abs(p.y - P.y) < 260) G.world.remove(p); G.cam.x = P.x; G.cam.y = P.y; G.world.spawns.forEach(s => { s.n0 = s.n0 || s.n; s.n = 0; }); this.clear() }
   };
 };
 module.exports = inject;

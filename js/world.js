@@ -190,25 +190,23 @@ function addHouse(m, key, tx, ty, o = {}) {
 }
 
 /* ---- the overworld ---- */
-const FARM = { x0: 38, y0: 97, x1: 76, y1: 127, house: [64, 103], bin: [69.6, 103.2] };
 const TOWNR = { x0: 84, y0: 87, x1: 127, y1: 131 };
 const POI = { town: [105, 112], mine: [109, 63.5], pier: [100, 178], crypt: [178, 90], frost: [70, 24], cinder: [176, 30], hut: [150, 145], gob: [143, 78], bandit: [150, 122], corsair: [56, 172], boss: { mossback: [70, 143], silkmother: [22, 66], oldroot: [16, 128], sirhollow: [178, 97], jarl: [66, 20], ashwyrm: [184, 26] } };
 const WAYSTONES = [['town', 'Hearthmoor', 110, 113], ['delve', 'Old Delve', 113, 67], ['wood', 'Whisperwood', 34, 98], ['coast', 'Saltmere Pier', 104, 174], ['barrow', 'The Barrows', 162, 104], ['fen', 'Mirefen', 153, 150], ['frost', 'Frostfell', 82, 40], ['cinder', 'Cinderwaste', 160, 50]];
 
 function genWorld() {
-  const W = 208, H = 208, m = new GameMap('world', W, H), r = RNG(7071), idx = k => REGK.indexOf(k);
-  const cen = [['meadow', 104, 116, 1.15], ['meadow', 112, 150, 1], ['farm', 57, 112, .62], ['forest', 20, 96, 1], ['forest', 22, 140, .9], ['forest', 24, 62, .8], ['barrow', 176, 104, 1.02], ['swamp', 172, 160, 1.02], ['frost', 74, 24, 1.05], ['frost', 40, 28, .9], ['cinder', 178, 34, 1.06], ['coast', 96, 184, .9], ['coast', 50, 182, .8], ['hills', 116, 66, .82], ['meadow', 146, 78, .7]];
+  const W = 208, H = 208, m = new GameMap('world', W, 272), r = RNG(7071), idx = k => REGK.indexOf(k); /* the valley fills the first 208 rows. Your home lies below them, see land.js */
+  const cen = [['meadow', 104, 116, 1.15], ['meadow', 112, 150, 1], ['meadow', 57, 112, .62], ['forest', 20, 96, 1], ['forest', 22, 140, .9], ['forest', 24, 62, .8], ['barrow', 176, 104, 1.02], ['swamp', 172, 160, 1.02], ['frost', 74, 24, 1.05], ['frost', 40, 28, .9], ['cinder', 178, 34, 1.06], ['coast', 96, 184, .9], ['coast', 50, 182, .8], ['hills', 116, 66, .82], ['meadow', 146, 78, .7]];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const wx = x + (fbm(x * .05, y * .05, 3) - .5) * 26, wy = y + (fbm(x * .05 + 40, y * .05 + 40, 3) - .5) * 26; let b = 1e9, k = 'meadow';
     for (const c of cen) { const d = Math.hypot(wx - c[1], wy - c[2]) / c[3]; if (d < b) { b = d; k = c[0]; } }
-    if (x >= FARM.x0 - 2 && x <= FARM.x1 + 2 && y >= FARM.y0 - 2 && y <= FARM.y1 + 2) k = 'farm'; else if (k === 'farm') k = 'meadow';
     if (x >= TOWNR.x0 - 1 && x <= TOWNR.x1 + 1 && y >= TOWNR.y0 - 1 && y <= TOWNR.y1 + 1) k = 'town';
     const i = y * W + x; m.reg[i] = idx(k);
-    let t = { meadow: T.GRASS, farm: T.GRASS, town: T.GRASS, forest: T.FOREST, barrow: T.DGRASS, swamp: T.MUD, frost: T.SNOW, cinder: T.ASH, coast: T.GRASS, hills: T.GRASS }[k];
+    let t = { meadow: T.GRASS, town: T.GRASS, forest: T.FOREST, barrow: T.DGRASS, swamp: T.MUD, frost: T.SNOW, cinder: T.ASH, coast: T.GRASS, hills: T.GRASS }[k];
     const n = fbm(x * .08 + 11, y * .08 + 5, 4), n2 = fbm(x * .11 + 90, y * .11 + 33, 3);
     if (k === 'swamp' && n > .56) t = T.WATER; else if (k === 'swamp' && n2 > .56) t = T.DGRASS;
     if (k === 'frost' && n > .62) t = T.ICE; if (k === 'cinder' && n > .61) t = T.LAVA;
-    if (k === 'hills' && n2 > .57) t = T.ROCK; if ((k === 'frost' || k === 'cinder') && n2 > .59) t = T.ROCK; if (k === 'forest' && n2 > .66) t = T.ROCK; if (k === 'barrow' && n2 > .66) t = T.ROCK; if (k === 'meadow' && n > .69) t = T.WATER;
+    if (k === 'hills' && n2 > .57) t = T.ROCK; if ((k === 'frost' || k === 'cinder') && n2 > .59) t = T.ROCK; if (k === 'forest' && n2 > .66) t = T.ROCK; if (k === 'barrow' && n2 > .66) t = T.ROCK; if (k === 'meadow' && n > .69 && !calm(x * 16, y * 16, 7) && (x < 36 || x > 78 || y < 95 || y > 129)) t = T.WATER; /* no ponds across the gate road or the west road */
     const sea = 180 + (fbm(x * .06, 3, 3) - .5) * 14; if (k === 'coast' || y > sea - 8) { if (y > sea + 5) t = T.DEEP; else if (y > sea) t = T.WATER; else if (y > sea - 7 - n * 5) t = T.SAND; }
     const edge = Math.min(x, W - 1 - x, y) + (fbm(x * .13, y * .13, 2) - .5) * 6; if (edge < 4 && y < sea) t = T.ROCK;
     m.t[i] = t;
@@ -216,8 +214,12 @@ function genWorld() {
   /* river from the snows to the sea */
   const carve = (pts, w, tile, brush) => { for (let i = 0; i < pts.length - 1; i++) { const [ax, ay] = pts[i], [bx, by] = pts[i + 1], n = Math.ceil(dist(ax, ay, bx, by) * 2); for (let s = 0; s <= n; s++) { const t = s / n, wob = (fbm(ax + s * .11, ay + 7, 2) - .5) * 5 * Math.sin(t * Math.PI), dx = by - ay, dy = ax - bx, l = Math.hypot(dx, dy) || 1; const x = lerp(ax, bx, t) + dx / l * wob, y = lerp(ay, by, t) + dy / l * wob; const ww = w + (vnoise(s * .2, i * 9) - .5) * .8; for (let j = Math.floor(y - ww); j <= y + ww; j++) for (let k = Math.floor(x - ww); k <= x + ww; k++) if (dist(k + .5, j + .5, x, y) <= ww) brush(k, j, tile); } } };
   carve([[100, 34], [118, 52], [126, 70], [133, 92], [132, 112], [138, 134], [130, 156], [124, 184]], 2.5, T.WATER, (x, y, t) => { if (m.tile(x, y) !== T.DEEP) m.set(x, y, t); });
+  /* an arm of it runs along the south wall, round the mill and into the pond behind */
+  const wet = (x, y) => { if (m.tile(x, y) !== T.DEEP) m.set(x, y, T.WATER); };
+  for (let x = 83; x < 138; x++) { const c = 135.5 + (fbm(x * .09, 17, 2) * 2.4 - .8) * smooth(clamp((Math.abs(x - 104.5) - 5) / 7, 0, 1)), q = 2.5 - vnoise(x * .3, 5) * .4 * clamp(Math.abs(x - 104.5) - 6, 0, 1); for (let y = 131; y < 141; y++) if (Math.abs(y + .5 - c) < q) wet(x, y); }
+  carve([[84, 135.8], [80.4, 138.6], [79.4, 143], [82, 147.6], [86, 150]], 2.3, T.WATER, wet);
   const road = (x, y) => { const t = m.tile(x, y); if (t === T.WATER || t === T.DEEP) m.set(x, y, T.PLANK); else if (t === T.LAVA) m.set(x, y, T.ASH); else if (t !== T.PLANK) m.set(x, y, T.DIRT); };
-  const roads = [[[84, 110], [77, 110]], [[127, 110], [134, 110], [148, 106], [162, 103], [177, 101]], [[105, 131], [106, 146], [100, 160], [100, 178]], [[93, 88], [96, 78], [108, 70], [109, 65]], [[96, 78], [86, 60], [82, 42], [72, 30]], [[37, 110], [28, 104], [24, 90], [23, 72]], [[28, 104], [22, 116], [17, 126]], [[134, 110], [140, 98], [142, 82], [150, 62], [160, 50], [174, 34]], [[148, 106], [152, 124], [152, 146]], [[80, 110], [78, 130], [71, 141]], [[100, 160], [80, 168], [60, 172]]];
+  const roads = [[[84, 110], [58, 111], [37, 110], [28, 104], [24, 90], [23, 72]], [[127, 110], [134, 110], [148, 106], [162, 103], [177, 101]], [[105, 139.4], [105.4, 147.6], [100, 160], [100, 178]], [[105.4, 147.6], [111, 147.8]], [[93, 88], [96, 78], [108, 70], [109, 65]], [[96, 78], [86, 60], [82, 42], [72, 30]], [[28, 104], [22, 116], [17, 126]], [[134, 110], [140, 98], [142, 82], [150, 62], [160, 50], [174, 34]], [[148, 106], [152, 124], [152, 146]], [[80, 110], [78, 130], [71, 141]], [[100, 160], [80, 168], [60, 172]]];
   for (const p of roads) carve(p, 1.35, T.DIRT, road);
   /* pier */
   for (let y = 172; y < 194; y++) for (let x = 99; x < 102; x++) { const t = m.tile(x, y); if (t === T.WATER || t === T.DEEP || y > 180) m.set(x, y, T.PLANK); } for (let x = 95; x < 106; x++) for (let y = 191; y < 194; y++) m.set(x, y, T.PLANK);
@@ -230,15 +232,12 @@ function genWorld() {
     const wall = cx < 1 || cy < 2 || cor; m.set(x, y, wall ? T.WALL : T.GRASS);
   }
   const gate = (x, y, w, h) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) m.set(i, j, T.COBBLE); };
-  gate(X0 - 1, 108, 4, 4); gate(X1 - 2, 108, 4, 4); gate(103, Y1 - 3, 4, 5); gate(91, Y0 - 1, 4, 5);
+  gate(X0 - 1, 108, 4, 4); gate(X1 - 2, 108, 4, 4); gate(103, Y1 - 3, 4, 4); gate(91, Y0 - 1, 4, 5);
+  for (let x = 103; x < 107; x++) for (let y = 132; y < 141; y++) m.set(x, y, y < 139 ? T.PLANK : T.DIRT); /* the drawbridge, and the road where it comes down */
   const pave = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (m.tile(x, y) !== T.WALL) m.set(x, y, T.COBBLE); };
   pave(X0 + 1, 109, X1 - 1, 110); pave(104, 97, 106, Y1 - 2); pave(92, Y0 + 2, 93, 110);
   for (let y = 101; y <= 120; y++) for (let x = 94; x <= 116; x++) if (Math.hypot((x - 105) / 10.5, (y - 110.5) / 8.4) < 1) m.set(x, y, T.COBBLE);
   pave(96, 119, 114, 120); pave(100, 97, 110, 98); pave(88, 118, 97, 118); pave(113, 122, 115, 122);
-
-  /* the homestead */
-  for (let y = FARM.y0; y <= FARM.y1; y++) for (let x = FARM.x0; x <= FARM.x1; x++) { m.set(x, y, T.GRASS); if (dist(x, y, 46, 119) < 4.6 + vnoise(x * .4, y * .4)) m.set(x, y, T.WATER); if (Math.hypot((x - 57) / 11, (y - 112) / 7) < 1 && vnoise(x * .3, y * .3) > .3) m.set(x, y, T.DIRT); }
-  for (let x = 60; x <= 76; x++) for (let y = 109; y <= 110; y++) m.set(x, y, T.DIRT); for (let y = 103; y < 110; y++) for (let x = 63; x < 65; x++) m.set(x, y, T.DIRT);
 
   /* clearings round the landmarks */
   const clear = (x, y, rad, t) => { for (let j = Math.floor(y - rad); j <= y + rad; j++) for (let i = Math.floor(x - rad); i <= x + rad; i++) if (dist(i, j, x, y) < rad) m.set(i, j, t); };
@@ -250,19 +249,22 @@ function genWorld() {
   m.add({ id: propId++, k: 'keep', x: 105.5 * 16, y: 95 * 16, spr: lit => keep(lit), box: [-100, -26, 200, 26], solid: 1, tall: 1, win: 1 });
   m.add({ id: propId++, k: 'chapel', x: 117.6 * 16, y: 120.4 * 16, spr: lit => chapel(lit), box: [-60, -22, 118, 22], solid: 1, tall: 1, win: 1 });
   addHouse(m, 'tavern', 91.5, 105.6); addHouse(m, 'smithy', 119.6, 105.2, { forge: 1 }); addHouse(m, 'shop', 90.6, 115.6); addHouse(m, 'carpenter', 95.4, 124.8); addHouse(m, 'cottage', 111.6, 127.6); addHouse(m, 'cottageB', 121.4, 127.4); addHouse(m, 'cottage', 122, 114); addHouse(m, 'cottageB', 88, 97.4); addHouse(m, 'hut', 151.4, 145);
-  m.farmhouse = addHouse(m, 'farm', FARM.house[0], FARM.house[1], { act: 'sleep' }); deco(m, 'bin', FARM.bin[0], FARM.bin[1], { box: [-14, -10, 28, 10], act: 'bin' });
   m.add({ id: propId++, k: 'mill', x: 84 * 16, y: 141 * 16, spr: () => houseSprite('mill'), box: [-23, -18, 46, 18], solid: 1, tall: 1, sail: 1 }); clear(84, 142.6, 2, T.DIRT);
   deco(m, 'minemouth', POI.mine[0], POI.mine[1], { box: [-40, -30, 80, 26], act: 'mine', tall: 1, glow: 1 }); deco(m, 'crypt', POI.crypt[0], POI.crypt[1], { box: [-32, -30, 64, 30], tall: 1 });
-  deco(m, 'fountain', 105.5, 111.6, { box: [-29, -16, 58, 18], act: 'water' }); deco(m, 'board', 100.4, 105.6, { box: [-15, -5, 30, 5], act: 'board' }); deco(m, 'well', 71.5, 106.4, { r: 13, act: 'water' });
+  deco(m, 'fountain', 105.5, 111.6, { box: [-29, -16, 58, 18], act: 'water' }); deco(m, 'board', 100.4, 105.6, { box: [-15, -5, 30, 5], act: 'board' });
   deco(m, 'stall', 98.4, 113.4, { box: [-25, -12, 50, 12] }); deco(m, 'stallR', 112.6, 108, { box: [-25, -12, 50, 12] }); deco(m, 'cart', 98, 117, { box: [-18, -8, 34, 8] }); deco(m, 'statue', 105.5, 102.4, { box: [-13, -12, 26, 12] });
-  deco(m, 'anvil', 117.4, 106.8, { r: 8, act: 'forge' }); deco(m, 'furnace', 122.8, 106.4, { r: 10, act: 'forge', light: [0, -8, 46, 'fire'] }); deco(m, 'cookpot', 94.8, 107.2, { r: 8, act: 'cook', light: [0, -6, 40, 'fire'] }); deco(m, 'cookpot', 67.8, 105.2, { r: 8, act: 'cook', light: [0, -6, 40, 'fire'] }); deco(m, 'furnace', 60.4, 104.4, { r: 10, act: 'forge', light: [0, -8, 46, 'fire'] });
-  for (const [x, y] of [[96, 108], [96, 112], [115, 108], [115, 112], [103, 118], [108, 118], [103, 99], [108, 99], [88, 108], [122, 108], [101, 126], [109, 122.4], [72, 108], [66.4, 111.2], [98.6, 175], [102.4, 175], [98.6, 190], [102.4, 186]]) deco(m, 'lamp', x, y, { r: 3, light: [0, -31, 62, 'warm'], lampy: 1 });
+  deco(m, 'anvil', 117.4, 106.8, { r: 8, act: 'forge' }); deco(m, 'furnace', 122.8, 106.4, { r: 10, act: 'forge', light: [0, -8, 46, 'fire'] }); deco(m, 'cookpot', 94.8, 107.2, { r: 8, act: 'cook', light: [0, -6, 40, 'fire'] });
+  for (const [x, y] of [[96, 108], [96, 112], [115, 108], [115, 112], [103, 118], [108, 118], [103, 99], [108, 99], [88, 108], [122, 108], [101, 126], [109, 122.4], [101.8, 139.8], [108.2, 139.8], [98.6, 175], [102.4, 175], [98.6, 190], [102.4, 186]]) deco(m, 'lamp', x, y, { r: 3, light: [0, -31, 62, 'warm'], lampy: 1 });
   for (const [x, y] of [[88.6, 107.4], [89.3, 107.8], [114.6, 105.4], [99.6, 125.6], [106, 175.6], [96.6, 176], [146.2, 121], [58.4, 170.6]]) deco(m, 'barrel', x, y, { r: 6, hp: 12, k: 'crate', loot: 1 }); for (const [x, y] of [[100.6, 126.2], [87.6, 117.8], [94, 175.4], [140.6, 76], [54, 171], [152.6, 120.2]]) deco(m, 'crate', x, y, { r: 7, hp: 14, k: 'crate', loot: 1 });
-  for (const [x, y] of [[94.6, 116], [107.6, 120.8], [103, 120.8], [97, 104.6]]) deco(m, 'flowerbed', x, y, { box: [-15, -7, 30, 7] }); for (const [x, y] of [[100.5, 97.8], [110.5, 97.8]]) deco(m, 'banner', x, y, { r: 3 }); for (const [x, y] of [[88.6, 98.4], [87.2, 143], [80.6, 142.4], [58, 101.4]]) deco(m, 'hay', x, y, { box: [-12, -9, 24, 9] });
-  for (let i = 0; i < 10; i++) deco(m, 'gravestone' + (i % 3), 113 + (i % 5) * 2.1, 124 + Math.floor(i / 5) * 2.2, { r: 5 });
-  deco(m, 'sign', 78.4, 108.6, { r: 3, text: 'West: Your homestead. East: Hearthmoor.' }); deco(m, 'sign', 99.4, 80, { r: 3, text: 'North-east: Old Delve. North-west: Frostfell. Mind the raiders.' }); deco(m, 'sign', 136.6, 108, { r: 3, text: 'East: The Barrowfields. North: goblins, then worse. South: Mirefen.' }); deco(m, 'sign', 33.6, 107.6, { r: 3, text: 'WHISPERWOOD. Do not whisper back.' });
+  for (const [x, y] of [[94.6, 116], [107.6, 120.8], [103, 120.8], [97, 104.6]]) deco(m, 'flowerbed', x, y, { box: [-15, -7, 30, 7] }); for (const [x, y] of [[100.5, 97.8], [110.5, 97.8]]) deco(m, 'banner', x, y, { r: 3 }); for (const [x, y] of [[88.6, 98.4], [87.2, 143], [88.6, 141.2]]) deco(m, 'hay', x, y, { box: [-12, -9, 24, 9] });
+  for (let i = 1; i < 10; i++) deco(m, 'gravestone' + (i % 3), 113 + (i % 5) * 2.1, 124 + Math.floor(i / 5) * 2.2, { r: 5 });
+  deco(m, 'sign', 78.4, 108.6, { r: 3, text: 'West: Whisperwood. East: Hearthmoor.' }); deco(m, 'sign', 107.6, 149.6, { r: 3, text: 'North: Hearthmoor. South: Saltmere Pier.' }); deco(m, 'sign', 99.4, 80, { r: 3, text: 'North-east: Old Delve. North-west: Frostfell. Mind the raiders.' }); deco(m, 'sign', 136.6, 108, { r: 3, text: 'East: The Barrowfields. North: goblins, then worse. South: Mirefen.' }); deco(m, 'sign', 33.6, 107.6, { r: 3, text: 'WHISPERWOOD. Do not whisper back.' });
   for (const w of WAYSTONES) deco(m, 'waystone', w[2], w[3], { r: 8, act: 'way', way: w[0], light: [0, -20, 44, 'ice'] });
   deco(m, 'boat', 95.6, 184, { r: 0, solid: 0 }); deco(m, 'boat', 105.6, 188.4, { r: 0, solid: 0 });
+  /* the south gate: the shade of the passage, the front, two towers, and the leaf of the drawbridge, which has not gone up in years */
+  const gx = 105 * 16, gy = 132 * 16 + 4, stone = (y, x, spr, box, o) => m.add(Object.assign({ id: propId++, k: 'gate', x, y, spr, box, solid: 0 }, o));
+  stone(gy - 58, gx, STONE.shade, [-48, 0, 96, 58]); stone(gy, gx, STONE.gate, [-48, -36, 96, 36], { tall: 1, light: [0, -12, 74, 'warm'], lampy: 1 }); for (const q of [-52, 52]) stone(gy + 2, gx + q, STONE.tower, [q < 0 ? -18 : -20, -22, 38, 30], { solid: 1, tall: 1 }); stone(132 * 16, gx, () => STONE.bridge(110), [-34, 0, 68, 112]);
+  addPortal(m, 'valley');
   /* camps */
   const camp = (x, y, tent, n) => { for (let i = 0; i < n; i++) { const a = i / n * TAU + .5; deco(m, tent, x + Math.cos(a) * 4, y + Math.sin(a) * 3.2, { box: [-20, -10, 40, 10], tall: 1 }); } m.add({ id: propId++, k: 'campfire', x: x * 16, y: y * 16, anim: campfire, r: 7, solid: 1, light: [0, -8, 80, 'fire'], act: 'cook' }); };
   camp(143, 78, 'tentG', 4); camp(150, 122, 'tent', 3); camp(56, 172, 'tent', 3); camp(66, 20.5, 'tentG', 4);
@@ -270,22 +272,14 @@ function genWorld() {
   for (let i = 0; i < 26; i++) { const a = r() * TAU, d = 11 + r() * 22, x = 177 + Math.cos(a) * d, y = 100 + Math.sin(a) * d * .8; if (m.tile(x | 0, y | 0) === T.DGRASS) deco(m, 'gravestone' + r.int(0, 2), x, y, { r: 5 }); }
   for (let i = 0; i < 16; i++) { const x = 184 + r.range(-13, 13), y = 27 + r.range(-10, 11); if (dist(x, y, 184, 27) > 8 && m.tile(x | 0, y | 0) === T.ASH) deco(m, 'bones', x, y, { r: 0, solid: 0 }); }
 
-  /* fence the farm, leaving gates */
-  for (let x = FARM.x0; x <= FARM.x1; x++) for (const y of [FARM.y0, FARM.y1]) if (x % 1 === 0) m.add({ id: propId++, k: 'fence', x: x * 16 + 8, y: y * 16 + 12, spr: () => fence('h'), r: 6, box: [-8, -5, 16, 5], solid: 1 });
-  for (let y = FARM.y0 + 1; y < FARM.y1; y++) for (const x of [FARM.x0, FARM.x1]) if (!(y >= 108 && y <= 112)) m.add({ id: propId++, k: 'fence', x: x * 16 + 8, y: y * 16 + 14, spr: () => fence('v'), r: 4, box: [-2, -15, 4, 16], solid: 1 });
-
   /* scatter the wild */
   const free = (x, y, q) => !m.hits(x, y, q || 9) && !m.near(x, y, 26, p => p.k !== 'weed' && dist(p.x, p.y, x, y) < 17);
-  const near = (tx, ty) => dist(tx, ty, 109, 66) < 5 || dist(tx, ty, 178, 97) < 11 || dist(tx, ty, 184, 27) < 10 || dist(tx, ty, 66, 21) < 8 || dist(tx, ty, 143, 78) < 6 || dist(tx, ty, 150, 122) < 6 || dist(tx, ty, 56, 172) < 6 || dist(tx, ty, 22, 66) < 7 || dist(tx, ty, 16, 128) < 7 || dist(tx, ty, 70, 143) < 6 || dist(tx, ty, 150, 146) < 5;
+  const near = (tx, ty) => dist(tx, ty, 109, 66) < 5 || dist(tx, ty, 178, 97) < 11 || dist(tx, ty, 184, 27) < 10 || dist(tx, ty, 66, 21) < 8 || dist(tx, ty, 143, 78) < 6 || dist(tx, ty, 150, 122) < 6 || dist(tx, ty, 56, 172) < 6 || dist(tx, ty, 22, 66) < 7 || dist(tx, ty, 16, 128) < 7 || dist(tx, ty, 70, 143) < 6 || dist(tx, ty, 150, 146) < 5 || calm(tx * 16, ty * 16, 3.4) || Object.values(NPCS).some(n => dist(n.x, n.y, tx + .5, ty + .5) < 1.8);
   for (let ty = 3; ty < H - 3; ty++) for (let tx = 3; tx < W - 3; tx++) {
     const t = m.tile(tx, ty), k = REGK[m.reg[ty * W + tx]]; if (SOLID[t] || t === T.DIRT || t === T.COBBLE || t === T.PLANK || t === T.WALL || t === T.SLAB || t === T.ICE) continue; if (near(tx, ty)) continue;
     if (m.tile(tx, ty + 1) === T.DIRT || m.tile(tx + 1, ty) === T.DIRT) continue;
     const q = r(), x = tx * 16 + r.range(3, 13), y = ty * 16 + r.range(4, 14), v = r.int(0, 11), dens = fbm(tx * .09, ty * .09, 3);
     if (k === 'town') { if (q < .05 && free(x, y, 8) && ty > 88 && !m.near(x, y, 90, p => (p.k === 'house' || p.k === 'chapel' || p.k === 'keep') && x > p.bb[0] - 30 && x < p.bb[2] + 30 && y > p.bb[1] - 10 && y < p.bb[3] + 74) && !Object.values(NPCS).some(n => dist(n.x * 16, n.y * 16, x, y) < 44)) (q < .025 ? addTree(m, 'oak', x, y, v) : addBush(m, x, y, v)); continue; }
-    if (k === 'farm') {
-      const f = Math.hypot((tx - 62) / 9, (ty - 106) / 7) < 1; if (f) continue;
-      if (q < .05) { if (free(x, y)) addTree(m, r() < .8 ? 'oak' : 'pine', x, y, v); } else if (q < .1) { if (free(x, y, 6)) addRock(m, x, y, r.int(0, 1)); } else if (q < .24) addWeed(m, tx * 16 + 8, ty * 16 + 12, v); else if (q < .25 && free(x, y)) m.add({ id: propId++, k: 'log', x, y, spr: logSpr, r: 9, solid: 1, hp: 60 }); continue;
-    }
     const tr = { meadow: .018 + (dens > .56 ? .1 : 0), forest: .13 + (dens > .5 ? .09 : 0), barrow: .035, swamp: .07, frost: .06 + (dens > .55 ? .09 : 0), cinder: .035, coast: .02, hills: .04 }[k] || 0;
     if (q < tr) { if (free(x, y)) addTree(m, k === 'forest' ? (r() < .55 ? 'pine' : 'oak') : k === 'barrow' ? 'dead' : k === 'swamp' ? 'bog' : k === 'frost' ? 'snow' : k === 'cinder' ? 'char' : k === 'hills' ? (r() < .6 ? 'pine' : 'oak') : 'oak', x, y, v); }
     else if (q < tr + .012 + (k === 'hills' || k === 'cinder' ? .03 : 0)) { if (free(x, y, 6)) addRock(m, x, y, r.int(0, k === 'hills' ? 2 : 1), k === 'hills' && r() < .2 ? (r() < .7 ? 'copper' : 'coal') : k === 'cinder' && r() < .1 ? 'ember' : k === 'frost' && r() < .2 ? 'moon' : null, k === 'cinder' ? 'black' : 'stone'); }
@@ -299,13 +293,14 @@ function genWorld() {
   for (const [x, y] of [[143.2, 84.2], [150.4, 65.4], [137.6, 74.4]]) { for (const p of m.props.slice()) if (Math.abs(p.x - x * 16) < 46 && Math.abs(p.y - y * 16) < 18 && ['tree', 'rock', 'weed', 'bush', 'log', 'mush'].includes(p.k)) m.remove(p); deco(m, 'swagline', x, y, { r: 0, solid: 0, tall: 1 }); }
   /* mobs */
   const sp = (t, x, y, rad, n, o) => m.spawns.push(Object.assign({ t, x: x * 16, y: y * 16, rad: rad * 16, n, live: [], timer: 0, resp: 26 }, o));
-  sp('rat', 92, 142, 8, 6); sp('rat', 118, 142, 7, 5); sp('rat', 78, 96, 6, 4); sp('slime', 110, 156, 8, 5); sp('slime', 78, 156, 8, 5); sp('slime', 120, 80, 6, 4); sp('boar', 86, 154, 8, 3); sp('boar', 146, 92, 6, 3); sp('boar', 62, 134, 6, 2);
+  sp('rat', 87, 143, 6, 6); sp('rat', 58, 112, 9, 5); sp('rat', 78, 96, 6, 4); sp('slime', 112, 165, 7, 5); sp('slime', 78, 156, 8, 5); sp('slime', 120, 80, 6, 4); sp('boar', 86, 154, 8, 3); sp('boar', 146, 92, 6, 3); sp('boar', 62, 134, 6, 2);
   sp('goblin', 143, 79, 5, 5); sp('gobarch', 143, 76, 6, 3); sp('goblin', 150, 68, 5, 3); sp('bat', 104, 72, 6, 4); sp('bat', 118, 68, 6, 3); sp('wolf', 26, 96, 8, 4); sp('wolf', 18, 112, 8, 4); sp('wolf', 30, 120, 7, 3); sp('spider', 24, 78, 7, 5); sp('spider', 32, 62, 7, 4); sp('bear', 12, 104, 6, 2); sp('bear', 26, 146, 7, 2);
   sp('bandit', 150, 122, 5, 4); sp('cutthroat', 152, 118, 5, 2); sp('bandit', 144, 134, 5, 3); sp('crab', 84, 176, 7, 5); sp('crab', 116, 176, 6, 4); sp('corsair', 56, 172, 6, 5); sp('corsair', 46, 176, 5, 3);
   sp('skeleton', 166, 108, 7, 5); sp('skeleton', 186, 112, 7, 5); sp('skelarch', 176, 116, 7, 3); sp('ghost', 190, 96, 7, 4); sp('ghost', 166, 90, 7, 3); sp('hollow', 178, 100, 6, 3); sp('ooze', 164, 154, 8, 5); sp('ooze', 182, 164, 8, 4); sp('witch', 176, 150, 7, 3); sp('witch', 170, 172, 6, 2); sp('ogre', 188, 150, 7, 2); sp('ogre', 160, 168, 6, 2);
   sp('frostwolf', 82, 32, 7, 5); sp('frostwolf', 50, 34, 8, 4); sp('raider', 66, 22, 6, 5); sp('raider', 52, 20, 6, 3); sp('yeti', 38, 26, 7, 2); sp('yeti', 92, 18, 6, 2); sp('imp', 164, 46, 7, 5); sp('imp', 180, 44, 7, 4); sp('cultist', 170, 30, 6, 4); sp('golem', 192, 44, 6, 2); sp('golem', 166, 20, 6, 2);
   for (const k of Object.keys(POI.boss)) sp(k, POI.boss[k][0], POI.boss[k][1], 1, 1, { resp: k === 'ashwyrm' ? 420 : 150, boss: 1 });
   for (const k of Object.keys(NPCS)) { const n = NPCS[k]; if (m.hits(n.x * 16, n.y * 16, 5)) console.warn('npc blocked', k); }
+  for (let x = 0; x < W; x++) for (let y = H; y < H + 2; y++) { m.set(x, y, T.DEEP); m.reg[y * W + x] = idx('coast'); } genHome(m); /* the sea goes on for a little, then nothing */
   return m;
 }
 
