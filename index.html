@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jacquard+24&family=Jersey+15&family=Jersey+20&display=swap">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/hud.css">
 </head>
 <body>
 <canvas id="view" aria-label="Game view"></canvas>
@@ -22,11 +23,13 @@
 
 <div id="hud" hidden>
   <section id="vit">
-    <canvas id="por" width="26" height="26" aria-hidden="true"></canvas>
+    <span class="pw"><canvas id="por" width="26" height="26" aria-hidden="true"></canvas><button id="pts" hidden></button></span>
     <div>
       <div class="nm"><b id="pname"></b><span id="plvl"></span></div>
       <div class="meter hp"><i id="hpg"></i><i id="hpb"></i><span id="hpt"></span></div>
       <div class="meter en"><i id="enb"></i><span id="ent"></span></div>
+      <div class="meter mn" id="mnm" hidden><i id="mnb"></i><span id="mnt"></span></div>
+      <div class="meter lv"><i id="lvb"></i></div>
     </div>
     <div id="buffs"></div>
   </section>
@@ -52,11 +55,11 @@
     <div id="hint" role="status"></div>
     <div id="prompt"></div>
     <div id="xp"><i class="ic" id="xpi"></i><b id="xpn"></b><div class="meter xp"><i id="xpb"></i></div></div>
-    <div class="hb"><div class="sp" id="spq"></div><div id="slots"></div><div class="sp" id="spr"></div><div class="sp food" id="spf"></div></div>
+    <div class="hb"><div id="slots"></div><div class="sp food" id="spf"></div><div id="arms"><button class="rb" id="shd" data-tip="arm:shield" aria-label="Shield"></button><button class="rb big" id="wpn" data-tip="arm:weapon" aria-label="Weapon"></button><button class="rb" id="spq" aria-label="First special move"></button><button class="rb" id="spr" aria-label="Second special move"></button></div></div>
     <div id="hname"></div>
   </section>
   <button id="better"></button>
-  <div id="pads"><div id="joy"><i id="joyk"></i></div><button class="tb use" id="tUse">Use</button><button class="tb roll" id="tRoll">Roll</button><button class="tb q" id="tQ"></button><button class="tb r" id="tR"></button><button class="tb eat" id="tF">Eat</button><button class="tb act" id="tAct"><span id="tActL"></span></button></div>
+  <div id="pads"><div id="joy"><i id="joyk"></i></div><button class="tb use" id="tUse">Use</button><button class="tb roll" id="tRoll">Roll</button><button class="tb shd" id="tShd" aria-label="Shield"></button><button class="tb wpn" id="tWpn" aria-label="Weapon"></button><button class="tb q" id="tQ" aria-label="First special move"></button><button class="tb r" id="tR" aria-label="Second special move"></button><button class="tb eat" id="tF">Eat</button><button class="tb act" id="tAct"><span id="tActL"></span></button></div>
 </div>
 
 <div id="modal"></div>
@@ -81,6 +84,7 @@
 <script src="js/guide.js"></script>
 <script src="js/main.js"></script>
 <script src="js/render.js"></script>
+<script src="js/arms.js"></script>
 <script src="js/title.js"></script>
 <script>
   (function () {

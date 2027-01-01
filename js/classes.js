@@ -18,7 +18,7 @@ const STATS = {
   spd: { name: 'Speed', ic: ['boots', { m: 'red' }], d: 'You walk, draw and cast faster.', by: 'Walking and rolling' },
   int: { name: 'Intelligence', ic: ['scroll'], d: 'You learn faster, and special moves are ready sooner.', by: 'Special moves, crafting, cooking and finished quests' }
 };
-const PT = { hit: .016, fire: .013, tool: .015, armour: .15, hp: 1.5, en: 3, mana: 4, manaBack: .07, crit: .004, true: .006, walk: .003, haste: .005, learn: .01, ready: .006 };
+const PT = { hit: .016, fire: .013, tool: .015, armour: .15, hp: 1.5, en: 3, mana: 4, manaBack: .07, crit: .004, true: .006, walk: .003, haste: .005, learn: .01, ready: .006, block: .003 };
 const PTS_LEVEL = 3, LVL_MAX = 50, xpFor = l => Math.floor(30 * Math.pow(l, 1.75));
 
 const cls = (c = P && P.cls) => CLASSES[c] || CLASSES.melee, statKeys = (c = P.cls) => Object.keys(STATS).filter(k => k in cls(c).start), hasMana = () => P.cls === 'magic';

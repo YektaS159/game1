@@ -1,0 +1,41 @@
+/* The standing display that belongs to fighting: the bars at the top left, the round buttons for weapon, shield and special moves, and the buttons under the right thumb. The rims are drawn in js/arms.js */
+
+/* ---- the panel ---- */
+.pw { position: relative; display: block; } .meter.mn { height: 14px; } .meter.mn i { background: linear-gradient(#cfe6ff 0 25%, #4f8fe6 25% 75%, #2c57a6 75%); } .meter.mn span { line-height: 10px; } .meter.lv { height: 8px; } .meter.lv i { background: linear-gradient(#e6f8b8 0 50%, #7fc04a 50%); }
+/* points to spend. The finger gets more room than the eye */
+#pts { position: absolute; right: -3px; bottom: -3px; min-width: 26px; height: 26px; padding: 0 5px 2px; background: var(--gold); color: #3a2016; font: 400 20px/1 var(--head); box-shadow: 0 0 0 2px var(--ink), inset 0 2px 0 #fff3a8, inset 0 -3px 0 #d4932c; } #pts::after { content: ""; position: absolute; inset: -9px; } #pts:hover { background: #fff3a8; }
+
+/* ---- the task bar, and the weapon apart from it ---- */
+.hb { position: relative; } #slots.back .slot:not(:hover) { filter: brightness(.66) saturate(.8); }
+.sp { position: relative; width: calc(var(--u) * 23); height: calc(var(--u) * 23); background: var(--slotd) 0 0 / 100% 100%; image-rendering: pixelated; display: grid; place-items: center; pointer-events: auto; cursor: pointer; } .sp b { position: absolute; right: 4px; bottom: 2px; font: 400 17px/1 var(--head); color: #fff; text-shadow: 1px 1px 0 var(--ink), -1px 1px 0 var(--ink), 1px -1px 0 var(--ink), -1px -1px 0 var(--ink); } .sp.none { opacity: .35; } .sp.low i { filter: grayscale(1); }
+.sp kbd, .rb kbd { position: absolute; left: 50%; top: -9px; transform: translateX(-50%); background: var(--red); color: #fff; padding: 2px 6px 3px; box-shadow: 0 0 0 2px var(--ink); white-space: nowrap; } .sp kbd { background: var(--leaf); }
+#arms { position: absolute; left: calc(100% + 28px); top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 10px; }
+.rb { position: relative; flex: none; width: calc(var(--u) * 26); height: calc(var(--u) * 26); border-radius: 50%; background: var(--rims) 0 0 / 100% 100%; image-rendering: pixelated; display: grid; place-items: center; touch-action: none; } .rb.big { width: calc(var(--u) * 38); height: calc(var(--u) * 38); background-image: var(--rim); } .rb.big i.ic { width: calc(var(--u) * 24); height: calc(var(--u) * 24); }
+.rb:hover { filter: brightness(1.1); } .rb.on { transform: translateY(1px); } .rb.lit { background-image: var(--rimsl); box-shadow: 0 0 16px rgba(255,216,74,.5); } .rb.big.lit { background-image: var(--riml); }
+/* away: works, but the weapon has to be drawn first. dim: not with this weapon. low: no energy or mana for it. none: nothing there */
+.rb.gone, .tb.gone { display: none; } :is(.rb, .tb).away i.ic { opacity: .5; } :is(.rb, .tb).dim i.ic { opacity: .3; filter: grayscale(1); } :is(.rb, .tb).none i.ic { opacity: .25; filter: brightness(0) invert(.75); } :is(.rb, .tb).low i.ic { filter: grayscale(1); }
+/* how long until it is ready again, and the half second it takes to draw */
+.rb u, .tb u { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: linear-gradient(to top, rgba(20,12,26,.76) var(--cd, 0%), transparent 0); } .rb u { inset: calc(var(--u) * 4); }
+:is(#wpn, #tWpn) u { inset: 0; background: none; } :is(#wpn, #tWpn).drawing u { background: conic-gradient(#fff3a8 calc(var(--w) * 360deg), rgba(20,12,26,.5) 0); -webkit-mask: radial-gradient(closest-side, transparent 80%, #000 81%); mask: radial-gradient(closest-side, transparent 80%, #000 81%); }
+.rb.call::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; box-shadow: 0 0 0 3px var(--gold), 0 0 0 5px var(--ink); animation: call .7s steps(2, end) infinite; pointer-events: none; }
+#toasts { bottom: 110px; } @media (min-width: 1700px) and (min-height: 860px) { #toasts { bottom: 128px; } }
+@media (max-width: 1150px) { /* no room beside the task bar: a row of their own above it */
+  body:not(.touch) .hb { margin-top: 96px; } #arms { left: auto; right: 0; top: auto; bottom: calc(100% + 16px); transform: none; } #toasts { bottom: 186px; } #better { bottom: 280px; }
+}
+@media (max-width: 720px), (max-height: 520px) { body:not(.touch) .hb > .sp { display: grid; } }
+@media (max-width: 720px) { body:not(.touch) .hb > .sp { position: absolute; left: 0; bottom: calc(100% + 16px); } body:not(.touch) #chat { bottom: 186px; } }
+
+/* ---- under the right thumb ---- */
+body.touch :is(#arms, .sp) { display: none; }
+.tb { position: absolute; width: 54px; height: 54px; border-radius: 50%; background: rgba(43,26,29,.78); box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px var(--oak); color: #ffe9b8; font: 400 18px/1 var(--head); display: grid; place-items: center; overflow: hidden; touch-action: none; } .tb.lit { background: rgba(122,78,20,.92); box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px var(--gold); } .tb.on { background: var(--red); } .tb.call { animation: call .7s steps(2, end) infinite; }
+.tb.use { width: 84px; height: 84px; right: 20px; bottom: 88px; font-size: 19px; } .tb.roll { right: 123px; bottom: 77px; } .tb.shd { right: 116px; bottom: 143px; } .tb.wpn { width: 62px; height: 62px; right: 47px; bottom: 191px; } .tb.wpn i.ic { width: 40px; height: 40px; }
+.tb.q, .tb.r, .tb.eat { width: 50px; height: 50px; } .tb.q { right: 122px; bottom: 213px; } .tb.r { right: 79px; bottom: 265px; } .tb.eat { right: 185px; bottom: 147px; background: rgba(63,122,47,.86); } .tb.eat.dim { opacity: .45; } .tb.eat.dim i.ic { opacity: 1; filter: none; } .tb.eat b { position: absolute; right: 9px; bottom: 7px; font: 400 17px/1 var(--head); color: #fff; text-shadow: 1px 1px 0 var(--ink), -1px -1px 0 var(--ink); } .tb.act { right: 185px; bottom: 213px; opacity: .35; } .tb.act.on2 { opacity: 1; background: var(--leaf); }
+/* without a shield the special moves are one step nearer */
+.tb.shd.gone ~ .tb.q { right: 118px; bottom: 145px; } .tb.shd.gone ~ .tb.r { right: 122px; bottom: 213px; }
+body.touch #toasts { bottom: 330px; }
+@media (max-height: 520px) { /* on its side: a low, wide fan, so that messages fit between it and the map */
+  .tb.use { bottom: 68px; } .tb.roll { right: 123px; bottom: 71px; } .tb.shd { right: 115px; bottom: 137px; } .tb.wpn { right: 45px; bottom: 173px; } .tb.q, .tb.shd.gone ~ .tb.r { right: 181px; bottom: 139px; } .tb.r { right: 243px; bottom: 139px; } .tb.shd.gone ~ .tb.q { right: 117px; bottom: 139px; } .tb.eat { right: 190px; bottom: 73px; } .tb.act { right: 253px; bottom: 73px; }
+  body.touch #toasts { bottom: auto; top: 98px; right: 158px; flex-direction: column; }
+}
+/* a mage's panel is one bar taller */
+body.touch.mage #quick { top: 100px; } body.touch.mage #buffs { top: 198px; } @media (max-height: 520px) { body.touch.mage #track { top: 202px; } body.touch.mage #buffs { top: 8px; } }
