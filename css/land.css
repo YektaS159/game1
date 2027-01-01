@@ -1,0 +1,5 @@
+/* The map page: a tab for each land, the picture, and what its dots mean */
+.subs.lands { justify-content: center; }
+#big { display: block; margin: 0 auto; max-width: min(640px, 100%); max-height: max(60vh, 340px); image-rendering: pixelated; box-shadow: 0 0 0 2px var(--ink); }
+.leg { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; } .leg span { white-space: nowrap; }
+.leg i { display: inline-block; width: 11px; height: 11px; box-shadow: 0 0 0 2px var(--ink); margin-right: 6px; }

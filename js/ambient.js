@@ -80,7 +80,7 @@ function bedTo(k, v, f, pan) { const b = Amb.beds[k], n = Snd.ctx.currentTime; i
 /* what is around you: water, fire and lava within earshot, and on which side */
 const RINGS = []; for (const r of [1.5, 4, 7, 10, 14]) for (let i = 0; i < 12; i++) RINGS.push([Math.cos(i / 12 * TAU) * r, Math.sin(i / 12 * TAU) * r, 1 / (1 + r * .32)]);
 function ambScan(x, y) {
-  const N = Amb.near, m = G.map; let sea = 0, riv = 0, lav = 0, sx = 0, rx = 0; const tx = x / 16, ty = y / 16, salt = m.region(x, y) === 'coast' || ty > 164;
+  const N = Amb.near, m = G.map; let sea = 0, riv = 0, lav = 0, sx = 0, rx = 0; const tx = x / 16, ty = y / 16, salt = m.region(x, y) === 'coast' || ty > 164 && landOf(x, y) === 'valley';
   for (const [a, b, w] of RINGS) { const px = tx + a, py = ty + b; if (px < 0 || py < 0 || px >= m.w || py >= m.h) continue; const t = m.tile(px | 0, py | 0); if (t === T.WATER || t === T.DEEP) { if (salt && py > 166) { sea += w; sx += a * w; } else { riv += w; rx += a * w; } } else if (t === T.LAVA) lav += w; }
   N.sea = Math.min(1, sea / 9); N.river = Math.min(1, riv / 9); N.lava = Math.min(1, lav / 8); N.sx = sea ? sx / sea / 8 : 0; N.rx = riv ? rx / riv / 8 : 0; if (m.floor) N.sea = 0;
   let f = 0, fx = 0; m.near(x, y, 150, p => { if (p.light && p.light[3] === 'fire' && !p.gone) { const d = dist(p.x, p.y, x, y), w = clamp(1 - d / 150, 0, 1) ** 2 * (p.k === 'torch' || p.k === 'lamp' ? .3 : 1); if (w > f) { f = w; fx = (p.x - x) / 150; } } }); N.fire = f; N.fx = fx;
