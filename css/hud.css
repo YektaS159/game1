@@ -19,7 +19,9 @@
 :is(#wpn, #tWpn) u { inset: 0; background: none; } :is(#wpn, #tWpn).drawing u { background: conic-gradient(#fff3a8 calc(var(--w) * 360deg), rgba(20,12,26,.5) 0); -webkit-mask: radial-gradient(closest-side, transparent 80%, #000 81%); mask: radial-gradient(closest-side, transparent 80%, #000 81%); }
 .rb.call::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; box-shadow: 0 0 0 3px var(--gold), 0 0 0 5px var(--ink); animation: call .7s steps(2, end) infinite; pointer-events: none; }
 #toasts { bottom: 110px; } @media (min-width: 1700px) and (min-height: 860px) { #toasts { bottom: 128px; } }
-@media (max-width: 1150px) { /* no room beside the task bar: a row of their own above it */
+@media (max-width: 1150px) { body:not(.touch) :is(.hb, #hname) { position: relative; left: -145px; } } /* both together in the middle */
+@media (max-width: 860px) { /* no room beside the task bar: a row of their own above it */
+  body:not(.touch) :is(.hb, #hname) { left: 0; }
   body:not(.touch) .hb { margin-top: 96px; } #arms { left: auto; right: 0; top: auto; bottom: calc(100% + 16px); transform: none; } #toasts { bottom: 186px; } #better { bottom: 280px; }
 }
 @media (max-width: 720px), (max-height: 520px) { body:not(.touch) .hb > .sp { display: grid; } }

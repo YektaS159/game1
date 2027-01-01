@@ -74,7 +74,7 @@ function dropLoot(b) {
   if (b.elite) { dropGold(b.x, b.y, 12 + lv * 4); dropItem(b.x, b.y, rollGear(clamp(Math.floor(lv / 7), 0, 4), .5), { shine: 1 }); }
 }
 function playerDies(a) {
-  P.st = {}; P.act = P.atk = null; P.roll = 0; G.stats.deaths++; sfx('die'); shake(6); FX.flash = 1; FX.flashC = '#4a0c18'; burst(P.x, P.y, 10, 'blood', 30, 120, { life: .9 }); P.buffs.length = 0; const lost = Math.min(P.gold, Math.round(P.gold * .08)); P.gold -= lost;
+  P.st = {}; P.act = P.atk = P.next = null; P.roll = P.block = 0; G.stats.deaths++; sfx('die'); shake(6); FX.flash = 1; FX.flashC = '#4a0c18'; burst(P.x, P.y, 10, 'blood', 30, 120, { life: .9 }); P.buffs.length = 0; const lost = Math.min(P.gold, Math.round(P.gold * .08)); P.gold -= lost;
   UI.death(a && a.name ? (a.boss ? '' : a.kind === 'mob' ? 'a ' : '') + a.name : 'the valley', lost);
 }
 function revive() { fadeTo(() => { enterWorld(113.2 * 16, 123.6 * 16); P.dead = 0; P.hp = Math.round(P.maxHp * .7); P.en = Math.max(P.en, P.maxEn * .4); P.iv = 2; P.aim = Math.PI / 2; Bus.emit('gold'); }); }
