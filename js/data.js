@@ -91,6 +91,25 @@ unique('tithe', 'axe', 3, "Winter's Tithe", { desc: 'Takes its share in fingers.
 unique('drowned', 'staff', 3, 'Lantern of the Drowned', { desc: 'Its light goes looking for people.', homing: 1, ic: ['held', { type: 'staff', m: 'teal', gem: 'slime' }], held: { type: 'staff', m: 'teal', gem: 'slime' }, glow: 'teal' });
 unique('wyrm', 'halberd', 4, 'Wyrmtongue', { desc: 'Forged in the last breath of the Ashwyrm. Sets foes alight.', eff: 'burn', ic: ['held', { type: 'halberd', m: 'fire', g: 'crimson' }], held: { type: 'halberd', m: 'fire', g: 'crimson' }, glow: 'fire' });
 
+/* The same trophy for the classes that cannot lift the first one. `of` names it: only your own class's version ever drops (forMe) */
+const version = (of, id, fam, name, m, g, o) => { const look = { type: fam, m, g, gem: o.gem || 'ice' }; unique(id, fam, ITEMS[of].tier, name, Object.assign({ of, ic: ['held', look], held: look, glow: ITEMS[of].glow }, o)); };
+version('tusk', 'tusk_bow', 'bow', "Mossback's Rib", 'bone', 'leaf', { desc: 'He is not using it any more. Heals 2 on every hit.', leech: 2 });
+version('tusk', 'tusk_staff', 'staff', 'The Snout Stick', 'bone', 'leaf', { gem: 'leaf', desc: 'It snuffles when you are not looking. Heals 2 on every hit.', leech: 2 });
+version('widow', 'widow_cross', 'crossbow', "Widow's Needle", 'purple', 'green', { desc: 'A small hole and a long afternoon. Poisons on hit.', eff: 'poison' });
+version('widow', 'widow_staff', 'staff', "Widow's Spindle", 'purple', 'green', { gem: 'green', desc: 'Spins bad news out of thin air. Poisons on hit.', eff: 'poison' });
+version('miller', 'miller_cross', 'crossbow', "The Miller's Argument", 'stone', 'red', { desc: 'Short, heavy and final. Staggers whatever it meets.', stun: .5 });
+version('miller', 'miller_staff', 'staff', "The Miller's Sack", 'stone', 'red', { gem: 'red', desc: 'Puffs flour. People stop to cough.', stun: .35 });
+version('hollow', 'hollow_bow', 'bow', 'Hollow Promise', 'night', 'ice', { desc: 'Somebody said they would be back for it. Drains life.', leech: 5 });
+version('hollow', 'hollow_staff', 'staff', 'Hollow Vow', 'night', 'ice', { desc: 'Whoever swore it is still waiting. Drains life.', leech: 5 });
+version('thornsong', 'thorn_sword', 'sword', 'Bramblebite', 'leaf', 'leaf', { desc: 'Cut from the same hedge. Less musical. Poisons on hit.', eff: 'poison' });
+version('thornsong', 'thorn_staff', 'staff', 'Briarwhistle', 'leaf', 'leaf', { gem: 'leaf', desc: 'It whistles first, to be fair. Poisons on hit.', eff: 'poison' });
+version('tithe', 'tithe_cross', 'crossbow', "Winter's Due", 'ice', 'moon', { desc: 'Collects from a distance. Chills on hit.', eff: 'chill' });
+version('tithe', 'tithe_staff', 'staff', "Winter's Receipt", 'ice', 'moon', { desc: 'Proof of payment, kept very cold. Chills on hit.', eff: 'chill' });
+version('drowned', 'drowned_flail', 'flail', 'Anchor of the Drowned', 'teal', 'moon', { desc: 'Still wet. It will not say why. Chills on hit.', eff: 'chill' });
+version('drowned', 'drowned_bow', 'bow', 'Reed of the Drowned', 'teal', 'moon', { desc: 'The arrows come out damp and sorry. Chills on hit.', eff: 'chill' });
+version('wyrm', 'wyrm_bow', 'bow', 'Wyrmsinew', 'fire', 'crimson', { gem: 'fire', desc: 'Strung with something still warm. Sets foes alight.', eff: 'burn' });
+version('wyrm', 'wyrm_staff', 'staff', "Wyrm's Last Word", 'fire', 'crimson', { gem: 'fire', desc: 'It was a rude one. Sets foes alight.', eff: 'burn' });
+
 for (const k of Object.keys(CROPS)) {
   const c = CROPS[k];
   item('seed_' + k, { name: c.name + ' Seeds', type: 'seed', crop: k, val: Math.round((c.seed || c.val * .4) / 2), buy: c.seed, desc: `Grows in ${c.s.length > 3 ? 'any season' : c.s.join(' and ')}. Ready in ${c.days} days${c.re ? `, then every ${c.re}` : ''}.`, ic: ['seed', k] });
@@ -251,7 +270,7 @@ const HELLO = {
 const NEWS = ['You have the look of someone with news.', 'Back already? Then it is done, or you forgot something.', 'Well? Go on, show me.', 'I heard you coming. You walk like good news.'];
 const SHOPS = {
   seeds: { name: 'Seeds & Sundries', season: 1, list: ['fert', 'speedfert', 'sapling'] },
-  smith: { name: "Odo's Forge", list: ['sword0', 'axe0', 'halberd0', 'hammer0', 'dagger0', 'flail0', 'helm0', 'chest0', 'boots0', 'sword1', 'axe1', 'halberd1', 'hammer1', 'dagger1', 'flail1', 'coal', 'ore_copper', 'ore_iron'] },
+  smith: { name: "Odo's Forge", list: ['sword0', 'axe0', 'halberd0', 'hammer0', 'dagger0', 'flail0', 'helm0', 'chest0', 'boots0', 'sword1', 'axe1', 'halberd1', 'hammer1', 'dagger1', 'flail1', 'shield0', 'shield1', 'coal', 'ore_copper', 'ore_iron'] },
   tavern: { name: 'The Sleeping Boar', list: ['bread', 'roast', 'stew', 'ale', 'tonic', 'draught'] },
   carpenter: { name: "Bram's Workshop", list: ['wood', 'stone', 'chest', 'fencei', 'torch', 'scarecrow'], build: 1 },
   ranger: { name: "Warden's Kit", list: ['bow0', 'crossbow0', 'bow1', 'crossbow1', 'berry', 'tonic'] },

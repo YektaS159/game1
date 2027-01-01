@@ -68,7 +68,7 @@ function dropLoot(b) {
   const D = b.D, lv = b.lvl; if (D.gold) { const n = rnd.int(D.gold[0], D.gold[1]); if (n) dropGold(b.x, b.y, n * (1 + (lv - D.lvl) * .06)); }
   for (const [id, c, lo = 1, hi = lo] of D.drops || []) {
     if (rnd() > c * (b.elite ? 2 : 1)) continue; if (id.endsWith('_any')) { const t = ['copper', 'iron', 'steel', 'moon', 'ember'].indexOf(id.split('_')[0]); dropItem(b.x, b.y, rollGear(Math.max(0, t), b.boss ? .9 : b.elite ? .5 : 0), { shine: 1 }); continue; }
-    const I = ITEMS[id]; if (!I) continue; let n = rnd.int(lo, hi); if (I.stack === 1 || n <= 3) for (let i = 0; i < n; i++) dropItem(b.x, b.y, I.type === 'weapon' ? gearSlot(id, rnd.int(1, 3)) : { id, n: 1 }, { shine: I.uniq || I.slot === 'ring' }); else { const k = Math.ceil(n / 4); while (n > 0) { dropItem(b.x, b.y, { id, n: Math.min(k, n) }); n -= k; } }
+    const I = ITEMS[forMe(id)]; if (!I) continue; let n = rnd.int(lo, hi); if (I.stack === 1 || n <= 3) for (let i = 0; i < n; i++) dropItem(b.x, b.y, I.type === 'weapon' ? gearSlot(I.id, rnd.int(1, 3)) : { id: I.id, n: 1 }, { shine: I.uniq || I.slot === 'ring' }); else { const k = Math.ceil(n / 4); while (n > 0) { dropItem(b.x, b.y, { id: I.id, n: Math.min(k, n) }); n -= k; } }
     if (I.uniq) { chat('loot', `${P.name} found ${I.name}!`); later(.4, () => { sfx('chest'); bannerText(I.name, 'A unique weapon'); }); }
   }
   if (b.elite) { dropGold(b.x, b.y, 12 + lv * 4); dropItem(b.x, b.y, rollGear(clamp(Math.floor(lv / 7), 0, 4), .5), { shine: 1 }); }

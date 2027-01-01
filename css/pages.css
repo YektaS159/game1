@@ -1,0 +1,25 @@
+/* ---- the stats page ---- */
+.stats > header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 2px 4px 6px; }
+#stfig { width: 60px; height: 60px; image-rendering: pixelated; background: #7f9c86; box-shadow: 0 0 0 2px var(--ink), inset 0 -12px 0 #6a8a62; }
+.stwho { flex: 1; min-width: 170px; max-width: 380px; display: grid; gap: 4px; } .stwho h2 { margin: 0; } .stwho small { color: var(--soft); }
+.stpts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-left: auto; } .stpts b { font: 400 23px/1 var(--head); color: var(--gold); background: var(--bark); padding: 7px 12px 9px; box-shadow: 0 0 0 2px var(--ink); }
+.stcols { display: grid; grid-template-columns: minmax(0, 1fr) 262px; gap: 18px; align-items: start; } .stcols h3 { margin: 0 0 4px; } .stcols h3 ~ h3 { margin-top: 12px; }
+.strows { display: grid; gap: 4px; } .stcols .foot { margin: 8px 0 0 !important; font-size: 15px !important; }
+.strow { display: flex; align-items: center; gap: 9px; padding: 2px 8px 3px; background: rgba(255,250,228,.6); box-shadow: 0 0 0 2px #b9945a; }
+.stmid { flex: 1; min-width: 0; display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: baseline; font-size: 16px; line-height: 1.1; } .stmid > * { grid-column: 1 / -1; } .stmid b { grid-column: 1; font: 400 21px/1.05 var(--head); } .stmid > small { grid-column: 2; justify-self: end; } .stmid em { font-style: normal; font-size: 15px; color: var(--leaf); } .stmid small { font-size: 14px; color: var(--soft); }
+.sttrain { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; } .sttrain .meter { width: 84px; height: 10px; flex: none; }
+.strow strong { font: 400 34px/1 var(--head); color: #7a2430; min-width: 36px; text-align: right; } .strow .plus { width: 44px; min-height: 44px; padding: 0 0 4px; font-size: 30px; flex: none; }
+dl.sums { margin: 0; row-gap: 1px; }
+.stats .moved { color: #1f6b12; background: #cdee8e; box-shadow: 0 0 0 2px #cdee8e; }
+.trades { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; } .trades > div { display: flex; align-items: center; gap: 5px; min-width: 0; } .trades > div > div { flex: 1; min-width: 0; } .trades i.ic { width: 24px; height: 24px; } .trades b { display: block; font: 400 16px/1.1 var(--head); } .trades .meter { height: 8px; } .trades strong { font: 400 21px/1 var(--head); color: #7a2430; }
+@media (max-width: 720px) {
+  .stcols { grid-template-columns: 1fr; } .strow { gap: 6px; padding: 4px 6px; } .strow i.ic.l { width: 28px; height: 28px; } .strow strong { min-width: 28px; font-size: 30px; }
+  .stmid > small { grid-column: 1 / -1; justify-self: start; }
+  .stpts { justify-content: flex-start; margin-left: 0; width: 100%; }
+}
+
+/* ---- the bag: what the hands hold, and things that are not for you ---- */
+.hands { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
+.slot.cant i { filter: grayscale(.8) brightness(.85); opacity: .7; }
+.slot.cant::after { content: ""; position: absolute; right: 3px; top: 3px; width: 11px; height: 11px; background: #7a1f28; clip-path: polygon(0 0, 100% 0, 100% 100%); pointer-events: none; }
+#tip .no { color: #ff8a7a; }
